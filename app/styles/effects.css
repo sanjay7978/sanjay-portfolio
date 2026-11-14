@@ -1,0 +1,208 @@
+/* Universe mode, part 2: the custom cursor, reveals, and the HUD card. */
+
+/* Custom cursor (mouse only). The native cursor hides once ours is tracking. */
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
+}
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-reveal);
+}
+[data-cursor] .cursor {
+  opacity: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor-dot span,
+.cursor-ring span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    width var(--dur-ui) var(--ease-reveal),
+    height var(--dur-ui) var(--ease-reveal),
+    opacity var(--dur-micro) var(--ease-reveal),
+    border-color var(--dur-micro) var(--ease-reveal);
+}
+.cursor-dot span {
+  width: 5px;
+  height: 5px;
+  background: var(--c-text);
+}
+.cursor-ring span {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--c-line);
+}
+[data-cursor-link] .cursor-ring span {
+  width: 54px;
+  height: 54px;
+  border-color: var(--c-accent);
+}
+[data-cursor-link] .cursor-dot span {
+  opacity: 0;
+}
+
+/* --- Reveals. Each kind of element arrives its own way. --- */
+
+/* Section labels: the rule draws out, then the word is already there. */
+[data-mode="universe"] .section-label::before {
+  width: 0;
+  transition: width var(--dur-ui) var(--ease-reveal);
+}
+[data-mode="universe"] [data-active] .section-label::before {
+  width: 24px;
+  transition-delay: var(--dur-micro);
+}
+
+/* The quiet beat: the line rises through a mask. */
+[data-mode="universe"] .beat-line {
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+[data-mode="universe"] .rise {
+  display: block;
+  transform: translateY(115%);
+  transition: transform var(--dur-micro) var(--ease-exit);
+}
+[data-mode="universe"] [data-active] .rise {
+  transform: none;
+  transition: transform var(--dur-scene) var(--ease-reveal) var(--dur-micro);
+}
+
+/* Stats keep a fixed width while they count. */
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Local darkening so copy stays legible over the particles. Not a panel:
+   it has no edge, it is the scene getting darker toward the text. */
+[data-mode="universe"] .about::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-mode="universe"] .about::before {
+  inset: 35% 0 0 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--c-base) 94%, transparent) 0%,
+    color-mix(in srgb, var(--c-base) 78%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 899px) {
+  /* The text column is taller on a phone, so the darkening starts higher. */
+  [data-mode="universe"] .about::before {
+    inset: 22% 0 0 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--c-base) 96%, transparent) 0%,
+      color-mix(in srgb, var(--c-base) 88%, transparent) 60%,
+      transparent 100%
+    );
+  }
+}
+
+/* --- HUD card: lines and text on the scene, no panel. --- */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 300px;
+  pointer-events: none;
+}
+.hud-card {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  /* The scene darkens under the text; no edge, so it is not a box. */
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--c-text) 4%, transparent) 3px 4px),
+    radial-gradient(closest-side, color-mix(in srgb, var(--c-base) 92%, transparent) 60%, transparent 100%);
+  animation: hud-glitch var(--dur-glitch) steps(1, end) both;
+}
+.hud-id {
+  color: var(--c-text);
+}
+.hud-stack {
+  margin-top: 2px;
+}
+.hud-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--c-text);
+}
+.hud-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.hud-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.hud-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.hud-br {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* Arrives in torn horizontal slices that snap into register. */
+@keyframes hud-glitch {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateX(-8px);
+  }
+  18% {
+    opacity: 1;
+    clip-path: inset(42% 0 30% 0);
+    transform: translateX(5px);
+  }
+  36% {
+    clip-path: inset(0 0 62% 0);
+    transform: translateX(-4px);
+  }
+  54% {
+    clip-path: inset(22% 0 0 0);
+    transform: translateX(3px);
+  }
+  76% {
+    clip-path: inset(0 0 9% 0);
+    transform: translateX(-1px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}

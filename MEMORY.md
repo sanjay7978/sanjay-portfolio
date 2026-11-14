@@ -6,19 +6,19 @@
 ---
 
 ## Current status
-- **Phase:** M3 done (2026-11-14), open as a PR from `m3-about`. Loader, hero and about are real; scenes 3-6 are still placeholders.
+- **Phase:** M4 part 1 done (2026-11-14), open as a PR from `m4-project-nodes`: seven project nodes and the hover HUD card. Part 2 (portal + project pages) not started. Skills, journey and contact are still placeholders.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wireframe placeholders in ProjectsScene), the hover HUD card with glitch-in, the cursor \"ENTER\" state, the portal transition (signature moment 2) and `/projects/[slug]` pages. It is the largest milestone: consider splitting it into nodes first, then portal + pages. Branch from updated `main`; open a PR; Sanjay merges. No Claude co-author line in commits.
+M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]` pages. Needs: a full-screen PortalPass (first use of post-processing; the cursor's screen-space distortion can share it), click on a node -> portal -> route change, back/Esc reverses it, the cursor \"ENTER\" state, per-project metadata, and links from plain mode to the pages. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
 - [x] M1: setup, Lenis, camera rail, loader, content.ts, recruiter-mode skeleton
 - [x] M2: hero orb + particles + cursor effects
 - [x] M3: about scene + text effects
-- [ ] M4: projects constellation + portal + project pages
+- [ ] M4: projects constellation + portal + project pages (part 1 of 2 done: nodes + HUD card)
 - [ ] M5: skills graph + timeline
 - [ ] M6: contact black hole + sound + easter egg
 - [ ] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
@@ -49,6 +49,10 @@ M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wirefr
 | 2026-11-14 | The particle field is fully faded by the end of the about range, so the quiet beat is type on black | The storyboard's almost-empty moment |
 | 2026-11-14 | Commits carry no Claude co-author line (Sanjay, 2026-11-14) | His preference; PR workflow unchanged |
 
+| 2026-11-14 | M4 split into two PRs: nodes + hover card, then portal + project pages | Largest milestone; keeps each PR reviewable |
+| 2026-11-14 | Nodes share `NodeShell` (position, grow-in/out, shader clock, hover) and `materials/nodeMaterial.ts`; four of the seven share one fragment shader (`glow.frag`) and differ only in their vertex shader | Seven personalities for about ten small shaders |
+| 2026-11-14 | Canvas pointer events are read from `document.body` (`eventSource`), because the HTML layer covers the canvas | Lets nodes be hovered while real HTML text sits on top |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -62,6 +66,7 @@ M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wirefr
 | M1 | 60.1 (1440x900, worst frame 18ms) | Apple M3 is the test GPU (integrated-class); no separate low-end laptop tested | not measured on a device | 76ms on localhost, unthrottled (not a real-network number) | 212 KB (3D lazy chunk 250 KB) | not measured (three.js devtools not run) | Loader completes in ~1.6s locally. FPS measured in headless Chromium at DPR 1 during a 6s full-page scroll. |
 | M2 | 60.2 idle with cursor in the orb, 60.0 during a full-page scroll (1440x900, worst frame 18ms) | Apple M3 is the test GPU; no weaker laptop tested | not measured on a device | 60ms on localhost, unthrottled | 214 KB (3D lazy chunk 254 KB) | not measured (three.js devtools not run) | Loader ~1.6s locally. Headless Chromium, DPR 1. Particle count depends on the detected tier (320²/256²/128²); which tier the test run used was not recorded. |
 | M3 | 60.1 while scrolling through the hero-to-beat dive (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 214 KB (3D lazy chunk 254 KB) | not measured | Headless Chromium, DPR 1. |
+| M4 part 1 | 60.1 while scrolling through all seven nodes (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 215 KB (3D lazy chunk 259 KB) | not measured | Headless Chromium, DPR 1. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -81,7 +86,10 @@ M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wirefr
 - [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
 - [ ] Scramble/CountUp duplicate their text (a screen-reader copy plus the animated copy), so copying the text by selection can paste it twice.
 - [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
-- [ ] Cursor has default and link states only; project "ENTER" arrives in M4, drag in M5.
+- [ ] Cursor has default and link states only; project "ENTER" arrives with the portal (M4 part 2), drag in M5.
+- [ ] Nodes can be hovered but not clicked yet: there is nothing to enter until the pages exist.
+- [ ] The HUD card is mouse-only; on touch the section's own text carries the same information.
+- [ ] Router and radar lines are 1px GL lines, so they look thin on high-DPI screens.
 - [ ] Device-orientation parallax (mobile) not built yet.
 - [ ] Not tested on a real phone or a low-tier GPU; the half-float fallback path is untested.
 - [ ] Project pages (/projects/[slug]) do not exist yet (M4).
@@ -96,3 +104,4 @@ M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wirefr
 - 2026-11-14: Private GitHub repo created; M1 merged as PR #1.
 - 2026-11-14: M2. GPGPU particle field (noise -> name -> shatter -> orb), cursor forces with ember wake, custom cursor, kinetic headline. Screenshots in docs/shots/m2/.
 - 2026-11-14: M2 merged as PR #2. M3: synapse filaments with travelling pulses, decode text, count-up stats, quiet-beat reveal, darkening behind about copy. Screenshots in docs/shots/m3/.
+- 2026-11-14: M3 merged as PR #3. M4 part 1: seven shader nodes (router, crystal, packets, radar, pulse, splitter, envelopes) and the hover HUD card. Screenshots in docs/shots/m4a/.

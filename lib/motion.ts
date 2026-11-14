@@ -81,7 +81,11 @@ export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** HUD card: glitch-in duration in seconds. */
+export const hud = { glitch: 0.32 } as const;
+
 export const motionCssVars: Record<string, string> = {
+  "--dur-glitch": `${hud.glitch}s`,
   "--ease-reveal": cssEase.reveal,
   "--ease-exit": cssEase.exit,
   "--ease-camera": cssEase.camera,

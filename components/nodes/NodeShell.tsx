@@ -1,0 +1,94 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Vector3, type Group, type IUniform, type Object3D } from "three";
+import { projects } from "@/data/content";
+import { dampFactor } from "@/lib/motion";
+import { projectRange } from "@/lib/ranges";
+import { hudState, scrollState, useApp } from "@/lib/store";
+import { nodePosition } from "@/lib/world";
+
+const HIT_RADIUS = 1.3;
+
+const smooth = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+const centre = new Vector3();
+const edge = new Vector3();
+
+type WithUniforms = Object3D & { material?: { uniforms?: Record<string, IUniform> } };
+
+/**
+ * Everything the seven nodes have in common: where the node sits, when it
+ * exists (it grows in as the camera approaches and is gone once it leaves),
+ * the shared shader clock, and hover.
+ */
+export function NodeShell({ index, spin = 0.12, children }: { index: number; spin?: number; children: ReactNode }) {
+  const shell = useRef<Group>(null);
+  const inner = useRef<Group>(null);
+  const state = useRef({ active: 0, time: 0 });
+  const slug = projects[index].slug;
+  const range = projectRange(index, projects.length);
+
+  useFrame((frame, delta) => {
+    const group = shell.current;
+    if (!group || !inner.current) return;
+    const p = scrollState.progress;
+    const width = range.end - range.start;
+    const arrive = smooth(range.start - 0.1 * width, range.start + 0.25 * width, p);
+    const leave = 1 - smooth(range.end + 0.1 * width, range.end + 0.45 * width, p);
+    const presence = arrive * leave;
+    group.visible = presence > 0.001;
+    if (!group.visible) return;
+
+    const s = state.current;
+    const dt = Math.min(delta, 1 / 30);
+    s.time += dt;
+    const visiting = p >= range.start && p < range.end ? 1 : 0;
+    s.active += (visiting - s.active) * dampFactor(4, dt);
+    group.scale.setScalar(presence);
+    inner.current.rotation.y += dt * spin;
+
+    const px = frame.gl.getPixelRatio();
+    inner.current.traverse((object: WithUniforms) => {
+      const uniforms = object.material?.uniforms;
+      if (!uniforms?.uTime) return;
+      uniforms.uTime.value = s.time;
+      uniforms.uActive.value = s.active;
+      uniforms.uPx.value = px;
+    });
+
+    // While hovered, tell the HUD card where this node is on screen.
+    if (useApp.getState().hoveredProject === slug) {
+      group.getWorldPosition(centre);
+      edge.copy(centre).addScaledVector(frame.camera.up, -HIT_RADIUS * presence);
+      centre.project(frame.camera);
+      edge.project(frame.camera);
+      hudState.x = (centre.x * 0.5 + 0.5) * frame.size.width;
+      hudState.y = (-edge.y * 0.5 + 0.5) * frame.size.height;
+    }
+  });
+
+  const enter = (event: ThreeEvent<PointerEvent>) => {
+    if (event.pointerType !== "mouse") return;
+    const app = useApp.getState();
+    if (state.current.active > 0.5 && app.loader.done) app.setHoveredProject(slug);
+  };
+  const exit = () => {
+    const app = useApp.getState();
+    if (app.hoveredProject === slug) app.setHoveredProject(null);
+  };
+
+  return (
+    <group ref={shell} position={nodePosition(index)} visible={false}>
+      <group ref={inner}>{children}</group>
+      <mesh onPointerOver={enter} onPointerMove={enter} onPointerOut={exit}>
+        <sphereGeometry args={[HIT_RADIUS, 12, 12]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
