@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CatmullRomCurve3, Vector3 } from "three";
 import { damp, dampFactor } from "@/lib/motion";
@@ -33,20 +33,6 @@ export function CameraRail() {
     parallax: { x: 0, y: 0 },
   });
 
-  useEffect(() => {
-    if (reducedMotion || !window.matchMedia("(pointer: fine)").matches) return;
-    const onMove = (event: PointerEvent) => {
-      pointerState.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointerState.y = -((event.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      pointerState.x = 0;
-      pointerState.y = 0;
-    };
-  }, [reducedMotion]);
-
   useFrame((_, delta) => {
     const s = state.current;
     const dt = Math.min(delta, 0.1);
@@ -59,8 +45,10 @@ export function CameraRail() {
     rail.look.getPoint(u, s.targetLook);
 
     const pk = dampFactor(damp.pointer, dt);
-    s.parallax.x += (pointerState.x * PARALLAX.x - s.parallax.x) * pk;
-    s.parallax.y += (pointerState.y * PARALLAX.y - s.parallax.y) * pk;
+    // Parallax follows a mouse only; a finger on a phone should not tilt the view.
+    const follow = pointerState.fine && !reducedMotion ? 1 : 0;
+    s.parallax.x += (pointerState.x * PARALLAX.x * follow - s.parallax.x) * pk;
+    s.parallax.y += (pointerState.y * PARALLAX.y * follow - s.parallax.y) * pk;
     s.targetPosition.x += s.parallax.x;
     s.targetPosition.y += s.parallax.y;
 

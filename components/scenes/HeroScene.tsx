@@ -2,38 +2,34 @@
 
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import type { Group, Mesh } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
 import { palette } from "@/lib/tokens";
 import { ORB } from "@/lib/world";
 
-// Stays visible through the about dive: the camera flies into it.
+// Stays through the about dive: the camera flies into the orb.
 const RANGE = { start: 0, end: 0.2 };
 
-/** Scene 1. M1 placeholder for the GPU particle orb (M2). */
+/**
+ * Scene 1. The orb itself is the particle field (components/particles);
+ * this adds its core, the one place the accent lives in the hero.
+ */
 export function HeroScene() {
   const group = useRef<Group>(null);
-  const shell = useRef<Group>(null);
+  const core = useRef<Mesh>(null);
   useRangeVisible(group, RANGE);
 
-  useFrame((state, delta) => {
-    if (!group.current?.visible || !shell.current) return;
-    shell.current.rotation.y += delta * 0.08;
-    shell.current.rotation.x += delta * 0.03;
-    const pulse = 1 + Math.sin(state.clock.elapsedTime * 1.2) * 0.015;
-    shell.current.scale.setScalar(pulse);
+  useFrame((state) => {
+    if (!group.current?.visible || !core.current) return;
+    // Two beats layered, so the pulse reads as thought rather than a metronome.
+    const t = state.clock.elapsedTime;
+    core.current.scale.setScalar(1 + 0.18 * Math.sin(t * 1.2) + 0.08 * Math.sin(t * 3.1));
   });
 
   return (
     <group ref={group} position={ORB}>
-      <group ref={shell}>
-        <points>
-          <icosahedronGeometry args={[1.7, 16]} />
-          <pointsMaterial color={palette.text} size={0.018} sizeAttenuation transparent opacity={0.8} depthWrite={false} />
-        </points>
-      </group>
-      <mesh>
-        <sphereGeometry args={[0.07, 16, 16]} />
+      <mesh ref={core}>
+        <sphereGeometry args={[0.06, 16, 16]} />
         <meshBasicMaterial color={palette.accent} />
       </mesh>
     </group>

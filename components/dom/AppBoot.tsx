@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { readMode } from "@/lib/mode";
+import { startPointer } from "@/lib/pointer";
 import { setScrollLocked, startScroll } from "@/lib/scroll";
 import { useApp } from "@/lib/store";
 
@@ -20,6 +21,8 @@ export function AppBoot() {
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => startPointer(), []);
 
   useEffect(() => {
     if (mode !== "universe") return;

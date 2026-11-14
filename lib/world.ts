@@ -18,6 +18,38 @@ export const ORB: Vec3 = [0, 0, 0];
 export const HERO_OFFSET_X = -1.9;
 export const HERO_DISTANCE = { landscape: 6.5, portrait: 9.5 } as const;
 export const HERO_OFFSET_Y_PORTRAIT = -0.9;
+export const ORB_RADIUS = 1.7;
+const FOV = 45;
+
+export interface HeroLayout {
+  portrait: boolean;
+  /** Centre of the view on the z=0 plane, from the rail's first camera pose. */
+  centreX: number;
+  centreY: number;
+  viewWidth: number;
+  viewHeight: number;
+  /** Where the loader spells the name, and how wide. */
+  nameX: number;
+  nameWidth: number;
+}
+
+export function heroLayout(aspect: number): HeroLayout {
+  const portrait = aspect < 1;
+  const distance = portrait ? HERO_DISTANCE.portrait : HERO_DISTANCE.landscape;
+  const viewHeight = 2 * distance * Math.tan((FOV * Math.PI) / 360);
+  const viewWidth = viewHeight * aspect;
+  const centreX = portrait ? 0 : HERO_OFFSET_X;
+  return {
+    portrait,
+    centreX,
+    centreY: portrait ? HERO_OFFSET_Y_PORTRAIT : 0,
+    viewWidth,
+    viewHeight,
+    nameX: centreX - (portrait ? 0 : viewWidth * 0.12),
+    nameWidth: viewWidth * (portrait ? 0.84 : 0.56),
+  };
+}
+
 export const SKILLS_CENTER: Vec3 = [0, 0, -76];
 export const BEAM_FROM: Vec3 = [-5, -1, -86];
 export const BEAM_TO: Vec3 = [5, 1.2, -116];
