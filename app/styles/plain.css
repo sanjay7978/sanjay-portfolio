@@ -84,3 +84,11 @@
     column-gap: 24px;
   }
 }
+
+/* The top bar lines up with the content column on wide screens. */
+[data-mode="plain"] .chrome {
+  left: 50%;
+  right: auto;
+  width: min(100%, 1320px);
+  transform: translateX(-50%);
+}

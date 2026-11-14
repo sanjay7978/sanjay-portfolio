@@ -68,6 +68,9 @@ export function EasterEgg() {
       keys.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
       if (keys.length > MEMORY) keys.shift();
       const typed = keys.join(" ");
+      // Once the Konami code is clearly under way, its arrows stop scrolling.
+      const arrows = /(ArrowUp ArrowUp ArrowDown)( Arrow\w+)*$/.test(typed);
+      if (arrows && event.key.startsWith("Arrow")) event.preventDefault();
       if (typed.endsWith(WORD) || typed.endsWith(KONAMI)) {
         keys.length = 0;
         hyperspaceJump();

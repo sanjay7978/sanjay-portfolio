@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3, type Points } from "three";
 import { identity } from "@/data/content";
+import { fxState } from "@/lib/effects";
 import { dampFactor, orb as orbMotion, shatter } from "@/lib/motion";
 import { rangeOf } from "@/lib/ranges";
 import { loaderState, pointerState, scrollState, useApp } from "@/lib/store";
@@ -98,6 +99,10 @@ export function ParticleField() {
     points.visible = fade > 0.001;
     if (done && !points.visible) return;
 
+    if (fxState.snapField) {
+      fxState.snapField = false;
+      live.snap();
+    }
     c.time += dt;
     let assemble = 1;
     let orbMix = 1;

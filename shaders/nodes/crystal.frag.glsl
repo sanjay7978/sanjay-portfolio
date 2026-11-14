@@ -27,6 +27,6 @@ void main() {
   float alarm = smoothstep(0.78, 0.97, risk);
   vec3 color = body + uColor * rim * 0.5;
   color += uGlow * minor * smoothstep(0.55, 0.95, risk) * 0.45;
-  color += mix(uGlow, uAccent, alarm) * major * smoothstep(0.08, 0.5, risk) * 0.9;
+  color += mix(uGlow, uAccent, alarm) * major * smoothstep(0.08, 0.5, risk) * 1.7;
   gl_FragColor = vec4(color, 1.0);
 }

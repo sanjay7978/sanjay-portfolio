@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group, Mesh } from "three";
+import { Color, type Group, type Mesh } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
 import { synapseMix } from "@/components/particles/ParticleField";
 import { scrollState } from "@/lib/store";
@@ -20,6 +20,7 @@ export function HeroScene() {
   const group = useRef<Group>(null);
   const core = useRef<Mesh>(null);
   useRangeVisible(group, RANGE);
+  const core3 = useMemo(() => new Color(palette.accent).multiplyScalar(2.4), []);
 
   useFrame((state) => {
     if (!group.current?.visible || !core.current) return;
@@ -35,7 +36,8 @@ export function HeroScene() {
     <group ref={group} position={ORB}>
       <mesh ref={core}>
         <sphereGeometry args={[0.06, 16, 16]} />
-        <meshBasicMaterial color={palette.accent} />
+        {/* Brighter than 1.0, so the core is one of the few things that bloom. */}
+        <meshBasicMaterial color={core3} toneMapped={false} />
       </mesh>
     </group>
   );

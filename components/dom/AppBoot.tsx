@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { readMode } from "@/lib/mode";
-import { startPointer } from "@/lib/pointer";
+import { startPointer, startTilt } from "@/lib/pointer";
 import { portalState, projectIndex, projectProgress } from "@/lib/portal";
 import { restoreScroll, setScrollLocked, startScroll } from "@/lib/scroll";
 import { scrollState, useApp } from "@/lib/store";
@@ -28,6 +28,11 @@ export function AppBoot() {
   }, []);
 
   useEffect(() => startPointer(), []);
+
+  // Tilt parallax only matters where there is a 3D view to tilt.
+  useEffect(() => {
+    if (mode === "universe" && !reducedMotion) return startTilt();
+  }, [mode, reducedMotion]);
 
   useEffect(() => {
     if (mode !== "universe") return;

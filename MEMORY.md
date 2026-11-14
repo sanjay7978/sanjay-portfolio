@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M6 done (2026-11-15), open as a PR from `m6-black-hole`: black hole, contact interactions, sound, easter egg. Every scene is now real. M7 (polish, performance, fallbacks) and M8 (SEO, deploy) remain.
+- **Phase:** M7 done (2026-11-15), open as a PR from `m7-polish`: post-processing, real measurements, fallbacks, fixes. Only M8 (SEO, README, Vercel deploy) remains.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M7 only: polish and performance. (1) Finally run the three.js devtools (draw calls, memory, undisposed resources) and Lighthouse, and record real numbers. (2) Post-processing: selective bloom for the signature moments, film grain and vignette, depth of field on the high tier; decide whether to adopt @react-three/postprocessing or extend PortalPass. (3) Test and tune the low tier, a real phone, reduced motion (cross-fade between static poses) and no-WebGL. (4) Fix the list under Known issues. (5) Check initial JS (224 KB of 250). Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
+M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-LD Person schema, the designed 404 (\"lost in space\"), animated favicon, tab-title change on blur, console greeting, signature SVG slot, GitHub activity pulse (build-time fetch, no keys), README, then deploy to Vercel (free). The deploy needs Sanjay: a Vercel account linked to the GitHub repo. Before deploying, ask him to fill `docs/CONTENT.md` (almost everything is still `[ADD]`) and to try the site on a real phone and listen to the sound. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -21,7 +21,7 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 - [x] M4: projects constellation + portal + project pages
 - [x] M5: skills graph + timeline
 - [x] M6: contact black hole + sound + easter egg
-- [ ] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
+- [x] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
 - [ ] M8: SEO, README, Vercel deploy
 
 ## Decisions log (approved: don't change without asking)
@@ -67,6 +67,12 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 | 2026-11-15 | Sound is Web Audio synthesis only (drone + UI blips + sweeps), built on first toggle | No audio files; nothing loads until asked |
 | 2026-11-15 | Hyperspace jump lands at the black hole; from there it jumps back to the start | A jump should go somewhere |
 
+| 2026-11-15 | Post-processing is hand-written in `ScreenPass` (no @react-three/postprocessing): bright pass + two blur rounds at quarter size, then one final pass for lensing/portal/hyperspace/bloom/vignette/grain | No new dependency; 6 small passes; off entirely on the low tier |
+| 2026-11-15 | Bloom is selective by construction: only deliberately hot things are written above 1.0 (dense particles, pulses, accent marks, the core), threshold 0.9 | "Selective bloom, never global" without a selection pass |
+| 2026-11-15 | Chromatic aberration is off everywhere except the portal's brief colour split | Even a trace fringed white particles violet: off-palette |
+| 2026-11-15 | Film grain is added in display colour space, after conversion | Added in linear space it clipped at black and lifted the shadows to grey |
+| 2026-11-15 | Depth of field not built | Scenes hold one subject on black; nothing for DOF to separate. Revisit only if asked |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -84,6 +90,7 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 | M4 part 2 | 60.2 during a portal transition (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 219 KB (3D lazy chunk 261 KB) | not measured | Headless Chromium, DPR 1. |
 | M5 | 60.1 while scrolling through skills and journey (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 221 KB (3D lazy chunk 263 KB) | not measured | Headless Chromium, DPR 1. Initial JS is creeping up (212 -> 221 KB over five milestones); budget is 250. |
 | M6 | 60.0 while scrolling 84% -> 100% through the collapse (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 224 KB (3D lazy chunk 265 KB) | not measured | Headless Chromium, DPR 1. Sound could not be listened to in a headless browser: only the toggle and that nothing errors were checked. |
+| M7 | 60.0 over a full-page scroll with post-processing on; 60.2 on the forced low tier (1440x900, worst frame 18-19ms) | Apple M3 only | not measured on a device | 288ms throttled (9 Mbps, 60ms RTT, 4x CPU, cold cache); but see note | 224 KB (3D lazy chunk 266 KB) | 7-12 per frame, including 6 post passes | First real measurements. Loader ends at 2.05s throttled (budget 3s). LCP is the loader's own text, so 288ms flatters it: content is readable when the loader ends, ~2s. Memory plateaus at 29 geometries / 11 textures / 36 programs over five full scroll passes; JS heap steady ~22-25MB; switching to plain mode leaves 0 geometries and 0 textures. Lighthouse (desktop): Accessibility 100, Best Practices 100, SEO 100. Lighthouse performance score not run. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -97,20 +104,16 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 - [ ] Every project lacks problem / solution / results / tech / hardest bug / "what I'd do differently"; NIDS has no one-liner. Bio and one-liner missing. M3 and M4 will show placeholders until filled.
 - [x] Git repo and private GitHub repo created. Workflow: one branch + PR per milestone, Sanjay merges.
 
-- [ ] Reduced motion: camera jumps between static poses with no cross-fade yet (M7).
-- [ ] Plain mode: content is inset further than the top bar at widths above 1320px.
 - [ ] Console warning `THREE.Clock deprecated` comes from R3F 9 internals, not our code.
 - [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
-- [ ] Scramble/CountUp duplicate their text (a screen-reader copy plus the animated copy), so copying the text by selection can paste it twice.
-- [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
 - [ ] "Clicking a skill highlights its projects" only finds Postgres -> Credit Risk Engine today, because every other project's tech list is `[ADD]`. Other skills say so plainly.
 - [ ] Dragging rotates nothing: you pull nodes, you cannot spin the whole graph.
 - [ ] The journey beam is thin (1px line plus beads); it could use more presence once bloom exists (M7).
 - [ ] Fixed in M5: since M2 the cursor ring showed its link state over everything, not only links.
+- [ ] Phone tilt parallax (with the iOS permission prompt on first touch) is written but has never run on a device.
+- [ ] WebGL context-loss fallback (switch to plain mode) is written but untested: could not trigger a real loss.
+- [ ] Measurements come from a renderer debug hook (`?debug`) read through Playwright, not the three.js devtools extension. `?tier=low|mid|high` forces a tier.
 - [ ] SOUND IS UNHEARD: built and wired, but never listened to. Levels, the drone's character and the UI blips need a human ear.
-- [ ] Between about 1100 and 1300px wide the black hole sits behind the end of the headline.
-- [ ] After a hyperspace jump back to the start, the frame is dark for about a second while the particles fly back from the hole and re-form the orb.
-- [ ] The Konami code's arrow keys also scroll the page.
 - [ ] Copy-email and the mailto headline are untested with a real address: email is `[ADD]`, so both render as placeholders.
 - [ ] The lensed disk does not arc over the top of the hole (the film look); it reads as a flat band crossing a black disc with a ring.
 - [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
@@ -119,7 +122,6 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 - [ ] The cursor's screen-space distortion trail could now reuse PortalPass; still not built.
 - [ ] The HUD card is mouse-only; on touch the section's own text carries the same information.
 - [ ] Router and radar lines are 1px GL lines, so they look thin on high-DPI screens.
-- [ ] Device-orientation parallax (mobile) not built yet.
 - [ ] Not tested on a real phone or a low-tier GPU; the half-float fallback path is untested.
 - [ ] Project pages (/projects/[slug]) do not exist yet (M4).
 
@@ -137,3 +139,4 @@ M7 only: polish and performance. (1) Finally run the three.js devtools (draw cal
 - 2026-11-15: M4 part 1 merged as PR #4. Part 2: project pages with their own URLs and metadata, the portal transition, node click, keyboard link, Escape/back link/browser back, the ENTER cursor. Screenshots in docs/shots/m4b/.
 - 2026-11-15: M4 part 2 merged as PR #5. M5: draggable force-directed skills graph with HTML labels and selection, journey beam with igniting milestones, cursor bug fix. Screenshots in docs/shots/m5/.
 - 2026-11-15: M5 merged as PR #6. M6: black hole (lensing pass, accretion disk from the particle field, collapse), magnetic headline, orbiting links, copy-email, sound toggle with synthesised audio, hyperspace easter egg, site icon. Screenshots in docs/shots/m6/.
+- 2026-11-15: M6 merged as PR #7. M7: bloom/vignette/grain, first real draw-call, memory, disposal, Lighthouse and throttled-load measurements, reduced-motion fades, tilt parallax, context-loss fallback, seven known issues fixed. Screenshots in docs/shots/m7/.

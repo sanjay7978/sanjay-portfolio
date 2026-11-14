@@ -120,7 +120,7 @@ export function buildRail(portrait: boolean): RailKey[] {
   const [hx, hy, hz] = HOLE;
   // The camera aims below and to the left of the hole, so the hole sits in
   // the upper right and the headline keeps the lower left.
-  const lookX = portrait ? hx : hx - 2.6;
+  const lookX = portrait ? hx : hx - 3.3;
   const lookY = portrait ? hy - 1.9 : hy - 1.2;
   const holeDist = portrait ? 14 : 12;
   keys.push(

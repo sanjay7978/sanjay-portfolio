@@ -18,6 +18,9 @@ void main() {
   color = mix(color, uGlow, clamp(uFlash + vPulse, 0.0, 1.0));
   // The disk runs from ember at its edge to white-hot at the hole.
   color = mix(color, mix(uAccent, uGlow, vHeat * vHeat), vDisk * (0.35 + 0.65 * vHeat));
+  // The cursor's wake, filament pulses, the shatter flash and the inner
+  // disk are written above 1.0: that is what blooms.
+  color *= 1.0 + energy * 0.9 + vPulse * 1.3 + clamp(uFlash, 0.0, 1.0) * 1.6 + vHeat * vDisk * 0.7;
   float alpha = disc * vAlpha * (0.68 + 0.32 * energy + uFlash);
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(color, alpha);

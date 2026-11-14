@@ -81,6 +81,19 @@ export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** Post-processing strengths (high and mid tiers). */
+export const post = {
+  /** Only values brighter than this bloom; ordinary content stays below it. */
+  bloomThreshold: 0.9,
+  bloom: 0.85,
+  vignette: 0.42,
+  /** In display-colour units: about one part in fifty. */
+  grain: 0.02,
+  /** Off. Even a trace fringes white particles violet, which is off-palette.
+   *  Colour splitting is kept for the portal, where it lasts a few frames. */
+  chroma: 0,
+} as const;
+
 /** Sound: fades are time constants in seconds; cutoff values are in Hz. */
 export const sound = {
   level: 0.5,

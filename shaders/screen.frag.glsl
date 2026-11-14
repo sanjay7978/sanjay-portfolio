@@ -1,8 +1,8 @@
-// The one full-screen pass. It does three jobs, all by bending where each
-// pixel samples the rendered scene:
+// The final full-screen pass. It bends where each pixel samples the scene:
 //   1. Portal: the frame swells like liquid out of the node that was entered.
 //   2. Black hole: gravitational lensing around the hole in the contact scene.
 //   3. Hyperspace: radial streaks for the easter egg.
+// and then finishes the image: bloom, vignette, film grain.
 // Prepended at build time with lib/noise.glsl.
 uniform sampler2D tScene;
 uniform float uAspect;
@@ -19,6 +19,13 @@ uniform float uHoleSize; // its radius, in units of screen height
 uniform float uLens;     // lensing strength 0..1
 
 uniform float uHyper;    // hyperspace 0..1..0
+
+uniform sampler2D tBloom; // blurred highlights (quarter size)
+uniform float uBloom;
+uniform float uVignette;
+uniform float uGrain;
+uniform float uGrainSeed; // changes every frame, unless motion is reduced
+uniform float uChroma;    // edge colour fringing, high tier only
 
 varying vec2 vUv;
 
@@ -77,9 +84,15 @@ void main() {
     color.r = sampleScene(warp(uv, uWarp)).r;
     color.g = sampleScene(warp(uv, uWarp * 1.05)).g;
     color.b = sampleScene(warp(uv, uWarp * 1.1)).b;
+  } else if (uChroma > 0.0) {
+    // A lens fringes colour toward its edges.
+    vec2 off = (uv - 0.5) * dot(uv - 0.5, uv - 0.5) * uChroma;
+    color = vec3(sampleScene(uv + off).r, sampleScene(uv).g, sampleScene(uv - off).b);
   } else {
     color = sampleScene(uv);
   }
+
+  color += texture2D(tBloom, clamp(uv, 0.0, 1.0)).rgb * uBloom;
 
   if (uLens > 0.001) {
     // Photon ring: a thin bright line at the edge of the hole's shadow.
@@ -95,6 +108,16 @@ void main() {
   }
 
   color = mix(color, uBase, uDim * 0.8);
-  gl_FragColor = vec4(color, 1.0);
+
+  // Vignette: the frame falls off toward its corners.
+  vec2 fromCentre = (vUv - 0.5) * vec2(min(uAspect, 1.8) / 1.8, 1.0);
+  color *= 1.0 - uVignette * smoothstep(0.32, 0.95, length(fromCentre) * 1.35);
+
+  gl_FragColor = vec4(max(color, 0.0), 1.0);
   #include <colorspace_fragment>
+
+  // Film grain, added after conversion to display colour. Added before, it
+  // would be clipped at black and lift the shadows to grey.
+  float noise = fract(sin(dot(gl_FragCoord.xy + uGrainSeed, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  gl_FragColor.rgb += noise * uGrain;
 }

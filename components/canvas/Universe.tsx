@@ -16,13 +16,31 @@ import { detectTier, DPR_CAP, lowerTier } from "@/lib/tier";
 import { palette } from "@/lib/tokens";
 import { CameraRail } from "./CameraRail";
 import { Dust } from "./Dust";
-import { PortalPass } from "./PortalPass";
+import { ScreenPass } from "./ScreenPass";
 
 /** Compiles every shader up front and reports it to the loader. */
 function CompileGate() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    // ?debug exposes the renderer so draw calls and memory can be read.
+    if (new URLSearchParams(window.location.search).has("debug")) {
+      (window as unknown as { __gl?: typeof gl }).__gl = gl;
+    }
+    // If the GPU drops the context, fall back to the plain page rather
+    // than leave a dead canvas. Not saved: the next visit tries again.
+    const canvas = gl.domElement;
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      document.documentElement.dataset.mode = "plain";
+      delete document.documentElement.dataset.loading;
+      useApp.getState().setMode("plain");
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    return () => canvas.removeEventListener("webglcontextlost", onLost);
+  }, [gl]);
+
   useEffect(() => {
     let alive = true;
     gl.compileAsync(scene, camera)
@@ -80,7 +98,7 @@ export default function Universe() {
       <SkillsScene />
       <JourneyScene />
       <ContactScene />
-      <PortalPass />
+      <ScreenPass />
       <CompileGate />
     </Canvas>
   );

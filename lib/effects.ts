@@ -8,6 +8,8 @@ import { scrollState, useApp } from "./store";
 export const fxState = {
   /** Hyperspace streaks, 0..1..0. Read by the screen pass and the camera. */
   hyper: 0,
+  /** Set by the jump: the particle field should take its place at once. */
+  snapField: false,
 };
 
 const smooth = (from: number, to: number, value: number) => {
@@ -46,6 +48,10 @@ export function hyperspaceJump() {
       },
     })
     .to(fxState, { hyper: 1, duration: dur.ui, ease: "power2.in" })
-    .call(() => restoreScroll(destination))
+    .call(() => {
+      restoreScroll(destination);
+      // Otherwise the particles would spend a second flying across the world.
+      fxState.snapField = true;
+    })
     .to(fxState, { hyper: 0, duration: dur.sceneMin * 0.7, ease: "expo.out" });
 }
