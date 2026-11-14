@@ -26,6 +26,27 @@ function ModeToggle() {
   );
 }
 
+/** Sound is off until asked for. The label says what a click will do. */
+function SoundToggle() {
+  const on = useApp((s) => s.sound);
+  const setSound = useApp((s) => s.setSound);
+  return (
+    <button
+      type="button"
+      className="sound-toggle label uni-only"
+      aria-pressed={on}
+      onClick={() => setSound(!on)}
+    >
+      <span className="sound-bars" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span>{on ? ui.soundOn : ui.soundOff}</span>
+    </button>
+  );
+}
+
 /** Corner read-outs. Every value is real: scroll progress, scene, IST time. */
 function Readouts() {
   const scene = useApp((s) => s.activeScene);
@@ -86,7 +107,10 @@ export function Chrome() {
         <a className="wordmark label" href="#top">
           {identity.name}
         </a>
-        <ModeToggle />
+        <div className="chrome-actions">
+          <SoundToggle />
+          <ModeToggle />
+        </div>
       </header>
       <Readouts />
     </>

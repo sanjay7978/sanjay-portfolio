@@ -1,5 +1,6 @@
 import { contact, identity, journey, links, ui } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
+import { CopyEmail, Magnetic } from "../ContactExtras";
 import { isMissing, Slot } from "../Slot";
 import { Stage } from "../Stage";
 import { SkillsPanel } from "./SkillsPanel";
@@ -60,20 +61,39 @@ function ContactLink({ label, href }: { label: string; href: string }) {
 }
 
 export function Contact() {
-  const mailto = isMissing(links.email) ? links.email : `mailto:${links.email}`;
+  const hasEmail = !isMissing(links.email);
+  const mailto = hasEmail ? `mailto:${links.email}` : links.email;
+  const headline = contact.headline.map((line) => (
+    <span key={line} className="display contact-line">
+      {line}{" "}
+    </span>
+  ));
   return (
     <Stage id="contact" range={rangeOf("contact")} className="contact" labelledBy="contact-title">
       <p className="label section-label">{ui.sections.contact}</p>
       <h2 id="contact-title" className="contact-title">
-        {contact.headline.map((line) => (
-          <span key={line} className="display contact-line">
-            {line}{" "}
-          </span>
-        ))}
+        <Magnetic>
+          {hasEmail ? (
+            <a className="contact-cta" href={mailto}>
+              {headline}
+            </a>
+          ) : (
+            headline
+          )}
+        </Magnetic>
       </h2>
       <div className="contact-body">
         <p className="body">
           <Slot value={contact.subLine} />
+        </p>
+        <p className="contact-copy">
+          {hasEmail ? (
+            <CopyEmail email={links.email} />
+          ) : (
+            <span className="label">
+              {ui.contactLabels.copy} <Slot value={links.email} />
+            </span>
+          )}
         </p>
         <ul className="contact-links">
           <ContactLink label={ui.contactLabels.email} href={mailto} />

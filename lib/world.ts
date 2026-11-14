@@ -54,6 +54,11 @@ export const SKILLS_CENTER: Vec3 = [0, 0, -76];
 export const BEAM_FROM: Vec3 = [-5, -1, -86];
 export const BEAM_TO: Vec3 = [5, 1.2, -116];
 export const HOLE: Vec3 = [1.6, 0.5, -140];
+/** The black hole and its accretion disk. */
+export const HOLE_RADIUS = 1.2;
+export const DISK = { inner: 1.9, outer: 4.4, tilt: 0.3 } as const;
+/** Social links circle the hole on this orbit. */
+export const LINK_ORBIT = { radius: 2.7, portraitRadius: 1.5, tilt: 1.05, speed: 0.12 } as const;
 
 /** Nodes alternate right/left so the text can alternate the other way. */
 export function nodePosition(index: number): Vec3 {
@@ -113,9 +118,11 @@ export function buildRail(portrait: boolean): RailKey[] {
   );
 
   const [hx, hy, hz] = HOLE;
-  const lookX = portrait ? hx : hx - 1.5;
-  const lookY = portrait ? hy - 1.2 : hy - 0.5;
-  const holeDist = portrait ? 11 : 8.5;
+  // The camera aims below and to the left of the hole, so the hole sits in
+  // the upper right and the headline keeps the lower left.
+  const lookX = portrait ? hx : hx - 2.6;
+  const lookY = portrait ? hy - 1.9 : hy - 1.2;
+  const holeDist = portrait ? 14 : 12;
   keys.push(
     { t: 0.95, pos: [lookX + 0.1, lookY + 0.4, hz + holeDist], look: [lookX, lookY, hz] },
     { t: 1, pos: [lookX, lookY + 0.35, hz + holeDist - 1.5], look: [lookX, lookY, hz] },

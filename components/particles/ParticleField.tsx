@@ -8,9 +8,9 @@ import { dampFactor, orb as orbMotion, shatter } from "@/lib/motion";
 import { rangeOf } from "@/lib/ranges";
 import { loaderState, pointerState, scrollState, useApp } from "@/lib/store";
 import { PARTICLE_TEXTURE } from "@/lib/tier";
-import { heroLayout, ORB, ORB_RADIUS } from "@/lib/world";
+import { DISK, heroLayout, ORB, ORB_RADIUS } from "@/lib/world";
 import { ParticleSystem } from "./ParticleSystem";
-import { makeOrb, makeOrigin, makeSynapses, sampleText } from "./targets";
+import { makeDisk, makeOrb, makeOrigin, makeSynapses, sampleText } from "./targets";
 
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -22,6 +22,14 @@ export function synapseMix(progress: number) {
   const { start, end } = rangeOf("about");
   const width = end - start;
   return smooth(start + 0.05 * width, start + 0.6 * width, progress);
+}
+
+/** Scroll progress at which the field reappears to fall into the hole. */
+const DISK_FROM = rangeOf("dark").start + 0.008;
+
+/** 0 until the darkness before the contact scene, 1 once the disk has formed. */
+export function diskMix(progress: number) {
+  return smooth(DISK_FROM, rangeOf("contact").start + 0.07, progress);
 }
 
 /** 1 while the field is on screen, 0 from the end of the about scene on. */
@@ -53,6 +61,7 @@ export function ParticleField() {
       makeOrigin(count, layout),
       makeOrb(count, ORB_RADIUS),
       makeSynapses(count),
+      makeDisk(count, DISK.inner, DISK.outer),
       [layout.nameX, layout.centreY, 0],
     );
   }, [tier, layout]);
@@ -83,7 +92,9 @@ export function ParticleField() {
 
     // The field belongs to the hero and the dive. It is gone by the time the
     // quiet beat starts, so that beat really is type on black.
-    const fade = fieldFade(progress);
+    // It returns at the very end, when everything falls into the black hole.
+    const disk = done ? diskMix(progress) : 0;
+    const fade = Math.max(fieldFade(progress), smooth(DISK_FROM, DISK_FROM + 0.02, progress));
     points.visible = fade > 0.001;
     if (done && !points.visible) return;
 
@@ -123,6 +134,7 @@ export function ParticleField() {
     // About: as the camera dives, the orb unravels into synapse filaments.
     const synapse = done ? synapseMix(progress) : 0;
     form *= 1 - synapse;
+    if (disk > 0) attract = orbMotion.attract;
 
     // Cursor ray, world space. Only acts on the settled orb, and lets go
     // once the camera starts its dive so the accent stays a small mark.
@@ -148,6 +160,8 @@ export function ParticleField() {
       focus: state.camera.position.distanceTo(scratch.set(...ORB)),
       radius: ORB_RADIUS,
       synapse,
+      disk,
+      filamentPulse: synapse * (1 - Math.min(1, disk * 4)),
       fade,
       pixelRatio: gl.getPixelRatio(),
     });

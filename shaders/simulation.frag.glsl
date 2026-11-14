@@ -6,12 +6,16 @@ uniform sampler2D uOrigin; // rgb = noise-field position, a = per-particle seed
 uniform sampler2D uName;   // positions on the letters
 uniform sampler2D uOrb;    // positions on the orb
 uniform sampler2D uSynapse; // positions along the filaments (about scene)
+uniform sampler2D uDisk;    // orbital elements of the accretion disk (contact scene)
 
 uniform float uTime;
 uniform float uDelta;
 uniform float uAssemble;   // 0..1 noise -> name (real loading progress)
 uniform float uOrbMix;     // 0..1 name -> orb
 uniform float uSynapseMix; // 0..1 orb -> filaments
+uniform float uDiskMix;    // 0..1 everything -> the accretion disk
+uniform vec3 uHole;
+uniform float uDiskTilt;
 uniform float uAttract;    // pull toward the target, per second
 uniform float uCurl;       // flow speed
 uniform float uPulse;      // orb breathing
@@ -42,11 +46,23 @@ void main() {
   syn = syn * syn * (3.0 - 2.0 * syn);
   target = mix(target, texture2D(uSynapse, vUv).rgb, syn);
 
+  // Collapse: every particle is drawn across space into orbit around the
+  // hole. Inner orbits turn faster (Kepler), so the disk shears as it spins.
+  vec4 orbit = texture2D(uDisk, vUv);
+  float angle = orbit.g + uTime * 1.1 / pow(orbit.r, 1.5);
+  vec3 onDisk = vec3(cos(angle) * orbit.r, orbit.b, sin(angle) * orbit.r);
+  float ct = cos(uDiskTilt);
+  float st = sin(uDiskTilt);
+  onDisk = vec3(onDisk.x, onDisk.y * ct - onDisk.z * st, onDisk.y * st + onDisk.z * ct);
+  float fall = clamp(uDiskMix * 1.6 - seed * 0.6, 0.0, 1.0);
+  fall = fall * fall * (3.0 - 2.0 * fall);
+  target = mix(target, uHole + onDisk, fall);
+
   vec3 p = prev.rgb;
 
-  // Filaments hold their line: less flow, a firmer pull.
-  float flow = uCurl * (1.0 - 0.88 * syn);
-  float pull = uAttract * (1.0 + 2.0 * syn);
+  // Filaments and orbits hold their line: less flow, a firmer pull.
+  float flow = uCurl * (1.0 - 0.88 * syn) * (1.0 - 0.95 * fall);
+  float pull = uAttract * (1.0 + 2.0 * syn) * (1.0 + 3.0 * fall);
   p += curlNoise(p * 0.55 + vec3(0.0, uTime * 0.12, seed * 0.3)) * flow * uDelta;
   p += (target - p) * (1.0 - exp(-pull * (0.6 + 0.8 * seed) * uDelta));
 

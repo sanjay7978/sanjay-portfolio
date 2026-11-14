@@ -81,6 +81,18 @@ export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** Sound: fades are time constants in seconds; cutoff values are in Hz. */
+export const sound = {
+  level: 0.5,
+  fadeIn: 0.5,
+  fadeOut: 0.25,
+  cutoff: 240,
+  cutoffRange: 900,
+} as const;
+
+/** Magnetic elements: how close the mouse must be (px) and how far they follow. */
+export const magnet = { radius: 320, pull: 0.16 } as const;
+
 /** HUD card: glitch-in duration in seconds. */
 export const hud = { glitch: 0.32 } as const;
 

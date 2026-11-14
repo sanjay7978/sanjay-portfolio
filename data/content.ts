@@ -196,6 +196,8 @@ export const ui = {
   skipToProjects: "Skip to projects",
   toPlain: "Skip / Recruiter mode",
   toUniverse: "Enter the universe",
+  soundOn: "Sound on",
+  soundOff: "Sound off",
   coords: "12.97°N 79.15°E",
   timezoneLabel: "IST",
   sections: {
@@ -236,6 +238,8 @@ export const ui = {
     email: "Email",
     resume: "Resume",
     learning: "Currently learning",
+    copy: "Copy email",
+    copied: "Copied",
   },
   hud: { node: "NODE", stack: "Stack" },
   skills: {
