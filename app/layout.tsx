@@ -5,6 +5,7 @@ import { JetBrains_Mono } from "next/font/google";
 import { UniverseMount } from "@/components/canvas/UniverseMount";
 import { AppBoot } from "@/components/dom/AppBoot";
 import { Chrome } from "@/components/dom/Chrome";
+import { Cursor } from "@/components/dom/Cursor";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
 import { meta } from "@/data/content";
 import { modeBootScript } from "@/lib/mode";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Chrome />
         <main>{children}</main>
         <LoaderOverlay />
+        <Cursor />
         <AppBoot />
       </body>
     </html>

@@ -103,10 +103,11 @@
 
 /* While loading: content and read-outs wait, scroll is locked, the mode
    toggle stays visible so a recruiter can leave at any time. */
+/* The delay lets the shatter own the screen before the type arrives. */
 [data-mode="universe"] main,
 .readouts,
 .wordmark {
-  transition: opacity var(--dur-scene) var(--ease-reveal);
+  transition: opacity var(--dur-scene) var(--ease-reveal) var(--dur-ui);
 }
 [data-loading] main,
 [data-loading] .readouts,
@@ -132,4 +133,58 @@ html[data-loading] {
   .readouts .label {
     font-size: 9px;
   }
+}
+
+/* Custom cursor (mouse only). The native cursor hides once ours is tracking. */
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
+}
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-reveal);
+}
+[data-cursor] .cursor {
+  opacity: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor-dot span,
+.cursor-ring span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    width var(--dur-ui) var(--ease-reveal),
+    height var(--dur-ui) var(--ease-reveal),
+    opacity var(--dur-micro) var(--ease-reveal),
+    border-color var(--dur-micro) var(--ease-reveal);
+}
+.cursor-dot span {
+  width: 5px;
+  height: 5px;
+  background: var(--c-text);
+}
+.cursor-ring span {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--c-line);
+}
+[data-cursor-link] .cursor-ring span {
+  width: 54px;
+  height: 54px;
+  border-color: var(--c-accent);
+}
+[data-cursor-link] .cursor-dot span {
+  opacity: 0;
 }

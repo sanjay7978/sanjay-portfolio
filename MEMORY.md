@@ -6,17 +6,17 @@
 ---
 
 ## Current status
-- **Phase:** M1 done (2026-11-14). App scaffolded and running; every scene is a placeholder. Committed and pushed; open as PR #1.
+- **Phase:** M2 done (2026-11-14), open as a PR from `m2-hero-orb`. The loader, hero orb and cursor are real; scenes 2-6 are still placeholders.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points and Dust), hero orb with curl noise and cursor forces, custom cursor, headline distortion, loader shatter polish (signature moment 1). Before starting, ask Sanjay for M1 feedback and whether body copy stays in JetBrains Mono.
+M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's placeholder lines, ideally as a new target for the same particle field), bio scramble/decode, stat counters, the quiet beat, and local darkening behind text so copy stays legible over particles. Branch from updated `main`; open a PR; Sanjay merges.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
 - [x] M1: setup, Lenis, camera rail, loader, content.ts, recruiter-mode skeleton
-- [ ] M2: hero orb + particles + cursor effects
+- [x] M2: hero orb + particles + cursor effects
 - [ ] M3: about scene + text effects
 - [ ] M4: projects constellation + portal + project pages
 - [ ] M5: skills graph + timeline
@@ -42,6 +42,9 @@ M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points 
 | 2026-11-14 | Next.js 16.4.6, React 19.3, R3F 9.8, drei 10.7, three 0.187, Tailwind 4.3, GSAP 3.15, Lenis 1.3, Zustand 5.1 | Latest stable at M1 |
 | 2026-11-14 | Body copy set in JetBrains Mono (not yet confirmed by Sanjay) | Only two fonts were approved; Clash Display is unreadable at body size |
 
+| 2026-11-14 | Particle sim is position-only (no velocity texture): curl-noise flow plus exponential pull to a target, in one float render target | Stable, cheap, and enough for the look; one sim pass + one draw call |
+| 2026-11-14 | Accent in the hero = the orb core plus the cursor's wake only; the cursor lets go when the dive starts | Keeps the accent under 5% of the frame |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -53,11 +56,14 @@ M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points 
 | Milestone | Desktop FPS | Integrated-GPU FPS | Mobile FPS | LCP | Initial JS (gz) | Draw calls | Notes |
 |-----------|-------------|--------------------|------------|-----|-----------------|------------|-------|
 | M1 | 60.1 (1440x900, worst frame 18ms) | Apple M3 is the test GPU (integrated-class); no separate low-end laptop tested | not measured on a device | 76ms on localhost, unthrottled (not a real-network number) | 212 KB (3D lazy chunk 250 KB) | not measured (three.js devtools not run) | Loader completes in ~1.6s locally. FPS measured in headless Chromium at DPR 1 during a 6s full-page scroll. |
+| M2 | 60.2 idle with cursor in the orb, 60.0 during a full-page scroll (1440x900, worst frame 18ms) | Apple M3 is the test GPU; no weaker laptop tested | not measured on a device | 60ms on localhost, unthrottled | 214 KB (3D lazy chunk 254 KB) | not measured (three.js devtools not run) | Loader ~1.6s locally. Headless Chromium, DPR 1. Particle count depends on the detected tier (320²/256²/128²); which tier the test run used was not recorded. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
 |--------|-------------------|-----------------------|-------------------|
-| | | | |
+| Headline distortion that follows the mouse | A WebGL plane mirroring the headline, distorted in a shader | Real HTML letters whose variable-font weight drops near the cursor | Letters thin out instead of warping; text stays crisp, selectable and accessible, and costs no draw call |
+| Bloom flash on the shatter | Post-processing bloom | Particles briefly brighten and grow (a uniform), plus one thin ring mesh | No light bleed beyond the particles; revisit when selective bloom lands in M7 |
+| Cursor trail that distorts the scene | Full-screen fluid distortion pass | In the hero, the cursor carves a hole in the orb and leaves an ember wake in the particles | Nothing distorts outside the orb yet; the screen-space pass is planned with the portal pass (M4) or M7 |
 
 ## Known issues / TODO
 - [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
@@ -68,7 +74,10 @@ M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points 
 - [ ] Reduced motion: camera jumps between static poses with no cross-fade yet (M7).
 - [ ] Plain mode: content is inset further than the top bar at widths above 1320px.
 - [ ] Console warning `THREE.Clock deprecated` comes from R3F 9 internals, not our code.
-- [ ] Draw calls / disposal not yet checked with the three.js devtools; Lighthouse not run. Do both in M2.
+- [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
+- [ ] Cursor has default and link states only; project "ENTER" arrives in M4, drag in M5.
+- [ ] Device-orientation parallax (mobile) not built yet.
+- [ ] Not tested on a real phone or a low-tier GPU; the half-float fallback path is untested.
 - [ ] Project pages (/projects/[slug]) do not exist yet (M4).
 
 ## Sanjay's feedback (likes / dislikes; always respect these)
@@ -78,3 +87,5 @@ M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points 
 - 2026-11-14: Kit created (PROMPT, CLAUDE, MEMORY, CONTENT). No code yet.
 - 2026-11-14: Session 1. Wrote docs/PLAN.md and docs/ART_DIRECTION.md. Palette A Ember and Clash Display + JetBrains Mono approved.
 - 2026-11-14: M1. Scaffold, tokens, content.ts, stages + plain mode, Lenis, camera rail, placeholder scenes, loader with real progress (name assembles from particles). Screenshots in docs/shots/m1/.
+- 2026-11-14: Private GitHub repo created; M1 merged as PR #1.
+- 2026-11-14: M2. GPGPU particle field (noise -> name -> shatter -> orb), cursor forces with ember wake, custom cursor, kinetic headline. Screenshots in docs/shots/m2/.

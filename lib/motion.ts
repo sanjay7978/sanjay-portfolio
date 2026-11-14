@@ -41,6 +41,36 @@ export const loader = {
   cap: 3,
 } as const;
 
+/** Signature moment 1: the name breaks outward, then is pulled into the orb. */
+export const shatter = {
+  nameAttract: 16,
+  noiseCurl: 0.18,
+  burst: 9,
+  burstDecay: 5,
+  flashDecay: 14,
+  pullDelay: 0.35,
+  pullRamp: 1.25,
+  ring: 1.2,
+} as const;
+
+/** Hero headline: letters lose weight near the cursor (variable font axis). */
+export const headline = {
+  weight: 600,
+  minWeight: 240,
+  radius: 300,
+  follow: 9,
+} as const;
+
+/** The settled orb. */
+export const orb = {
+  attract: 2.2,
+  curl: 0.16,
+  pulse: 0.025,
+  /** Seconds after the shatter over which the orb gains its structure. */
+  formDelay: 0.6,
+  formRamp: 1.8,
+} as const;
+
 export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);

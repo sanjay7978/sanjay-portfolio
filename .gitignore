@@ -42,3 +42,6 @@ next-env.d.ts
 
 # verification output
 .playwright-mcp/
+
+# local preview config
+.claude/

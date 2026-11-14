@@ -8,6 +8,7 @@ import { ContactScene } from "@/components/scenes/ContactScene";
 import { HeroScene } from "@/components/scenes/HeroScene";
 import { JourneyScene } from "@/components/scenes/JourneyScene";
 import { LoaderScene } from "@/components/scenes/LoaderScene";
+import { ParticleField } from "@/components/particles/ParticleField";
 import { ProjectsScene } from "@/components/scenes/ProjectsScene";
 import { SkillsScene } from "@/components/scenes/SkillsScene";
 import { useApp } from "@/lib/store";
@@ -66,6 +67,7 @@ export default function Universe() {
       <PerformanceMonitor onDecline={stepDown} />
       <CameraRail />
       <Dust />
+      <ParticleField />
       <LoaderScene />
       <HeroScene />
       <AboutScene />

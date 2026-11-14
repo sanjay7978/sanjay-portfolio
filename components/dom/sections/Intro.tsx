@@ -14,7 +14,14 @@ export function Hero() {
         </span>
         {ui.heroHeadline.map((line) => (
           <span key={line} className="display hero-line">
-            {line}{" "}
+            <span className="sr-only">{line} </span>
+            <span aria-hidden="true">
+              {Array.from(line).map((letter, i) => (
+                <span key={i} data-letter="">
+                  {letter}
+                </span>
+              ))}
+            </span>
           </span>
         ))}
       </h1>

@@ -4,8 +4,8 @@ import type { Tier } from "./store";
 /** Device-pixel-ratio cap per tier (docs/PLAN.md §8). */
 export const DPR_CAP: Record<Tier, number> = { high: 2, mid: 1.5, low: 1 };
 
-/** Loader particle count per tier. The GPGPU field replaces this in M2. */
-export const LOADER_PARTICLES: Record<Tier, number> = { high: 16000, mid: 12000, low: 6000 };
+/** Side of the square simulation texture: 320² ≈ 102k particles, 256² ≈ 65k, 128² ≈ 16k. */
+export const PARTICLE_TEXTURE: Record<Tier, number> = { high: 320, mid: 256, low: 128 };
 
 export const lowerTier = (tier: Tier): Tier => (tier === "high" ? "mid" : "low");
 
