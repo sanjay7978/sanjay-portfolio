@@ -6,6 +6,7 @@ import { UniverseMount } from "@/components/canvas/UniverseMount";
 import { AppBoot } from "@/components/dom/AppBoot";
 import { Chrome } from "@/components/dom/Chrome";
 import { Cursor } from "@/components/dom/Cursor";
+import { HudCard } from "@/components/dom/HudCard";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
 import { meta } from "@/data/content";
 import { modeBootScript } from "@/lib/mode";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Chrome />
         <main>{children}</main>
         <LoaderOverlay />
+        <HudCard />
         <Cursor />
         <AppBoot />
       </body>

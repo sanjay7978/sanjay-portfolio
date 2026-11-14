@@ -14,7 +14,7 @@ import { SKILLS_CENTER } from "@/lib/world";
 export function SkillsScene() {
   const group = useRef<Group>(null);
   const spin = useRef<Group>(null);
-  useRangeVisible(group, rangeOf("skills"));
+  useRangeVisible(group, rangeOf("skills"), 0.012);
 
   const { points, lines } = useMemo(() => {
     const nodes: number[] = [];

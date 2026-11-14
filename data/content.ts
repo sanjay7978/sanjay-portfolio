@@ -232,6 +232,7 @@ export const ui = {
     resume: "Resume",
     learning: "Currently learning",
   },
+  hud: { node: "NODE", stack: "Stack" },
   certificationLabel: "Certification",
   locationLabel: "Location",
 };

@@ -2,6 +2,7 @@
 @import "./styles/base.css";
 @import "./styles/sections.css";
 @import "./styles/universe.css";
+@import "./styles/effects.css";
 @import "./styles/plain.css";
 
 /* Colours and motion come from lib/tokens.ts and lib/motion.ts via <html style>. */

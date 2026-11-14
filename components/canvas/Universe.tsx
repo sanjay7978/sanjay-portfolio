@@ -61,6 +61,10 @@ export default function Universe() {
       dpr={[1, DPR_CAP[tier]]}
       camera={{ fov: 45, near: 0.1, far: 220, position: [0, 0, 6.5] }}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+      // The HTML layer sits above the canvas, so pointer events are read from
+      // the page rather than from the canvas element.
+      eventSource={document.body}
+      eventPrefix="client"
     >
       <color attach="background" args={[palette.base]} />
       <fog attach="fog" args={[palette.base, 7, 26]} />
