@@ -73,3 +73,68 @@ export async function sampleText(text: string, count: number, layout: HeroLayout
   }
   return data;
 }
+
+/** Deterministic random numbers, so the filaments are the same every visit. */
+function seeded(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+export const SYNAPSE = { nodes: 46, filaments: 84 } as const;
+
+/** Junctions of the filaments, spread through the volume the camera dives through. */
+export function makeSynapseNodes(): Float32Array {
+  const rand = seeded(23);
+  const nodes = new Float32Array(SYNAPSE.nodes * 3);
+  for (let i = 0; i < SYNAPSE.nodes; i++) {
+    const angle = rand() * Math.PI * 2;
+    // Kept off the camera's axis so nothing sits in the lens.
+    const radius = 0.7 + rand() * 2.7;
+    nodes[i * 3] = Math.cos(angle) * radius;
+    nodes[i * 3 + 1] = Math.sin(angle) * radius * 0.8;
+    nodes[i * 3 + 2] = 2.5 - rand() * 9;
+  }
+  return nodes;
+}
+
+/**
+ * Particles laid along curved filaments between nearby junctions.
+ * Alpha packs two values: integer part = filament index, fraction = position
+ * along it. The render shader uses them to send pulses down each filament.
+ */
+export function makeSynapses(count: number): Float32Array {
+  const rand = seeded(41);
+  const nodes = makeSynapseNodes();
+  const node = (i: number) => [nodes[i * 3], nodes[i * 3 + 1], nodes[i * 3 + 2]];
+  const curves: number[][] = [];
+  for (let f = 0; f < SYNAPSE.filaments; f++) {
+    const a = Math.floor(rand() * SYNAPSE.nodes);
+    // Link to one of the nearest few junctions.
+    const near = Array.from({ length: SYNAPSE.nodes }, (_, i) => i)
+      .filter((i) => i !== a)
+      .map((i) => ({ i, d: Math.hypot(...node(i).map((v, k) => v - node(a)[k])) }))
+      .sort((p, q) => p.d - q.d);
+    const b = near[Math.floor(rand() * 4)].i;
+    const [pa, pb] = [node(a), node(b)];
+    const bend = pa.map((v, k) => (v + pb[k]) / 2 + (rand() - 0.5) * 1.1);
+    curves.push([...pa, ...bend, ...pb]);
+  }
+
+  const data = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const f = i % SYNAPSE.filaments;
+    const c = curves[f];
+    const u = Math.random();
+    const w0 = (1 - u) * (1 - u);
+    const w1 = 2 * (1 - u) * u;
+    const w2 = u * u;
+    for (let k = 0; k < 3; k++) {
+      data[i * 4 + k] = w0 * c[k] + w1 * c[3 + k] + w2 * c[6 + k] + (Math.random() - 0.5) * 0.02;
+    }
+    data[i * 4 + 3] = f + u * 0.999;
+  }
+  return data;
+}

@@ -53,6 +53,12 @@ export const shatter = {
   ring: 1.2,
 } as const;
 
+/** About: text decoding and the stat counters, in seconds. */
+export const scramble = {
+  duration: 1.2,
+  count: 1.6,
+} as const;
+
 /** Hero headline: letters lose weight near the cursor (variable font axis). */
 export const headline = {
   weight: 600,

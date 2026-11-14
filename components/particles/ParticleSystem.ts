@@ -40,6 +40,7 @@ export interface StepParams {
   form: number;
   focus: number;
   radius: number;
+  synapse: number;
   fade: number;
   pixelRatio: number;
 }
@@ -73,15 +74,23 @@ export class ParticleSystem {
   private readonly geometry = new BufferGeometry();
   private readonly origin: DataTexture;
   private readonly orb: DataTexture;
+  private readonly synapse: DataTexture;
   private name: DataTexture | null = null;
   private current = 0;
   private needsSnap = true;
 
-  constructor(size: number, origin: Float32Array, orb: Float32Array, burstCentre: [number, number, number]) {
+  constructor(
+    size: number,
+    origin: Float32Array,
+    orb: Float32Array,
+    synapse: Float32Array,
+    burstCentre: [number, number, number],
+  ) {
     this.size = size;
     this.count = size * size;
     this.origin = dataTexture(origin, size);
     this.orb = dataTexture(orb, size);
+    this.synapse = dataTexture(synapse, size);
 
     const makeTarget = () =>
       new WebGLRenderTarget(size, size, {
@@ -104,6 +113,8 @@ export class ParticleSystem {
         uOrigin: { value: this.origin },
         uName: { value: this.origin },
         uOrb: { value: this.orb },
+        uSynapse: { value: this.synapse },
+        uSynapseMix: { value: 0 },
         uTime: { value: 0 },
         uDelta: { value: 0 },
         uAssemble: { value: 0 },
@@ -146,6 +157,8 @@ export class ParticleSystem {
         uForm: { value: 0 },
         uFocus: { value: 6.5 },
         uRadius: { value: 1.7 },
+        uSynapse: { value: this.synapse },
+        uSynapseMix: { value: 0 },
         uPixelRatio: { value: 1 },
         uFlash: { value: 0 },
         uFade: { value: 1 },
@@ -188,6 +201,7 @@ export class ParticleSystem {
     u.uDelta.value = p.delta;
     u.uAssemble.value = p.assemble;
     u.uOrbMix.value = p.orbMix;
+    u.uSynapseMix.value = p.synapse;
     u.uAttract.value = p.attract;
     u.uCurl.value = p.curl;
     u.uPulse.value = p.pulse;
@@ -209,6 +223,7 @@ export class ParticleSystem {
     m.uForm.value = p.form;
     m.uFocus.value = p.focus;
     m.uRadius.value = p.radius;
+    m.uSynapseMix.value = p.synapse;
     m.uFade.value = p.fade;
     m.uPixelRatio.value = p.pixelRatio;
   }
@@ -217,6 +232,7 @@ export class ParticleSystem {
     for (const target of this.targets) target.dispose();
     this.origin.dispose();
     this.orb.dispose();
+    this.synapse.dispose();
     this.name?.dispose();
     this.name = null;
     this.simulation.uniforms.uName.value = this.origin;

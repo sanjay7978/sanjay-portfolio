@@ -5,11 +5,13 @@ uniform sampler2D uPos;
 uniform sampler2D uOrigin; // rgb = noise-field position, a = per-particle seed
 uniform sampler2D uName;   // positions on the letters
 uniform sampler2D uOrb;    // positions on the orb
+uniform sampler2D uSynapse; // positions along the filaments (about scene)
 
 uniform float uTime;
 uniform float uDelta;
 uniform float uAssemble;   // 0..1 noise -> name (real loading progress)
 uniform float uOrbMix;     // 0..1 name -> orb
+uniform float uSynapseMix; // 0..1 orb -> filaments
 uniform float uAttract;    // pull toward the target, per second
 uniform float uCurl;       // flow speed
 uniform float uPulse;      // orb breathing
@@ -35,10 +37,18 @@ void main() {
   vec3 target = mix(origin.rgb, texture2D(uName, vUv).rgb, a);
   target = mix(target, texture2D(uOrb, vUv).rgb * (1.0 + uPulse), uOrbMix);
 
+  // The orb unravels into filaments, a few particles at a time.
+  float syn = clamp(uSynapseMix * 1.4 - seed * 0.4, 0.0, 1.0);
+  syn = syn * syn * (3.0 - 2.0 * syn);
+  target = mix(target, texture2D(uSynapse, vUv).rgb, syn);
+
   vec3 p = prev.rgb;
 
-  p += curlNoise(p * 0.55 + vec3(0.0, uTime * 0.12, seed * 0.3)) * uCurl * uDelta;
-  p += (target - p) * (1.0 - exp(-uAttract * (0.6 + 0.8 * seed) * uDelta));
+  // Filaments hold their line: less flow, a firmer pull.
+  float flow = uCurl * (1.0 - 0.88 * syn);
+  float pull = uAttract * (1.0 + 2.0 * syn);
+  p += curlNoise(p * 0.55 + vec3(0.0, uTime * 0.12, seed * 0.3)) * flow * uDelta;
+  p += (target - p) * (1.0 - exp(-pull * (0.6 + 0.8 * seed) * uDelta));
 
   // Shatter: away from the name, biased toward the camera.
   vec3 away = (p - uBurstCentre) + (origin.rgb - uBurstCentre) * 0.15 + vec3(0.0, 0.0, 0.6);

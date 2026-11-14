@@ -1,6 +1,7 @@
 import { identity, stats, ui, certification } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
-import { Slot } from "../Slot";
+import { isMissing, Slot } from "../Slot";
+import { CountUp, Scramble } from "../TextEffects";
 import { Stage } from "../Stage";
 
 export function Hero() {
@@ -41,25 +42,29 @@ export function About() {
       </h2>
       <div className="about-bio">
         <p className="body">
-          <Slot value={identity.bio} />
+          {isMissing(identity.bio) ? <Slot value={identity.bio} /> : <Scramble text={identity.bio} />}
         </p>
         <dl className="facts">
           <div>
             <dt className="label">{ui.certificationLabel}</dt>
             <dd>
-              {certification.name} ({certification.year})
+              <Scramble text={`${certification.name} (${certification.year})`} />
             </dd>
           </div>
           <div>
             <dt className="label">{ui.locationLabel}</dt>
-            <dd>{identity.location}</dd>
+            <dd>
+              <Scramble text={identity.location} />
+            </dd>
           </div>
         </dl>
       </div>
       <dl className="stats">
         {stats.map((stat) => (
           <div key={stat.label}>
-            <dd className="display stat-value">{String(stat.value).padStart(2, "0")}</dd>
+            <dd className="display stat-value">
+              <CountUp value={stat.value} />
+            </dd>
             <dt className="label">{stat.label}</dt>
           </div>
         ))}
@@ -73,7 +78,9 @@ export function Beat() {
   return (
     <Stage as="div" range={rangeOf("beat")} className="beat">
       <p className="display beat-line">
-        <Slot value={identity.oneLiner} />
+        <span className="rise">
+          <Slot value={identity.oneLiner} />
+        </span>
       </p>
     </Stage>
   );
