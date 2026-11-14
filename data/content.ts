@@ -238,6 +238,12 @@ export const ui = {
     learning: "Currently learning",
   },
   hud: { node: "NODE", stack: "Stack" },
+  skills: {
+    usedIn: "Used in",
+    none: "No project lists this skill yet.",
+    hint: "Pick a skill to see where it was used.",
+    drag: "Drag",
+  },
   certificationLabel: "Certification",
   locationLabel: "Location",
 };

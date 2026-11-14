@@ -97,12 +97,16 @@ export function buildRail(portrait: boolean): RailKey[] {
   }
 
   const skills = rangeOf("skills");
-  const [sx, sy, sz] = SKILLS_CENTER;
-  const skillsDist = portrait ? 12 : 8;
+  const [gx, gy, sz] = SKILLS_CENTER;
+  // The camera aims beside the graph, so the graph sits clear of the list:
+  // to the right on a wide screen, in the upper part on a tall one.
+  const sx = portrait ? gx : gx - 1.5;
+  const sy = portrait ? gy - 2.9 : gy;
+  const skillsDist = portrait ? 15 : 8.5;
   keys.push(
-    { t: skills.start, pos: [-3.2, 1.2, sz + skillsDist], look: [sx, sy, sz] },
-    { t: (skills.start + skills.end) / 2, pos: [0, 0.6, sz + skillsDist + 0.5], look: [sx, sy, sz] },
-    { t: skills.end, pos: [3.2, 0.4, sz + skillsDist - 1], look: [sx, sy, sz] },
+    { t: skills.start, pos: [sx - 2.6, sy + 1.2, sz + skillsDist], look: [sx, sy, sz] },
+    { t: (skills.start + skills.end) / 2, pos: [sx, sy + 0.6, sz + skillsDist + 0.5], look: [sx, sy, sz] },
+    { t: skills.end, pos: [sx + 2.6, sy + 0.4, sz + skillsDist - 1], look: [sx, sy, sz] },
     { t: 0.76, pos: [-3.5, 0.2, -82], look: [-2, -0.5, -92] },
     { t: 0.85, pos: [3.2, 1.6, -108], look: [5, 1.2, -116] },
     { t: 0.88, pos: [2.5, 0.8, -119], look: HOLE },

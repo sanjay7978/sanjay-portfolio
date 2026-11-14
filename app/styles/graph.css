@@ -1,0 +1,93 @@
+/* Skills graph (labels, list, selection) and the journey's milestones. */
+
+/* --- Skills list: the buttons are the accessible way into the graph. --- */
+.skill {
+  padding: 1px 0;
+  color: var(--c-text);
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-micro) var(--ease-reveal),
+    color var(--dur-micro) var(--ease-reveal);
+}
+.skill:hover {
+  border-color: var(--c-line);
+}
+.skill[aria-pressed="true"] {
+  color: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.used-in {
+  display: grid;
+  gap: 8px;
+  min-height: 62px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+.used-in-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.used-in-none {
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+/* --- Floating labels that follow the nodes. --- */
+.skill-tags {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.skill-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* The node sits at the tag's origin; the padding is the grab area. */
+  margin: -18px 0 0 -18px;
+  padding: 10px 12px 10px 34px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--c-text);
+  touch-action: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.skill-tag-hub {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+/* Cursor over a skill: the ring says it can be pulled. */
+[data-cursor-drag] .cursor-ring span {
+  width: 46px;
+  height: 46px;
+  border-color: var(--c-text);
+}
+
+/* --- Journey: milestones wait in the dark until the beam reaches them. --- */
+[data-mode="universe"] .milestones li {
+  opacity: 0.28;
+  border-top-color: transparent;
+  transition:
+    opacity var(--dur-ui) var(--ease-reveal),
+    border-color var(--dur-ui) var(--ease-reveal);
+}
+[data-mode="universe"] .milestones li[data-lit] {
+  opacity: 1;
+  border-top-color: var(--c-line);
+}
+
+@media (max-width: 899px) {
+  .skill-tag {
+    font-size: 10px;
+  }
+  .skill-tag-hub {
+    display: none;
+  }
+}
