@@ -1,0 +1,99 @@
+// Where things are in the 3D world, and the camera rail through it.
+// Pure data (no three.js import) so it can be read from anywhere.
+
+import { projects } from "@/data/content";
+import { PROJECT_HOLD, projectRange, rangeOf } from "./ranges";
+
+export type Vec3 = [number, number, number];
+export interface RailKey {
+  t: number;
+  pos: Vec3;
+  look: Vec3;
+}
+
+export const PROJECT_COUNT = projects.length;
+
+export const ORB: Vec3 = [0, 0, 0];
+/** Landscape: the camera sits left of the orb so the orb reads right of centre. */
+export const HERO_OFFSET_X = -1.9;
+export const HERO_DISTANCE = { landscape: 6.5, portrait: 9.5 } as const;
+export const HERO_OFFSET_Y_PORTRAIT = -0.9;
+export const SKILLS_CENTER: Vec3 = [0, 0, -76];
+export const BEAM_FROM: Vec3 = [-5, -1, -86];
+export const BEAM_TO: Vec3 = [5, 1.2, -116];
+export const HOLE: Vec3 = [1.6, 0.5, -140];
+
+/** Nodes alternate right/left so the text can alternate the other way. */
+export function nodePosition(index: number): Vec3 {
+  const side = index % 2 === 0 ? 1 : -1;
+  return [side * 2.3, Math.sin(index * 1.7) * 0.7, -14 - index * 8];
+}
+
+/**
+ * Camera keyframes. In portrait the subject sits in the upper half of the
+ * frame (text goes below it) instead of off to one side.
+ */
+export function buildRail(portrait: boolean): RailKey[] {
+  const heroZ = portrait ? HERO_DISTANCE.portrait : HERO_DISTANCE.landscape;
+  const heroX = portrait ? 0 : HERO_OFFSET_X;
+  const heroY = portrait ? HERO_OFFSET_Y_PORTRAIT : 0;
+  const keys: RailKey[] = [
+    { t: 0, pos: [heroX, heroY, heroZ], look: [heroX, heroY, 0] },
+    { t: 0.07, pos: [heroX + 0.3, heroY + 0.15, heroZ - 0.3], look: [heroX, heroY, 0] },
+    // anticipation: pull back before the dive
+    { t: 0.11, pos: [heroX * 0.6, heroY * 0.6 + 0.1, heroZ + 0.9], look: [heroX * 0.5, heroY * 0.5, 0] },
+    { t: 0.2, pos: [0, 0, 0.3], look: [0, 0, -6] },
+    { t: 0.23, pos: [0, 0, -5], look: [0, 0, -14] },
+  ];
+
+  for (let i = 0; i < PROJECT_COUNT; i++) {
+    const [x, y, z] = nodePosition(i);
+    const side = Math.sign(x);
+    const { start, end } = projectRange(i, PROJECT_COUNT);
+    const width = end - start;
+    const cx = portrait ? x : x - side * 1.7;
+    const cy = portrait ? y - 0.9 : y;
+    const dist = portrait ? 7.5 : 5.2;
+    keys.push(
+      { t: start + PROJECT_HOLD.from * width, pos: [cx, cy + 0.25, z + dist], look: [cx, cy, z] },
+      {
+        t: start + PROJECT_HOLD.to * width,
+        pos: [cx + side * 0.25, cy + 0.15, z + dist - 0.35],
+        look: [cx, cy, z],
+      },
+    );
+  }
+
+  const skills = rangeOf("skills");
+  const [sx, sy, sz] = SKILLS_CENTER;
+  const skillsDist = portrait ? 12 : 8;
+  keys.push(
+    { t: skills.start, pos: [-3.2, 1.2, sz + skillsDist], look: [sx, sy, sz] },
+    { t: (skills.start + skills.end) / 2, pos: [0, 0.6, sz + skillsDist + 0.5], look: [sx, sy, sz] },
+    { t: skills.end, pos: [3.2, 0.4, sz + skillsDist - 1], look: [sx, sy, sz] },
+    { t: 0.76, pos: [-3.5, 0.2, -82], look: [-2, -0.5, -92] },
+    { t: 0.85, pos: [3.2, 1.6, -108], look: [5, 1.2, -116] },
+    { t: 0.88, pos: [2.5, 0.8, -119], look: HOLE },
+  );
+
+  const [hx, hy, hz] = HOLE;
+  const lookX = portrait ? hx : hx - 1.5;
+  const lookY = portrait ? hy - 1.2 : hy - 0.5;
+  const holeDist = portrait ? 11 : 8.5;
+  keys.push(
+    { t: 0.95, pos: [lookX + 0.1, lookY + 0.4, hz + holeDist], look: [lookX, lookY, hz] },
+    { t: 1, pos: [lookX, lookY + 0.35, hz + holeDist - 1.5], look: [lookX, lookY, hz] },
+  );
+  return keys;
+}
+
+/** Map scroll progress to the uniform parameter of a curve through the keys. */
+export function railParam(keys: RailKey[], progress: number): number {
+  const last = keys.length - 1;
+  if (progress <= keys[0].t) return 0;
+  if (progress >= keys[last].t) return 1;
+  let i = 0;
+  while (i < last - 1 && progress > keys[i + 1].t) i++;
+  const local = (progress - keys[i].t) / (keys[i + 1].t - keys[i].t);
+  return (i + local) / last;
+}

@@ -1,0 +1,86 @@
+/* Plain mode: recruiter mode, the no-WebGL fallback and the no-JS page.
+   Same DOM as the universe, laid out as a fast editorial document. */
+
+[data-mode="plain"] main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-top: 64px;
+}
+
+[data-mode="plain"] .stage {
+  padding-top: 72px;
+  padding-bottom: 72px;
+  border-top: 1px solid var(--c-line);
+  align-content: start;
+}
+[data-mode="plain"] #top > .stage {
+  border-top: 0;
+  padding-top: 56px;
+}
+
+[data-mode="plain"] .hero-line {
+  font-size: clamp(44px, 9.5vw, 132px);
+}
+[data-mode="plain"] .contact-line {
+  font-size: clamp(40px, 8vw, 112px);
+}
+[data-mode="plain"] .project-name {
+  font-size: clamp(30px, 4vw, 56px);
+}
+[data-mode="plain"] .beat-line {
+  font-size: clamp(26px, 3.6vw, 52px);
+}
+
+/* The dark beat has nothing to read. */
+[data-mode="plain"] .stage-spacer[aria-hidden] {
+  display: none;
+}
+
+[data-mode="plain"] .projects-title {
+  padding: 72px var(--gutter) 0;
+  border-top: 1px solid var(--c-line);
+}
+[data-mode="plain"] .project {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+[data-mode="plain"] .projects article:first-of-type > .stage {
+  border-top: 0;
+}
+
+@media (min-width: 900px) {
+  /* Every project is one row: index + name left, everything else right. */
+  [data-mode="plain"] .project > .project-index {
+    grid-column: 1 / 2;
+    grid-row: 1;
+  }
+  [data-mode="plain"] .project > .project-name {
+    grid-column: 2 / 6;
+    grid-row: 1;
+  }
+  [data-mode="plain"] .project > .project-body {
+    grid-column: 7 / -1;
+    grid-row: 1;
+  }
+  [data-mode="plain"] .project-detail {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  [data-mode="plain"] .skills > *,
+  [data-mode="plain"] .journey > * {
+    grid-column: 4 / -1;
+  }
+  [data-mode="plain"] .skills > .section-label,
+  [data-mode="plain"] .journey > .section-label {
+    grid-column: 1 / 4;
+    grid-row: 1;
+  }
+  [data-mode="plain"] .skills > .clusters,
+  [data-mode="plain"] .journey > .milestones {
+    grid-row: 1;
+  }
+  [data-mode="plain"] .clusters {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+}

@@ -1,0 +1,60 @@
+import type { CSSProperties, ReactNode } from "react";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { JetBrains_Mono } from "next/font/google";
+import { UniverseMount } from "@/components/canvas/UniverseMount";
+import { AppBoot } from "@/components/dom/AppBoot";
+import { Chrome } from "@/components/dom/Chrome";
+import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
+import { meta } from "@/data/content";
+import { modeBootScript } from "@/lib/mode";
+import { motionCssVars } from "@/lib/motion";
+import { palette, paletteCssVars } from "@/lib/tokens";
+import "./globals.css";
+
+const clash = localFont({
+  src: "../public/fonts/ClashDisplay-Variable.woff2",
+  variable: "--font-clash",
+  weight: "200 700",
+  display: "block",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "block",
+});
+
+export const metadata: Metadata = {
+  title: meta.title,
+  description: meta.description,
+};
+
+export const viewport: Viewport = {
+  themeColor: palette.base,
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const tokens = { ...paletteCssVars, ...motionCssVars } as CSSProperties;
+  return (
+    <html
+      lang="en"
+      data-mode="plain"
+      className={`${clash.variable} ${jetbrains.variable}`}
+      style={tokens}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: modeBootScript }} />
+      </head>
+      <body>
+        <UniverseMount />
+        <Chrome />
+        <main>{children}</main>
+        <LoaderOverlay />
+        <AppBoot />
+      </body>
+    </html>
+  );
+}

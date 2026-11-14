@@ -1,0 +1,156 @@
+/* Shared by both modes: reset-level rules, type, chrome. */
+
+:root {
+  --gutter: clamp(16px, 4vw, 64px);
+  --font-d: var(--font-clash), sans-serif;
+  --font-m: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  background: var(--c-base);
+  color: var(--c-text);
+  scrollbar-width: none;
+  -webkit-text-size-adjust: 100%;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-m);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-base);
+}
+
+/* HUD-style focus ring: square, offset, accent. */
+:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 4px;
+}
+
+.display {
+  font-family: var(--font-d);
+  font-weight: 600;
+  line-height: 0.88;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+}
+
+.label {
+  font-family: var(--font-m);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.body {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+/* A value Sanjay has not supplied yet. Deliberately visible. */
+.slot {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px dashed var(--c-muted);
+  font-family: var(--font-m);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--c-muted);
+  vertical-align: middle;
+}
+
+.link {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  border-bottom: 1px solid var(--c-line);
+  padding-bottom: 2px;
+  transition: border-color var(--dur-micro) var(--ease-reveal);
+}
+.link:hover {
+  border-color: var(--c-accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 60;
+  padding: 8px 12px;
+  background: var(--c-base);
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
+  transform: translate(-50%, -200%);
+}
+.skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+/* Top bar: wordmark left, mode toggle right. Always reachable. */
+.chrome {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px var(--gutter);
+  pointer-events: none;
+}
+.chrome > * {
+  pointer-events: auto;
+}
+.wordmark {
+  color: var(--c-text);
+}
+.mode-toggle {
+  padding: 8px 12px;
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-micro) var(--ease-reveal),
+    color var(--dur-micro) var(--ease-reveal);
+}
+.mode-toggle:hover {
+  border-color: var(--c-accent);
+}
+
+[data-mode="universe"] .plain-only,
+[data-mode="plain"] .uni-only,
+[data-webgl="0"] .webgl-only,
+[data-webgl="0"][data-mode="plain"] .mode-toggle {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

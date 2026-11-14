@@ -1,0 +1,43 @@
+import { create } from "zustand";
+import type { SceneId } from "./ranges";
+
+export type Mode = "universe" | "plain";
+export type Tier = "high" | "mid" | "low";
+export type LoadPart = "fonts" | "chunk" | "compile";
+
+interface AppState {
+  /** 'plain' is recruiter mode and the no-WebGL fallback. Server default. */
+  mode: Mode;
+  reducedMotion: boolean;
+  tier: Tier;
+  activeScene: SceneId;
+  loader: Record<LoadPart, boolean> & { done: boolean };
+  setMode: (mode: Mode) => void;
+  setReducedMotion: (value: boolean) => void;
+  setTier: (tier: Tier) => void;
+  setActiveScene: (scene: SceneId) => void;
+  markLoaded: (part: LoadPart) => void;
+  finishLoader: () => void;
+}
+
+export const useApp = create<AppState>((set) => ({
+  mode: "plain",
+  reducedMotion: false,
+  tier: "mid",
+  activeScene: "hero",
+  loader: { fonts: false, chunk: false, compile: false, done: false },
+  setMode: (mode) => set({ mode }),
+  setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+  setTier: (tier) => set({ tier }),
+  setActiveScene: (activeScene) => set({ activeScene }),
+  markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
+  finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
+}));
+
+// Per-frame values live outside React so writing them never re-renders anything.
+export const scrollState = { progress: 0 };
+export const pointerState = { x: 0, y: 0 };
+export const loaderState = { display: 0 };
+
+/** Weights of the real loading steps shown by the 0-100 counter. */
+export const LOAD_WEIGHTS: Record<LoadPart, number> = { fonts: 0.3, chunk: 0.4, compile: 0.3 };
