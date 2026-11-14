@@ -188,3 +188,66 @@ html[data-cursor] * {
 [data-cursor-link] .cursor-dot span {
   opacity: 0;
 }
+
+/* --- Reveals. Each kind of element arrives its own way. --- */
+
+/* Section labels: the rule draws out, then the word is already there. */
+[data-mode="universe"] .section-label::before {
+  width: 0;
+  transition: width var(--dur-ui) var(--ease-reveal);
+}
+[data-mode="universe"] [data-active] .section-label::before {
+  width: 24px;
+  transition-delay: var(--dur-micro);
+}
+
+/* The quiet beat: the line rises through a mask. */
+[data-mode="universe"] .beat-line {
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+[data-mode="universe"] .rise {
+  display: block;
+  transform: translateY(115%);
+  transition: transform var(--dur-micro) var(--ease-exit);
+}
+[data-mode="universe"] [data-active] .rise {
+  transform: none;
+  transition: transform var(--dur-scene) var(--ease-reveal) var(--dur-micro);
+}
+
+/* Stats keep a fixed width while they count. */
+.stat-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Local darkening so copy stays legible over the particles. Not a panel:
+   it has no edge, it is the scene getting darker toward the text. */
+[data-mode="universe"] .about::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-mode="universe"] .about::before {
+  inset: 35% 0 0 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--c-base) 94%, transparent) 0%,
+    color-mix(in srgb, var(--c-base) 78%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 899px) {
+  /* The text column is taller on a phone, so the darkening starts higher. */
+  [data-mode="universe"] .about::before {
+    inset: 22% 0 0 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--c-base) 96%, transparent) 0%,
+      color-mix(in srgb, var(--c-base) 88%, transparent) 60%,
+      transparent 100%
+    );
+  }
+}

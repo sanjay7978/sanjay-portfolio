@@ -6,18 +6,18 @@
 ---
 
 ## Current status
-- **Phase:** M2 done (2026-11-14), open as a PR from `m2-hero-orb`. The loader, hero orb and cursor are real; scenes 2-6 are still placeholders.
+- **Phase:** M3 done (2026-11-14), open as a PR from `m3-about`. Loader, hero and about are real; scenes 3-6 are still placeholders.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's placeholder lines, ideally as a new target for the same particle field), bio scramble/decode, stat counters, the quiet beat, and local darkening behind text so copy stays legible over particles. Branch from updated `main`; open a PR; Sanjay merges.
+M4 only: projects. Seven shader nodes in `components/nodes/` (replace the wireframe placeholders in ProjectsScene), the hover HUD card with glitch-in, the cursor \"ENTER\" state, the portal transition (signature moment 2) and `/projects/[slug]` pages. It is the largest milestone: consider splitting it into nodes first, then portal + pages. Branch from updated `main`; open a PR; Sanjay merges. No Claude co-author line in commits.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
 - [x] M1: setup, Lenis, camera rail, loader, content.ts, recruiter-mode skeleton
 - [x] M2: hero orb + particles + cursor effects
-- [ ] M3: about scene + text effects
+- [x] M3: about scene + text effects
 - [ ] M4: projects constellation + portal + project pages
 - [ ] M5: skills graph + timeline
 - [ ] M6: contact black hole + sound + easter egg
@@ -45,6 +45,10 @@ M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's pla
 | 2026-11-14 | Particle sim is position-only (no velocity texture): curl-noise flow plus exponential pull to a target, in one float render target | Stable, cheap, and enough for the look; one sim pass + one draw call |
 | 2026-11-14 | Accent in the hero = the orb core plus the cursor's wake only; the cursor lets go when the dive starts | Keeps the accent under 5% of the frame |
 
+| 2026-11-14 | Synapses are a third target of the same particle field (orb unravels into 84 curved filaments); pulses are computed in the render shader from a value packed into the target's alpha | No extra draw calls or geometry; the "one particle system" idea holds |
+| 2026-11-14 | The particle field is fully faded by the end of the about range, so the quiet beat is type on black | The storyboard's almost-empty moment |
+| 2026-11-14 | Commits carry no Claude co-author line (Sanjay, 2026-11-14) | His preference; PR workflow unchanged |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -57,6 +61,7 @@ M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's pla
 |-----------|-------------|--------------------|------------|-----|-----------------|------------|-------|
 | M1 | 60.1 (1440x900, worst frame 18ms) | Apple M3 is the test GPU (integrated-class); no separate low-end laptop tested | not measured on a device | 76ms on localhost, unthrottled (not a real-network number) | 212 KB (3D lazy chunk 250 KB) | not measured (three.js devtools not run) | Loader completes in ~1.6s locally. FPS measured in headless Chromium at DPR 1 during a 6s full-page scroll. |
 | M2 | 60.2 idle with cursor in the orb, 60.0 during a full-page scroll (1440x900, worst frame 18ms) | Apple M3 is the test GPU; no weaker laptop tested | not measured on a device | 60ms on localhost, unthrottled | 214 KB (3D lazy chunk 254 KB) | not measured (three.js devtools not run) | Loader ~1.6s locally. Headless Chromium, DPR 1. Particle count depends on the detected tier (320²/256²/128²); which tier the test run used was not recorded. |
+| M3 | 60.1 while scrolling through the hero-to-beat dive (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 214 KB (3D lazy chunk 254 KB) | not measured | Headless Chromium, DPR 1. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -70,10 +75,11 @@ M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's pla
 - [ ] Every project lacks problem / solution / results / tech / hardest bug / "what I'd do differently"; NIDS has no one-liner. Bio and one-liner missing. M3 and M4 will show placeholders until filled.
 - [x] Git repo and private GitHub repo created. Workflow: one branch + PR per milestone, Sanjay merges.
 
-- [ ] About: stats and bio sit over bright particles during the dive; needs the local darkening behind text (M3).
 - [ ] Reduced motion: camera jumps between static poses with no cross-fade yet (M7).
 - [ ] Plain mode: content is inset further than the top bar at widths above 1320px.
 - [ ] Console warning `THREE.Clock deprecated` comes from R3F 9 internals, not our code.
+- [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
+- [ ] Scramble/CountUp duplicate their text (a screen-reader copy plus the animated copy), so copying the text by selection can paste it twice.
 - [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
 - [ ] Cursor has default and link states only; project "ENTER" arrives in M4, drag in M5.
 - [ ] Device-orientation parallax (mobile) not built yet.
@@ -81,7 +87,7 @@ M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's pla
 - [ ] Project pages (/projects/[slug]) do not exist yet (M4).
 
 ## Sanjay's feedback (likes / dislikes; always respect these)
-- (empty)
+- 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
 ## Session log (one line per session)
 - 2026-11-14: Kit created (PROMPT, CLAUDE, MEMORY, CONTENT). No code yet.
@@ -89,3 +95,4 @@ M3 only: about scene. Synapse filaments inside the orb (replace AboutScene's pla
 - 2026-11-14: M1. Scaffold, tokens, content.ts, stages + plain mode, Lenis, camera rail, placeholder scenes, loader with real progress (name assembles from particles). Screenshots in docs/shots/m1/.
 - 2026-11-14: Private GitHub repo created; M1 merged as PR #1.
 - 2026-11-14: M2. GPGPU particle field (noise -> name -> shatter -> orb), cursor forces with ember wake, custom cursor, kinetic headline. Screenshots in docs/shots/m2/.
+- 2026-11-14: M2 merged as PR #2. M3: synapse filaments with travelling pulses, decode text, count-up stats, quiet-beat reveal, darkening behind about copy. Screenshots in docs/shots/m3/.

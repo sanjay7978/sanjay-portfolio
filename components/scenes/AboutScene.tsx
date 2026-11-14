@@ -1,44 +1,76 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { BufferAttribute, BufferGeometry, type Group } from "three";
+import { useFrame } from "@react-three/fiber";
+import { BufferAttribute, BufferGeometry, CanvasTexture, type Group, type PointsMaterial } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
+import { fieldFade, synapseMix } from "@/components/particles/ParticleField";
+import { makeSynapseNodes } from "@/components/particles/targets";
 import { rangeOf } from "@/lib/ranges";
+import { scrollState } from "@/lib/store";
 import { palette } from "@/lib/tokens";
 import { ORB } from "@/lib/world";
 
-const SEGMENTS = 90;
-
-/** Scene 2. M1 placeholder for the synapse filaments inside the orb (M3). */
+/**
+ * Scene 2. The filaments are the particle field (it unravels from the orb
+ * as the camera dives); this adds the junctions where filaments meet.
+ */
 export function AboutScene() {
   const group = useRef<Group>(null);
-  useRangeVisible(group, rangeOf("about"));
+  const material = useRef<PointsMaterial>(null);
+  useRangeVisible(group, rangeOf("about"), 0);
 
   const geometry = useMemo(() => {
-    const positions = new Float32Array(SEGMENTS * 6);
-    let seed = 11;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647 - 0.5;
-    };
-    for (let i = 0; i < SEGMENTS; i++) {
-      const x = rand() * 2.4;
-      const y = rand() * 2.4;
-      const z = rand() * 2.6 - 0.6;
-      positions.set([x, y, z, x + rand() * 0.9, y + rand() * 0.9, z + rand() * 0.9], i * 6);
-    }
     const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(positions, 3));
+    g.setAttribute("position", new BufferAttribute(makeSynapseNodes(), 3));
     return g;
   }, []);
 
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  // A soft round dot, so junctions are not drawn as squares.
+  const dot = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gradient.addColorStop(0, "rgba(255,255,255,1)");
+      gradient.addColorStop(0.45, "rgba(255,255,255,0.85)");
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 32, 32);
+    }
+    return new CanvasTexture(canvas);
+  }, []);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      dot.dispose();
+    },
+    [geometry, dot],
+  );
+
+  useFrame(() => {
+    if (!group.current?.visible || !material.current) return;
+    // Junctions arrive with the filaments and leave with them.
+    const p = scrollState.progress;
+    material.current.opacity = 0.9 * synapseMix(p) * fieldFade(p);
+  });
 
   return (
     <group ref={group} position={ORB}>
-      <lineSegments geometry={geometry}>
-        <lineBasicMaterial color={palette.text} transparent opacity={0.22} />
-      </lineSegments>
+      <points geometry={geometry}>
+        <pointsMaterial
+          ref={material}
+          color={palette.glow}
+          map={dot}
+          size={0.09}
+          sizeAttenuation
+          transparent
+          opacity={0}
+          depthWrite={false}
+        />
+      </points>
     </group>
   );
 }

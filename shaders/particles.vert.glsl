@@ -8,11 +8,14 @@ uniform float uTime;
 uniform float uForm;   // 0 = loader (uniform field), 1 = orb (structured)
 uniform float uFocus;  // camera distance to the orb centre
 uniform float uRadius;
+uniform sampler2D uSynapse;
+uniform float uSynapseMix;
 
 attribute vec2 aRef;
 
 varying float vAlpha;
 varying float vEnergy;
+varying float vPulse;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -35,6 +38,16 @@ void main() {
   float front = 1.0 - smoothstep(uFocus - uRadius, uFocus + uRadius, depth);
   float depthCue = mix(1.0, 0.35 + 0.65 * front, uForm);
 
+  // Synapses: a bright pulse travels along each filament.
+  float packed = texture2D(uSynapse, aRef).a;
+  float filament = floor(packed);
+  float along = fract(packed);
+  float phase = fract(along - uTime * 0.32 + hash(vec2(filament, 3.1)));
+  float pulse = smoothstep(0.88, 1.0, phase) * uSynapseMix;
+  vPulse = pulse;
+  gl_PointSize *= 1.0 + pulse * 0.9;
+
   vAlpha = smoothstep(0.15, 1.1, depth) * uFade * density * depthCue;
+  vAlpha *= mix(1.0, 0.42 + 1.8 * pulse, uSynapseMix);
   vEnergy = data.a;
 }

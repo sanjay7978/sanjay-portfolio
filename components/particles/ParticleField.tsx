@@ -10,12 +10,25 @@ import { loaderState, pointerState, scrollState, useApp } from "@/lib/store";
 import { PARTICLE_TEXTURE } from "@/lib/tier";
 import { heroLayout, ORB, ORB_RADIUS } from "@/lib/world";
 import { ParticleSystem } from "./ParticleSystem";
-import { makeOrb, makeOrigin, sampleText } from "./targets";
+import { makeOrb, makeOrigin, makeSynapses, sampleText } from "./targets";
 
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+
+/** 0 in the hero, 1 once the dive is under way. Shared with AboutScene. */
+export function synapseMix(progress: number) {
+  const { start, end } = rangeOf("about");
+  const width = end - start;
+  return smooth(start + 0.05 * width, start + 0.6 * width, progress);
+}
+
+/** 1 while the field is on screen, 0 from the end of the about scene on. */
+export function fieldFade(progress: number) {
+  const end = rangeOf("about").end;
+  return 1 - smooth(end - 0.022, end - 0.002, progress);
+}
 
 const scratch = new Vector3();
 
@@ -39,6 +52,7 @@ export function ParticleField() {
       dimension,
       makeOrigin(count, layout),
       makeOrb(count, ORB_RADIUS),
+      makeSynapses(count),
       [layout.nameX, layout.centreY, 0],
     );
   }, [tier, layout]);
@@ -67,9 +81,9 @@ export function ParticleField() {
     const done = app.loader.done;
     const progress = scrollState.progress;
 
-    // The orb belongs to the hero and the dive into it; after that it is gone.
-    const fadeFrom = rangeOf("about").end;
-    const fade = 1 - smooth(fadeFrom, fadeFrom + 0.035, progress);
+    // The field belongs to the hero and the dive. It is gone by the time the
+    // quiet beat starts, so that beat really is type on black.
+    const fade = fieldFade(progress);
     points.visible = fade > 0.001;
     if (done && !points.visible) return;
 
@@ -106,6 +120,10 @@ export function ParticleField() {
       }
     }
 
+    // About: as the camera dives, the orb unravels into synapse filaments.
+    const synapse = done ? synapseMix(progress) : 0;
+    form *= 1 - synapse;
+
     // Cursor ray, world space. Only acts on the settled orb, and lets go
     // once the camera starts its dive so the accent stays a small mark.
     const inHero = progress < rangeOf("hero").end;
@@ -129,6 +147,7 @@ export function ParticleField() {
       form,
       focus: state.camera.position.distanceTo(scratch.set(...ORB)),
       radius: ORB_RADIUS,
+      synapse,
       fade,
       pixelRatio: gl.getPixelRatio(),
     });
