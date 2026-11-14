@@ -1,0 +1,73 @@
+import { identity, stats, ui, certification } from "@/data/content";
+import { rangeOf } from "@/lib/ranges";
+import { Slot } from "../Slot";
+import { Stage } from "../Stage";
+
+export function Hero() {
+  return (
+    <Stage id="top" range={rangeOf("hero")} className="hero" labelledBy="hero-title">
+      <h1 id="hero-title" className="hero-title">
+        <span className="label hero-kicker">
+          {identity.name} <span aria-hidden="true">{"// "}</span>
+          <span className="sr-only">, </span>
+          {identity.role}
+        </span>
+        {ui.heroHeadline.map((line) => (
+          <span key={line} className="display hero-line">
+            {line}{" "}
+          </span>
+        ))}
+      </h1>
+      <p className="label hero-meta">{identity.education}</p>
+      <p className="label scroll-hint uni-only" aria-hidden="true">
+        {ui.scrollHint}
+      </p>
+    </Stage>
+  );
+}
+
+export function About() {
+  return (
+    <Stage id="about" range={rangeOf("about")} className="about" labelledBy="about-title">
+      <h2 id="about-title" className="label section-label">
+        {ui.sections.about}
+      </h2>
+      <div className="about-bio">
+        <p className="body">
+          <Slot value={identity.bio} />
+        </p>
+        <dl className="facts">
+          <div>
+            <dt className="label">{ui.certificationLabel}</dt>
+            <dd>
+              {certification.name} ({certification.year})
+            </dd>
+          </div>
+          <div>
+            <dt className="label">{ui.locationLabel}</dt>
+            <dd>{identity.location}</dd>
+          </div>
+        </dl>
+      </div>
+      <dl className="stats">
+        {stats.map((stat) => (
+          <div key={stat.label}>
+            <dd className="display stat-value">{String(stat.value).padStart(2, "0")}</dd>
+            <dt className="label">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </Stage>
+  );
+}
+
+/** The almost-empty moment: one line of type on black. */
+export function Beat() {
+  return (
+    <Stage as="div" range={rangeOf("beat")} className="beat">
+      <p className="display beat-line">
+        <Slot value={identity.oneLiner} />
+      </p>
+    </Stage>
+  );
+}

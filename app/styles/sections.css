@@ -1,0 +1,159 @@
+/* Section content, shared by both modes. Asymmetric 12-column grid. */
+
+.stage {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 20px;
+  align-content: end;
+  padding: 96px var(--gutter) 88px;
+}
+.stage > * {
+  grid-column: 1 / -1;
+}
+
+.section-label::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--c-line);
+}
+
+/* Hero */
+.hero-kicker {
+  display: block;
+  margin-bottom: 18px;
+}
+.hero-line {
+  display: block;
+  font-size: min(12.4vw, 21vh);
+}
+
+/* About */
+.about-bio {
+  display: grid;
+  gap: 24px;
+}
+.facts {
+  display: grid;
+  gap: 14px;
+  max-width: 60ch;
+}
+.stats {
+  display: flex;
+  gap: clamp(20px, 4vw, 56px);
+}
+.stat-value {
+  font-size: clamp(44px, 6vw, 96px);
+  margin-bottom: 8px;
+}
+
+/* Quiet beat */
+.beat-line {
+  font-size: clamp(32px, 6vw, 96px);
+  font-weight: 500;
+  line-height: 0.95;
+}
+.beat-line .slot {
+  font-size: 13px;
+}
+
+/* Projects */
+.project-name {
+  font-size: clamp(36px, 6vw, 104px);
+  text-wrap: balance;
+}
+.project-body {
+  display: grid;
+  gap: 18px;
+}
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.tech li {
+  color: var(--c-text);
+}
+.project-detail {
+  display: grid;
+  gap: 14px;
+}
+.project-links,
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+/* Skills */
+.clusters {
+  display: grid;
+  gap: 16px;
+}
+.cluster-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+/* Journey */
+.milestones {
+  display: grid;
+  gap: 14px;
+}
+.milestones li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* Contact */
+.contact-line {
+  display: block;
+  font-size: min(11vw, 19vh);
+}
+.contact-body {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 900px) {
+  .hero-meta {
+    grid-column: 1 / 7;
+  }
+  .about .section-label,
+  .about-bio {
+    grid-column: 1 / 7;
+  }
+  .stats {
+    grid-column: 8 / -1;
+    grid-row: 2;
+    align-self: end;
+  }
+  .beat-line {
+    grid-column: 1 / 11;
+  }
+  .project-left > * {
+    grid-column: 1 / 7;
+  }
+  .project-right > * {
+    grid-column: 7 / -1;
+  }
+  .skills > * {
+    grid-column: 1 / 6;
+  }
+  .journey > * {
+    grid-column: 7 / -1;
+  }
+  .contact-body {
+    grid-column: 1 / 7;
+  }
+}

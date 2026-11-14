@@ -1,0 +1,135 @@
+/* Universe mode: the page is a tall scroll track; each stage is pinned to the
+   screen while its slice of the track is active. The canvas sits behind. */
+
+[data-mode="universe"] {
+  --scroll-len: 1000lvh;
+}
+@media (max-width: 899px) {
+  [data-mode="universe"] {
+    --scroll-len: 700lvh;
+  }
+}
+
+.universe {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+[data-mode="universe"] main {
+  position: relative;
+  z-index: 10;
+}
+
+[data-mode="universe"] .stage-spacer {
+  height: calc(var(--span) * var(--scroll-len));
+}
+[data-mode="universe"] .stage-spacer[data-last] {
+  height: calc(var(--span) * var(--scroll-len) + 100lvh);
+}
+
+[data-mode="universe"] .stage {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-micro) var(--ease-exit);
+}
+[data-mode="universe"] [data-active] > .stage {
+  opacity: 1;
+  transition: opacity var(--dur-ui) var(--ease-reveal) var(--dur-micro);
+}
+[data-mode="universe"] [data-active] > .stage > * {
+  pointer-events: auto;
+}
+
+/* The projects heading is for screen readers here; each node names itself. */
+[data-mode="universe"] .projects-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-mode="universe"] .beat {
+  align-content: center;
+}
+
+.scroll-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 88px;
+}
+.scroll-hint::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 40px;
+  margin: 10px 0 0 auto;
+  background: linear-gradient(var(--c-text), transparent);
+}
+
+/* Corner read-outs */
+.readouts {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 20px var(--gutter);
+  pointer-events: none;
+}
+.readout-right {
+  text-align: right;
+}
+
+/* Loader: only the counter is DOM; the particles are in the canvas. */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-exit);
+}
+.loader-counter {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 20px;
+  color: var(--c-text);
+}
+
+/* While loading: content and read-outs wait, scroll is locked, the mode
+   toggle stays visible so a recruiter can leave at any time. */
+[data-mode="universe"] main,
+.readouts,
+.wordmark {
+  transition: opacity var(--dur-scene) var(--ease-reveal);
+}
+[data-loading] main,
+[data-loading] .readouts,
+[data-loading] .wordmark {
+  opacity: 0;
+  transition: none;
+}
+[data-loading] .loader {
+  opacity: 1;
+  transition: none;
+}
+html[data-loading] {
+  overflow: hidden;
+}
+
+@media (max-width: 899px) {
+  [data-mode="universe"] .stage {
+    padding-bottom: 76px;
+  }
+  .scroll-hint {
+    display: none;
+  }
+  .readouts .label {
+    font-size: 9px;
+  }
+}
