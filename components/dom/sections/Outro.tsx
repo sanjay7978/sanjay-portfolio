@@ -1,7 +1,8 @@
-import { contact, identity, journey, links, skills, ui } from "@/data/content";
+import { contact, identity, journey, links, ui } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
 import { isMissing, Slot } from "../Slot";
 import { Stage } from "../Stage";
+import { SkillsPanel } from "./SkillsPanel";
 
 export function Skills() {
   return (
@@ -9,22 +10,7 @@ export function Skills() {
       <h2 id="skills-title" className="label section-label">
         {ui.sections.skills}
       </h2>
-      <dl className="clusters">
-        {skills.map((cluster) => (
-          <div key={cluster.id}>
-            <dt className="label">{cluster.name}</dt>
-            <dd>
-              <ul className="cluster-items">
-                {cluster.items.map((item, i) => (
-                  <li key={i}>
-                    <Slot value={item} />
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <SkillsPanel />
     </Stage>
   );
 }

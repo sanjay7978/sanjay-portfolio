@@ -6,7 +6,9 @@ import { ui } from "@/data/content";
 import { spring } from "@/lib/motion";
 import { pointerState, useApp } from "@/lib/store";
 
-const INTERACTIVE = "a, button, [data-cursor]";
+// Not "[data-cursor]": <html> carries that attribute while the cursor is
+// shown, so every element would match through closest().
+const INTERACTIVE = "a, button, [data-cursor-target]";
 
 /**
  * Custom cursor for mouse users in universe mode: a dot that sits exactly

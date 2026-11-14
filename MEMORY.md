@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M4 done (2026-11-15), part 2 open as a PR from `m4-portal-pages`: portal transition and `/projects/[slug]` pages. Skills, journey and contact are still placeholders.
+- **Phase:** M5 done (2026-11-15), open as a PR from `m5-skills-journey`: skills force graph and journey beam. Only the contact scene is still a placeholder.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M5 only: the skills force graph (draggable, physics-based, linked skills light together, clicking a skill highlights its projects; cursor drag state) and the journey beam with milestones igniting. Replace the SkillsScene and JourneyScene placeholders. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
+M6 only: the contact black hole (signature moment 3: gravitational lensing shader, accretion disk, everything collapsing inward), the magnetic CTA button, orbiting social links, copy-email micro-interaction, sound (off by default, Web Audio synthesis, visible toggle) and the easter egg (typing \"sanjay\" or the Konami code -> hyperspace jump). The lensing can be a second mode of PortalPass or its own pass. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -19,7 +19,7 @@ M5 only: the skills force graph (draggable, physics-based, linked skills light t
 - [x] M2: hero orb + particles + cursor effects
 - [x] M3: about scene + text effects
 - [x] M4: projects constellation + portal + project pages
-- [ ] M5: skills graph + timeline
+- [x] M5: skills graph + timeline
 - [ ] M6: contact black hole + sound + easter egg
 - [ ] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
 - [ ] M8: SEO, README, Vercel deploy
@@ -58,6 +58,10 @@ M5 only: the skills force graph (draggable, physics-based, linked skills light t
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
 
+| 2026-11-15 | Skills physics is a hand-written force layout (`lib/forceGraph.ts`), not d3-force-3d | ~20 nodes; 90 lines, no dependency |
+| 2026-11-15 | Skill labels are real HTML that follows the nodes and doubles as the drag/hover/click handles; the list of skill buttons is the keyboard and screen-reader route | Text stays crisp; no point raycasting; accessible |
+| 2026-11-15 | Graph links come only from content: skill -> its cluster, clusters in a ring, and skills named together in a project's tech list | Never invent which project used which skill |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -73,6 +77,7 @@ M5 only: the skills force graph (draggable, physics-based, linked skills light t
 | M3 | 60.1 while scrolling through the hero-to-beat dive (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 214 KB (3D lazy chunk 254 KB) | not measured | Headless Chromium, DPR 1. |
 | M4 part 1 | 60.1 while scrolling through all seven nodes (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 215 KB (3D lazy chunk 259 KB) | not measured | Headless Chromium, DPR 1. |
 | M4 part 2 | 60.2 during a portal transition (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 219 KB (3D lazy chunk 261 KB) | not measured | Headless Chromium, DPR 1. |
+| M5 | 60.1 while scrolling through skills and journey (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 221 KB (3D lazy chunk 263 KB) | not measured | Headless Chromium, DPR 1. Initial JS is creeping up (212 -> 221 KB over five milestones); budget is 250. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -92,7 +97,10 @@ M5 only: the skills force graph (draggable, physics-based, linked skills light t
 - [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
 - [ ] Scramble/CountUp duplicate their text (a screen-reader copy plus the animated copy), so copying the text by selection can paste it twice.
 - [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
-- [ ] Cursor drag state arrives with the skills graph (M5).
+- [ ] "Clicking a skill highlights its projects" only finds Postgres -> Credit Risk Engine today, because every other project's tech list is `[ADD]`. Other skills say so plainly.
+- [ ] Dragging rotates nothing: you pull nodes, you cannot spin the whole graph.
+- [ ] The journey beam is thin (1px line plus beads); it could use more presence once bloom exists (M7).
+- [ ] Fixed in M5: since M2 the cursor ring showed its link state over everything, not only links.
 - [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
 - [ ] "Next project" on a project page is a plain link (no portal between projects; the camera just moves to the next node behind the page).
 - [ ] Browser forward into a project snaps open with no transition.
@@ -115,3 +123,4 @@ M5 only: the skills force graph (draggable, physics-based, linked skills light t
 - 2026-11-14: M2 merged as PR #2. M3: synapse filaments with travelling pulses, decode text, count-up stats, quiet-beat reveal, darkening behind about copy. Screenshots in docs/shots/m3/.
 - 2026-11-14: M3 merged as PR #3. M4 part 1: seven shader nodes (router, crystal, packets, radar, pulse, splitter, envelopes) and the hover HUD card. Screenshots in docs/shots/m4a/.
 - 2026-11-15: M4 part 1 merged as PR #4. Part 2: project pages with their own URLs and metadata, the portal transition, node click, keyboard link, Escape/back link/browser back, the ENTER cursor. Screenshots in docs/shots/m4b/.
+- 2026-11-15: M4 part 2 merged as PR #5. M5: draggable force-directed skills graph with HTML labels and selection, journey beam with igniting milestones, cursor bug fix. Screenshots in docs/shots/m5/.

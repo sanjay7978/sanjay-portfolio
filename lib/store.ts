@@ -19,6 +19,8 @@ interface AppState {
   portal: PortalPhase;
   /** A node was clicked: the page layer should open the portal to this slug. */
   enterRequest: string | null;
+  /** Id of the selected skill in the skills graph, if any. */
+  activeSkill: string | null;
   setMode: (mode: Mode) => void;
   setReducedMotion: (value: boolean) => void;
   setTier: (tier: Tier) => void;
@@ -26,6 +28,7 @@ interface AppState {
   setHoveredProject: (slug: string | null) => void;
   setPortal: (portal: PortalPhase) => void;
   requestEnter: (slug: string | null) => void;
+  setActiveSkill: (id: string | null) => void;
   markLoaded: (part: LoadPart) => void;
   finishLoader: () => void;
 }
@@ -39,6 +42,7 @@ export const useApp = create<AppState>((set) => ({
   hoveredProject: null,
   portal: "idle",
   enterRequest: null,
+  activeSkill: null,
   setMode: (mode) => set({ mode }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   setTier: (tier) => set({ tier }),
@@ -46,6 +50,7 @@ export const useApp = create<AppState>((set) => ({
   setHoveredProject: (hoveredProject) => set({ hoveredProject }),
   setPortal: (portal) => set({ portal }),
   requestEnter: (enterRequest) => set({ enterRequest }),
+  setActiveSkill: (activeSkill) => set({ activeSkill }),
   markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
 }));
@@ -57,6 +62,8 @@ export const pointerState = { x: 0, y: 0, px: -100, py: -100, active: false, fin
 export const loaderState = { display: 0 };
 /** Screen position (CSS px) just below the hovered project node. */
 export const hudState = { x: 0, y: 0 };
+/** How far the journey beam has travelled, 0..1. */
+export const journeyState = { head: 0 };
 
 /** Weights of the real loading steps shown by the 0-100 counter. */
 export const LOAD_WEIGHTS: Record<LoadPart, number> = { fonts: 0.3, chunk: 0.4, compile: 0.3 };
