@@ -6,19 +6,19 @@
 ---
 
 ## Current status
-- **Phase:** M4 part 1 done (2026-11-14), open as a PR from `m4-project-nodes`: seven project nodes and the hover HUD card. Part 2 (portal + project pages) not started. Skills, journey and contact are still placeholders.
+- **Phase:** M4 done (2026-11-15), part 2 open as a PR from `m4-portal-pages`: portal transition and `/projects/[slug]` pages. Skills, journey and contact are still placeholders.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]` pages. Needs: a full-screen PortalPass (first use of post-processing; the cursor's screen-space distortion can share it), click on a node -> portal -> route change, back/Esc reverses it, the cursor \"ENTER\" state, per-project metadata, and links from plain mode to the pages. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
+M5 only: the skills force graph (draggable, physics-based, linked skills light together, clicking a skill highlights its projects; cursor drag state) and the journey beam with milestones igniting. Replace the SkillsScene and JourneyScene placeholders. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
 - [x] M1: setup, Lenis, camera rail, loader, content.ts, recruiter-mode skeleton
 - [x] M2: hero orb + particles + cursor effects
 - [x] M3: about scene + text effects
-- [ ] M4: projects constellation + portal + project pages (part 1 of 2 done: nodes + HUD card)
+- [x] M4: projects constellation + portal + project pages
 - [ ] M5: skills graph + timeline
 - [ ] M6: contact black hole + sound + easter egg
 - [ ] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
@@ -53,6 +53,11 @@ M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]
 | 2026-11-14 | Nodes share `NodeShell` (position, grow-in/out, shader clock, hover) and `materials/nodeMaterial.ts`; four of the seven share one fragment shader (`glow.frag`) and differ only in their vertex shader | Seven personalities for about ten small shaders |
 | 2026-11-14 | Canvas pointer events are read from `document.body` (`eventSource`), because the HTML layer covers the canvas | Lets nodes be hovered while real HTML text sits on top |
 
+| 2026-11-15 | Portal is a hand-written full-screen pass (`PortalPass`, render priority 1), not @react-three/postprocessing. Off = scene drawn straight to screen | No new dependency, zero cost when idle; M7 can still add the library for bloom |
+| 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
+| 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
+| 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
+
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
 - Palette (Ember): base #05060A · navy depth #0A1020 · text #EDEBE6 · muted #8A8F9C · accent #FF5A1F · glow #FFF1E0
@@ -67,6 +72,7 @@ M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]
 | M2 | 60.2 idle with cursor in the orb, 60.0 during a full-page scroll (1440x900, worst frame 18ms) | Apple M3 is the test GPU; no weaker laptop tested | not measured on a device | 60ms on localhost, unthrottled | 214 KB (3D lazy chunk 254 KB) | not measured (three.js devtools not run) | Loader ~1.6s locally. Headless Chromium, DPR 1. Particle count depends on the detected tier (320²/256²/128²); which tier the test run used was not recorded. |
 | M3 | 60.1 while scrolling through the hero-to-beat dive (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 214 KB (3D lazy chunk 254 KB) | not measured | Headless Chromium, DPR 1. |
 | M4 part 1 | 60.1 while scrolling through all seven nodes (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 215 KB (3D lazy chunk 259 KB) | not measured | Headless Chromium, DPR 1. |
+| M4 part 2 | 60.2 during a portal transition (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 219 KB (3D lazy chunk 261 KB) | not measured | Headless Chromium, DPR 1. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -86,8 +92,11 @@ M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]
 - [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
 - [ ] Scramble/CountUp duplicate their text (a screen-reader copy plus the animated copy), so copying the text by selection can paste it twice.
 - [ ] Draw calls / disposal still not checked with the three.js devtools; Lighthouse still not run. Not done in M2 either.
-- [ ] Cursor has default and link states only; project "ENTER" arrives with the portal (M4 part 2), drag in M5.
-- [ ] Nodes can be hovered but not clicked yet: there is nothing to enter until the pages exist.
+- [ ] Cursor drag state arrives with the skills graph (M5).
+- [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
+- [ ] "Next project" on a project page is a plain link (no portal between projects; the camera just moves to the next node behind the page).
+- [ ] Browser forward into a project snaps open with no transition.
+- [ ] The cursor's screen-space distortion trail could now reuse PortalPass; still not built.
 - [ ] The HUD card is mouse-only; on touch the section's own text carries the same information.
 - [ ] Router and radar lines are 1px GL lines, so they look thin on high-DPI screens.
 - [ ] Device-orientation parallax (mobile) not built yet.
@@ -105,3 +114,4 @@ M4 part 2 only: the portal transition (signature moment 2) and `/projects/[slug]
 - 2026-11-14: M2. GPGPU particle field (noise -> name -> shatter -> orb), cursor forces with ember wake, custom cursor, kinetic headline. Screenshots in docs/shots/m2/.
 - 2026-11-14: M2 merged as PR #2. M3: synapse filaments with travelling pulses, decode text, count-up stats, quiet-beat reveal, darkening behind about copy. Screenshots in docs/shots/m3/.
 - 2026-11-14: M3 merged as PR #3. M4 part 1: seven shader nodes (router, crystal, packets, radar, pulse, splitter, envelopes) and the hover HUD card. Screenshots in docs/shots/m4a/.
+- 2026-11-15: M4 part 1 merged as PR #4. Part 2: project pages with their own URLs and metadata, the portal transition, node click, keyboard link, Escape/back link/browser back, the ENTER cursor. Screenshots in docs/shots/m4b/.

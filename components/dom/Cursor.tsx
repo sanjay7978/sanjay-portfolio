@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ui } from "@/data/content";
 import { spring } from "@/lib/motion";
 import { pointerState, useApp } from "@/lib/store";
 
@@ -10,7 +11,7 @@ const INTERACTIVE = "a, button, [data-cursor]";
 /**
  * Custom cursor for mouse users in universe mode: a dot that sits exactly
  * on the pointer and a ring that follows on a spring. States: default and
- * link. Project "ENTER" and drag states are added with those scenes.
+ * link, and "ENTER" over a project node. The drag state arrives with skills.
  */
 export function Cursor() {
   const mode = useApp((s) => s.mode);
@@ -18,6 +19,11 @@ export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const enabled = mode === "universe" && !reducedMotion;
+  const overProject = useApp((s) => s.hoveredProject !== null);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-cursor-enter", enabled && overProject);
+  }, [enabled, overProject]);
 
   useEffect(() => {
     if (!enabled || !window.matchMedia("(pointer: fine)").matches) return;
@@ -67,6 +73,7 @@ export function Cursor() {
     <div className="cursor" aria-hidden="true">
       <div ref={ring} className="cursor-ring">
         <span />
+        <em className="label cursor-label">{ui.project.enter}</em>
       </div>
       <div ref={dot} className="cursor-dot">
         <span />

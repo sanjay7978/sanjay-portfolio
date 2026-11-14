@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { JetBrains_Mono } from "next/font/google";
@@ -8,6 +8,7 @@ import { Chrome } from "@/components/dom/Chrome";
 import { Cursor } from "@/components/dom/Cursor";
 import { HudCard } from "@/components/dom/HudCard";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
+import { PortalController } from "@/components/dom/PortalController";
 import { meta } from "@/data/content";
 import { modeBootScript } from "@/lib/mode";
 import { motionCssVars } from "@/lib/motion";
@@ -57,7 +58,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LoaderOverlay />
         <HudCard />
         <Cursor />
-        <AppBoot />
+        {/* These read the URL; Suspense keeps the rest of the shell static. */}
+        <Suspense fallback={null}>
+          <PortalController />
+          <AppBoot />
+        </Suspense>
       </body>
     </html>
   );

@@ -16,6 +16,7 @@ import { detectTier, DPR_CAP, lowerTier } from "@/lib/tier";
 import { palette } from "@/lib/tokens";
 import { CameraRail } from "./CameraRail";
 import { Dust } from "./Dust";
+import { PortalPass } from "./PortalPass";
 
 /** Compiles every shader up front and reports it to the loader. */
 function CompileGate() {
@@ -79,6 +80,7 @@ export default function Universe() {
       <SkillsScene />
       <JourneyScene />
       <ContactScene />
+      <PortalPass />
       <CompileGate />
     </Canvas>
   );

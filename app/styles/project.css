@@ -1,0 +1,103 @@
+/* Project pages (/projects/[slug]). In universe mode the page sits over the
+   dimmed scene; in plain mode it is an ordinary document. */
+
+.project-page {
+  position: relative;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 104px var(--gutter) 96px;
+  display: grid;
+  gap: clamp(40px, 7vh, 88px);
+}
+
+.project-page-head {
+  display: grid;
+  gap: 18px;
+}
+.project-page-title {
+  font-size: clamp(44px, 9vw, 150px);
+  text-wrap: balance;
+}
+.project-page-lede {
+  font-size: 17px;
+}
+
+.project-page-grid {
+  display: grid;
+  gap: 48px;
+}
+.project-page-story,
+.project-page-side,
+.project-page-notes {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+.project-page-story section,
+.project-page-side section,
+.project-page-notes section {
+  display: grid;
+  gap: 10px;
+}
+.story-heading {
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+
+/* Slot for a real screenshot or video loop. */
+.media-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--c-line);
+}
+.media-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--c-line);
+}
+.project-page-next {
+  display: grid;
+  gap: 8px;
+  text-align: right;
+}
+.project-page-next .display {
+  font-size: clamp(26px, 4vw, 56px);
+  transition: color var(--dur-micro) var(--ease-reveal);
+}
+.project-page-next:hover .display {
+  color: var(--c-accent);
+}
+
+@media (min-width: 900px) {
+  .project-page-grid {
+    grid-template-columns: 5fr 1fr 6fr;
+  }
+  .project-page-side {
+    grid-column: 3;
+  }
+  .project-page-notes {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 64px;
+  }
+}
+
+/* Universe mode: the scene darkens behind the copy, with no panel edge. */
+[data-mode="universe"] .project-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--c-base) 55%, transparent);
+}

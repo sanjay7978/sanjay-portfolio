@@ -75,7 +75,14 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
   const enter = (event: ThreeEvent<PointerEvent>) => {
     if (event.pointerType !== "mouse") return;
     const app = useApp.getState();
-    if (state.current.active > 0.5 && app.loader.done) app.setHoveredProject(slug);
+    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle") app.setHoveredProject(slug);
+  };
+  const click = (event: ThreeEvent<MouseEvent>) => {
+    // The page reads pointer events too: a click on a real link is the link's.
+    const target = event.nativeEvent.target as Element | null;
+    if (target?.closest?.("a, button")) return;
+    const app = useApp.getState();
+    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle") app.requestEnter(slug);
   };
   const exit = () => {
     const app = useApp.getState();
@@ -85,7 +92,7 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
   return (
     <group ref={shell} position={nodePosition(index)} visible={false}>
       <group ref={inner}>{children}</group>
-      <mesh onPointerOver={enter} onPointerMove={enter} onPointerOut={exit}>
+      <mesh onPointerOver={enter} onPointerMove={enter} onPointerOut={exit} onClick={click}>
         <sphereGeometry args={[HIT_RADIUS, 12, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>

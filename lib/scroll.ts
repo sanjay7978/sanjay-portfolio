@@ -34,6 +34,14 @@ function scrollToProgress(progress: number) {
   else window.scrollTo(0, y);
 }
 
+/** Put the home page back where the visitor left it (after a project page). */
+export function restoreScroll(progress: number) {
+  scrollToProgress(progress);
+  // The router may reset the scroll after this runs; apply it again.
+  requestAnimationFrame(() => scrollToProgress(progress));
+  window.setTimeout(() => scrollToProgress(progress), 120);
+}
+
 /**
  * Universe mode only. Turns the scroll position into one 0..1 progress value,
  * marks the stage that owns it, and (unless motion is reduced) adds inertia.

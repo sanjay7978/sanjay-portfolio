@@ -6,9 +6,12 @@ import { CatmullRomCurve3, Vector3 } from "three";
 import { damp, dampFactor } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
-import { buildRail, PROJECT_COUNT, railParam } from "@/lib/world";
+import { portalAmounts, portalState } from "@/lib/portal";
+import { buildRail, nodePosition, PROJECT_COUNT, railParam } from "@/lib/world";
 
 const PARALLAX = { x: 0.18, y: 0.12 };
+/** How far toward the node the camera travels when a project is open. */
+const PORTAL_PUSH = 0.3;
 
 /** Scroll is time: samples a position spline and a look-at spline at progress. */
 export function CameraRail() {
@@ -31,6 +34,7 @@ export function CameraRail() {
     targetPosition: new Vector3(),
     targetLook: new Vector3(),
     parallax: { x: 0, y: 0 },
+    node: new Vector3(),
   });
 
   useFrame((_, delta) => {
@@ -43,6 +47,14 @@ export function CameraRail() {
     const u = railParam(rail.keys, progress);
     rail.position.getPoint(u, s.targetPosition);
     rail.look.getPoint(u, s.targetLook);
+
+    // Portal: the camera commits toward the node it is entering.
+    if (portalState.t > 0) {
+      const push = PORTAL_PUSH * portalAmounts(portalState.t).dim;
+      s.node.set(...nodePosition(portalState.nodeIndex));
+      s.targetPosition.lerp(s.node, push);
+      s.targetLook.lerp(s.node, push);
+    }
 
     const pk = dampFactor(damp.pointer, dt);
     // Parallax follows a mouse only; a finger on a phone should not tilt the view.
