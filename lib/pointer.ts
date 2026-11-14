@@ -31,3 +31,47 @@ export function startPointer(): () => void {
     pointerState.active = false;
   };
 }
+
+type OrientationPermission = { requestPermission?: () => Promise<"granted" | "denied"> };
+
+const clamp = (v: number) => Math.min(1, Math.max(-1, v));
+
+/**
+ * Phone tilt for parallax. iOS only hands out orientation data after the
+ * visitor agrees to a system prompt, and only lets us ask from inside a
+ * tap, so the request is made on the first touch. Android needs no prompt.
+ */
+export function startTilt(): () => void {
+  if (typeof DeviceOrientationEvent === "undefined") return () => undefined;
+  let listening = false;
+
+  const onTilt = (event: DeviceOrientationEvent) => {
+    if (event.gamma === null || event.beta === null) return;
+    pointerState.tilt = true;
+    pointerState.tiltX = clamp(event.gamma / 30);
+    // A phone held naturally leans back about 45 degrees.
+    pointerState.tiltY = clamp((45 - event.beta) / 30);
+  };
+  const listen = () => {
+    if (listening) return;
+    listening = true;
+    window.addEventListener("deviceorientation", onTilt);
+  };
+  const onFirstTouch = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") return;
+    window.removeEventListener("pointerup", onFirstTouch);
+    const ask = (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission;
+    if (!ask) return listen();
+    ask()
+      .then((answer) => {
+        if (answer === "granted") listen();
+      })
+      .catch(() => undefined);
+  };
+  window.addEventListener("pointerup", onFirstTouch);
+  return () => {
+    window.removeEventListener("pointerup", onFirstTouch);
+    window.removeEventListener("deviceorientation", onTilt);
+    pointerState.tilt = false;
+  };
+}

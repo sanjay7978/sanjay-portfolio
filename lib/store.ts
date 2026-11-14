@@ -68,7 +68,18 @@ export const useApp = create<AppState>((set) => ({
 // Per-frame values live outside React so writing them never re-renders anything.
 export const scrollState = { progress: 0 };
 /** x/y are -1..1 (y up); px/py are CSS pixels. `fine` = mouse or trackpad. */
-export const pointerState = { x: 0, y: 0, px: -100, py: -100, active: false, fine: false };
+export const pointerState = {
+  x: 0,
+  y: 0,
+  px: -100,
+  py: -100,
+  active: false,
+  fine: false,
+  /** Phone tilt, -1..1 on each axis; `tilt` is true once readings arrive. */
+  tilt: false,
+  tiltX: 0,
+  tiltY: 0,
+};
 export const loaderState = { display: 0 };
 /** Screen position (CSS px) just below the hovered project node. */
 export const hudState = { x: 0, y: 0 };

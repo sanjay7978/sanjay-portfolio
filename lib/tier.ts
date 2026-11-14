@@ -11,6 +11,9 @@ export const lowerTier = (tier: Tier): Tier => (tier === "high" ? "mid" : "low")
 
 /** Benchmarks are self-hosted in /public/benchmarks: no third-party request. */
 export async function detectTier(): Promise<Tier> {
+  // ?tier=low|mid|high forces a tier, for testing the scaled-down paths.
+  const forced = new URLSearchParams(window.location.search).get("tier");
+  if (forced === "low" || forced === "mid" || forced === "high") return forced;
   try {
     const result = await getGPUTier({ benchmarksURL: "/benchmarks" });
     if (result.isMobile) return "low";

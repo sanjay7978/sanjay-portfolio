@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import { fxState } from "@/lib/effects";
-import { damp, dampFactor } from "@/lib/motion";
+import { cssEase, damp, dampFactor, dur } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
 import { portalAmounts, portalState } from "@/lib/portal";
@@ -38,6 +38,7 @@ export function CameraRail() {
     targetLook: new Vector3(),
     parallax: { x: 0, y: 0 },
     node: new Vector3(),
+    rest: -1,
   });
 
   useFrame((frame, delta) => {
@@ -47,6 +48,15 @@ export function CameraRail() {
     const progress = reducedMotion
       ? restProgress(scrollState.progress, PROJECT_COUNT)
       : scrollState.progress;
+    // Reduced motion: the camera never flies. When the pose changes, the new
+    // view fades up from black instead.
+    if (reducedMotion && s.ready && progress !== s.rest) {
+      frame.gl.domElement.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: dur.ui * 1000,
+        easing: cssEase.reveal,
+      });
+    }
+    s.rest = progress;
     const u = railParam(rail.keys, progress);
     rail.position.getPoint(u, s.targetPosition);
     rail.look.getPoint(u, s.targetLook);
@@ -60,10 +70,16 @@ export function CameraRail() {
     }
 
     const pk = dampFactor(damp.pointer, dt);
-    // Parallax follows a mouse only; a finger on a phone should not tilt the view.
-    const follow = pointerState.fine && !reducedMotion ? 1 : 0;
-    s.parallax.x += (pointerState.x * PARALLAX.x * follow - s.parallax.x) * pk;
-    s.parallax.y += (pointerState.y * PARALLAX.y * follow - s.parallax.y) * pk;
+    // Parallax follows the mouse, or the tilt of a phone. A finger dragging
+    // on a touch screen does not move the view.
+    let px = 0;
+    let py = 0;
+    if (!reducedMotion) {
+      if (pointerState.fine) [px, py] = [pointerState.x, pointerState.y];
+      else if (pointerState.tilt) [px, py] = [pointerState.tiltX, pointerState.tiltY];
+    }
+    s.parallax.x += (px * PARALLAX.x - s.parallax.x) * pk;
+    s.parallax.y += (py * PARALLAX.y - s.parallax.y) * pk;
     s.targetPosition.x += s.parallax.x;
     s.targetPosition.y += s.parallax.y;
 

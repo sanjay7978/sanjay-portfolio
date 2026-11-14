@@ -92,6 +92,8 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  /* So selecting animated text copies it once, not once per copy. */
+  user-select: none;
 }
 
 .skip-link {

@@ -1,0 +1,225 @@
+"use client";
+
+import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import {
+  Color,
+  HalfFloatType,
+  LinearFilter,
+  Mesh,
+  OrthographicCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderTarget,
+  type WebGLRenderer,
+} from "three";
+import { useDisposable } from "@/lib/dispose";
+import { fxState, lensAmount } from "@/lib/effects";
+import { post } from "@/lib/motion";
+import { portalAmounts, portalState } from "@/lib/portal";
+import { scrollState, useApp } from "@/lib/store";
+import { palette } from "@/lib/tokens";
+import { HOLE, HOLE_RADIUS, nodePosition } from "@/lib/world";
+import bloomShader from "@/shaders/bloom.frag.glsl";
+import noiseLib from "@/shaders/lib/noise.glsl";
+import vertexShader from "@/shaders/quad.vert.glsl";
+import screenShader from "@/shaders/screen.frag.glsl";
+
+const size = new Vector2();
+const origin = new Vector3();
+const edge = new Vector3();
+const BLOOM_SCALE = 0.25;
+
+const smallTarget = () =>
+  new WebGLRenderTarget(2, 2, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
+
+export interface FinishParams {
+  aspect: number;
+  delta: number;
+  portal: { x: number; y: number; warp: number; dim: number };
+  hole: { x: number; y: number; size: number; lens: number };
+  hyper: number;
+  /** 0 = no finishing (low tier), 1 = bloom + vignette + grain. */
+  finish: number;
+  chroma: number;
+  frozenGrain: boolean;
+}
+
+/** Everything the pass owns, so it can be disposed as one resource. */
+class ScreenResources {
+  readonly target = new WebGLRenderTarget(2, 2, { type: HalfFloatType, samples: 2 });
+  private readonly bloomA = smallTarget();
+  private readonly bloomB = smallTarget();
+  private readonly bloom = new ShaderMaterial({
+    vertexShader,
+    fragmentShader: bloomShader,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      tInput: { value: null },
+      uTexel: { value: new Vector2() },
+      uDirection: { value: new Vector2() },
+      uThreshold: { value: post.bloomThreshold },
+      uMode: { value: 0 },
+    },
+  });
+  private readonly final = new ShaderMaterial({
+    vertexShader,
+    fragmentShader: `${noiseLib}\n${screenShader}`,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      tScene: { value: this.target.texture },
+      tBloom: { value: this.bloomA.texture },
+      uOrigin: { value: new Vector2(0.5, 0.5) },
+      uAspect: { value: 1 },
+      uWarp: { value: 0 },
+      uDim: { value: 0 },
+      uTime: { value: 0 },
+      uBase: { value: new Color(palette.base) },
+      uGlow: { value: new Color(palette.glow) },
+      uHole: { value: new Vector2(0.5, 0.5) },
+      uHoleSize: { value: 0.1 },
+      uLens: { value: 0 },
+      uHyper: { value: 0 },
+      uBloom: { value: 0 },
+      uVignette: { value: 0 },
+      uGrain: { value: 0 },
+      uGrainSeed: { value: 0 },
+      uChroma: { value: 0 },
+    },
+  });
+  private readonly quad = new Mesh(new PlaneGeometry(2, 2), this.final);
+  private readonly scene = new Scene();
+  private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  constructor() {
+    this.quad.frustumCulled = false;
+    this.scene.add(this.quad);
+  }
+
+  resize(width: number, height: number) {
+    if (this.target.width === width && this.target.height === height) return;
+    this.target.setSize(width, height);
+    const w = Math.max(2, Math.round(width * BLOOM_SCALE));
+    const h = Math.max(2, Math.round(height * BLOOM_SCALE));
+    this.bloomA.setSize(w, h);
+    this.bloomB.setSize(w, h);
+  }
+
+  private pass(gl: WebGLRenderer, material: ShaderMaterial, output: WebGLRenderTarget | null) {
+    this.quad.material = material;
+    gl.setRenderTarget(output);
+    gl.render(this.scene, this.camera);
+  }
+
+  /** Bright pass, then two rounds of blur (the second wider). */
+  renderBloom(gl: WebGLRenderer) {
+    const u = this.bloom.uniforms;
+    u.uMode.value = 0;
+    u.tInput.value = this.target.texture;
+    u.uTexel.value.set(1 / this.target.width, 1 / this.target.height);
+    this.pass(gl, this.bloom, this.bloomA);
+
+    u.uMode.value = 1;
+    u.uTexel.value.set(1 / this.bloomA.width, 1 / this.bloomA.height);
+    for (const spread of [1, 2.2]) {
+      u.tInput.value = this.bloomA.texture;
+      u.uDirection.value.set(spread, 0);
+      this.pass(gl, this.bloom, this.bloomB);
+      u.tInput.value = this.bloomB.texture;
+      u.uDirection.value.set(0, spread);
+      this.pass(gl, this.bloom, this.bloomA);
+    }
+  }
+
+  renderFinal(gl: WebGLRenderer, p: FinishParams) {
+    const u = this.final.uniforms;
+    u.uAspect.value = p.aspect;
+    u.uTime.value += p.delta;
+    u.uOrigin.value.set(p.portal.x, p.portal.y);
+    u.uWarp.value = p.portal.warp;
+    u.uDim.value = p.portal.dim;
+    u.uHole.value.set(p.hole.x, p.hole.y);
+    u.uHoleSize.value = p.hole.size;
+    u.uLens.value = p.hole.lens;
+    u.uHyper.value = p.hyper;
+    u.uBloom.value = post.bloom * p.finish;
+    u.uVignette.value = post.vignette * p.finish;
+    u.uGrain.value = post.grain * p.finish;
+    u.uChroma.value = p.chroma;
+    if (!p.frozenGrain) u.uGrainSeed.value = (u.uGrainSeed.value + 17.13) % 1000;
+    this.pass(gl, this.final, null);
+  }
+
+  dispose() {
+    this.target.dispose();
+    this.bloomA.dispose();
+    this.bloomB.dispose();
+    this.bloom.dispose();
+    this.final.dispose();
+    this.quad.geometry.dispose();
+  }
+}
+
+/**
+ * Takes over rendering (priority 1).
+ *
+ * High and mid tiers: the scene is drawn to a texture, its highlights are
+ * blurred into a bloom, and a final pass composes the frame (lensing,
+ * portal, hyperspace, bloom, vignette, grain).
+ *
+ * Low tier: the scene goes straight to the screen, at no extra cost, and
+ * the final pass runs only while a portal, the black hole or the hyperspace
+ * jump needs it.
+ */
+export function ScreenPass() {
+  const resources = useDisposable(() => new ScreenResources());
+  // Held in a memo so the frame callback reads it through a stable wrapper.
+  const pass = useMemo(() => ({ current: resources }), [resources]);
+
+  useFrame((state, delta) => {
+    const { gl, scene, camera } = state;
+    const app = useApp.getState();
+    const t = portalState.t;
+    const lens = lensAmount(scrollState.progress);
+    const hyper = app.reducedMotion ? 0 : fxState.hyper;
+    const finish = app.tier === "low" ? 0 : 1;
+    if (finish === 0 && t <= 0.0005 && lens <= 0.001 && hyper <= 0.001) {
+      gl.setRenderTarget(null);
+      gl.render(scene, camera);
+      return;
+    }
+
+    const r = pass.current;
+    gl.getDrawingBufferSize(size);
+    r.resize(size.x, size.y);
+    gl.setRenderTarget(r.target);
+    gl.render(scene, camera);
+    if (finish > 0) r.renderBloom(gl);
+
+    const { warp, dim } = portalAmounts(t);
+    origin.set(...nodePosition(portalState.nodeIndex)).project(camera);
+    const portal = { x: origin.x * 0.5 + 0.5, y: origin.y * 0.5 + 0.5, warp: app.reducedMotion ? 0 : warp, dim };
+    // The hole's centre and apparent radius, measured on screen.
+    origin.set(...HOLE).project(camera);
+    edge.set(...HOLE).addScaledVector(camera.up, HOLE_RADIUS).project(camera);
+    const hole = { x: origin.x * 0.5 + 0.5, y: origin.y * 0.5 + 0.5, size: Math.abs(edge.y - origin.y) * 0.5, lens };
+
+    r.renderFinal(gl, {
+      aspect: size.x / size.y,
+      delta,
+      portal,
+      hole,
+      hyper,
+      finish,
+      chroma: app.tier === "high" && !app.reducedMotion ? post.chroma : 0,
+      frozenGrain: app.reducedMotion,
+    });
+  }, 1);
+
+  return null;
+}

@@ -18,5 +18,7 @@ void main() {
   if (alpha < 0.004) discard;
   vec3 color = mix(uColor, uGlow, clamp(vHot, 0.0, 1.0));
   color = mix(color, uAccent, clamp(vAccent, 0.0, 1.0));
+  // Hot and live marks are written above 1.0: that is what blooms.
+  color *= 1.0 + clamp(vHot, 0.0, 1.0) * 0.9 + clamp(vAccent, 0.0, 1.0) * 0.9;
   gl_FragColor = vec4(color, alpha);
 }
