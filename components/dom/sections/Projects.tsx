@@ -1,5 +1,6 @@
 import { projects, ui, type Project } from "@/data/content";
 import { projectRange } from "@/lib/ranges";
+import { PortalLink } from "../PortalLink";
 import { isMissing, Slot } from "../Slot";
 import { Stage } from "../Stage";
 
@@ -67,6 +68,9 @@ function ProjectStage({ project, index }: { project: Project; index: number }) {
           ))}
         </dl>
         <p className="project-links">
+          <PortalLink href={`/projects/${project.slug}`} direction="in" slug={project.slug} className="link">
+            {ui.project.open}
+          </PortalLink>
           <ProjectLink label={ui.project.github} href={project.github} />
           <ProjectLink label={ui.project.live} href={project.live} />
         </p>

@@ -1,0 +1,141 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { PortalLink } from "@/components/dom/PortalLink";
+import { isMissing, Slot } from "@/components/dom/Slot";
+import { identity, projects, ui } from "@/data/content";
+
+type Params = Promise<{ slug: string }>;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function generateStaticParams() {
+  return projects.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  if (!project) return {};
+  // A placeholder one-liner must not leak into search results.
+  const description = isMissing(project.oneLiner) ? `${project.name}, a project by ${identity.name}.` : project.oneLiner;
+  return { title: `${project.name} · ${identity.name}`, description };
+}
+
+function ExternalLink({ label, href }: { label: string; href: string | null }) {
+  if (href === null) return null;
+  if (isMissing(href)) {
+    return (
+      <span className="label">
+        {label} <Slot value={href} />
+      </span>
+    );
+  }
+  return (
+    <a className="link" href={href} target="_blank" rel="noreferrer">
+      {label}
+    </a>
+  );
+}
+
+export default async function ProjectPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index < 0) notFound();
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
+  const story: [string, string][] = [
+    [ui.project.problem, project.problem],
+    [ui.project.solution, project.solution],
+    [ui.project.results, project.results],
+  ];
+
+  return (
+    <article className="project-page" aria-labelledby="project-title">
+      <p className="project-page-back">
+        <PortalLink href={`/#${project.slug}`} direction="out" className="link">
+          {ui.project.back}
+        </PortalLink>
+      </p>
+
+      <header className="project-page-head">
+        <p className="label">
+          {pad(index + 1)} / {pad(projects.length)}
+        </p>
+        <h1 id="project-title" className="display project-page-title">
+          {project.name}
+        </h1>
+        <p className="body project-page-lede">
+          <Slot value={project.oneLiner} />
+        </p>
+      </header>
+
+      <div className="project-page-grid">
+        <div className="project-page-story">
+          {story.map(([heading, text], i) => (
+            <section key={heading}>
+              <h2 className="label story-heading">
+                <span aria-hidden="true">{pad(i + 1)} </span>
+                {heading}
+              </h2>
+              <p className="body">
+                <Slot value={text} />
+              </p>
+            </section>
+          ))}
+        </div>
+
+        <aside className="project-page-side">
+          <figure className="media-slot">
+            {isMissing(project.media) ? (
+              <figcaption className="label">
+                {ui.project.media} <Slot value={project.media} />
+              </figcaption>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={project.media} alt={`${project.name}: ${ui.project.media}`} />
+            )}
+          </figure>
+          <section>
+            <h2 className="label">{ui.project.tech}</h2>
+            <ul className="tech">
+              {project.tech.map((item, i) => (
+                <li key={i} className="label">
+                  <Slot value={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <p className="project-links">
+            <ExternalLink label={ui.project.github} href={project.github} />
+            <ExternalLink label={ui.project.live} href={project.live} />
+          </p>
+        </aside>
+      </div>
+
+      <div className="project-page-notes">
+        <section>
+          <h2 className="label">{ui.project.hardestBug}</h2>
+          <p className="body">
+            <Slot value={project.hardestBug} />
+          </p>
+        </section>
+        <section>
+          <h2 className="label">{ui.project.differently}</h2>
+          <p className="body">
+            <Slot value={project.differently} />
+          </p>
+        </section>
+      </div>
+
+      <footer className="project-page-foot">
+        <PortalLink href={`/#${project.slug}`} direction="out" className="link">
+          {ui.project.back}
+        </PortalLink>
+        <a className="project-page-next" href={`/projects/${next.slug}`}>
+          <span className="label">{ui.project.next}</span>
+          <span className="display">{next.name}</span>
+        </a>
+      </footer>
+    </article>
+  );
+}

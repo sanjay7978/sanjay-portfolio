@@ -224,6 +224,11 @@ export const ui = {
     differently: "What I'd do differently",
     github: "GitHub",
     live: "Live",
+    media: "Screenshot",
+    open: "Open project",
+    back: "Back to projects",
+    next: "Next project",
+    enter: "Enter",
   },
   contactLabels: {
     github: "GitHub",

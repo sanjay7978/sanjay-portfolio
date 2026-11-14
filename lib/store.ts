@@ -4,6 +4,7 @@ import type { SceneId } from "./ranges";
 export type Mode = "universe" | "plain";
 export type Tier = "high" | "mid" | "low";
 export type LoadPart = "fonts" | "chunk" | "compile";
+export type PortalPhase = "idle" | "opening" | "open" | "closing";
 
 interface AppState {
   /** 'plain' is recruiter mode and the no-WebGL fallback. Server default. */
@@ -14,11 +15,17 @@ interface AppState {
   loader: Record<LoadPart, boolean> & { done: boolean };
   /** Slug of the project node under the mouse, if any. */
   hoveredProject: string | null;
+  /** Portal transition state (see lib/portal.ts). */
+  portal: PortalPhase;
+  /** A node was clicked: the page layer should open the portal to this slug. */
+  enterRequest: string | null;
   setMode: (mode: Mode) => void;
   setReducedMotion: (value: boolean) => void;
   setTier: (tier: Tier) => void;
   setActiveScene: (scene: SceneId) => void;
   setHoveredProject: (slug: string | null) => void;
+  setPortal: (portal: PortalPhase) => void;
+  requestEnter: (slug: string | null) => void;
   markLoaded: (part: LoadPart) => void;
   finishLoader: () => void;
 }
@@ -30,11 +37,15 @@ export const useApp = create<AppState>((set) => ({
   activeScene: "hero",
   loader: { fonts: false, chunk: false, compile: false, done: false },
   hoveredProject: null,
+  portal: "idle",
+  enterRequest: null,
   setMode: (mode) => set({ mode }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   setTier: (tier) => set({ tier }),
   setActiveScene: (activeScene) => set({ activeScene }),
   setHoveredProject: (hoveredProject) => set({ hoveredProject }),
+  setPortal: (portal) => set({ portal }),
+  requestEnter: (enterRequest) => set({ enterRequest }),
   markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
 }));

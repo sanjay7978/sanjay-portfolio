@@ -206,3 +206,45 @@ html[data-cursor] * {
     transform: none;
   }
 }
+
+/* --- Portal --- */
+
+/* While the canvas warps, the page layer is out of the way. */
+[data-portal-cover] main,
+[data-portal-cover] .readouts {
+  opacity: 0 !important;
+  transition: opacity var(--dur-ui) var(--ease-exit) !important;
+}
+html[data-portal-cover] {
+  overflow: hidden;
+}
+/* After the first portal, content cross-fades at UI speed (the slow fade
+   belongs to the loader). */
+[data-entered][data-mode="universe"] main,
+[data-entered] .readouts {
+  transition: opacity var(--dur-ui) var(--ease-reveal);
+}
+[data-route="project"] .readouts {
+  display: none;
+}
+
+/* Cursor over a project node: the ring opens up and says what a click does. */
+.cursor-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-style: normal;
+  color: var(--c-text);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-reveal);
+}
+[data-cursor-enter] .cursor-ring span {
+  width: 88px;
+  height: 88px;
+  border-color: var(--c-accent);
+}
+[data-cursor-enter] .cursor-label {
+  opacity: 1;
+}
+[data-cursor-enter] .cursor-dot span {
+  opacity: 0;
+}
