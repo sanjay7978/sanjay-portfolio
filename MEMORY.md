@@ -6,9 +6,9 @@
 ---
 
 ## Current status
-- **Phase:** M1 done (2026-11-14). App scaffolded and running; every scene is a placeholder. Nothing committed yet (git repo initialised, no commits).
+- **Phase:** M1 done (2026-11-14). App scaffolded and running; every scene is a placeholder. Committed and pushed; open as PR #1.
 - **Live URL:** [not deployed yet]
-- **Repo:** [ADD GitHub repo URL]
+- **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
 M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points and Dust), hero orb with curl noise and cursor forces, custom cursor, headline distortion, loader shatter polish (signature moment 1). Before starting, ask Sanjay for M1 feedback and whether body copy stays in JetBrains Mono.
@@ -62,7 +62,7 @@ M2 only: GPGPU particle field (replaces the CPU loader points, HeroScene points 
 ## Known issues / TODO
 - [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
 - [ ] Every project lacks problem / solution / results / tech / hardest bug / "what I'd do differently"; NIDS has no one-liner. Bio and one-liner missing. M3 and M4 will show placeholders until filled.
-- [ ] No git repo yet. Proposed: `git init` at M1, GitHub repo before M8.
+- [x] Git repo and private GitHub repo created. Workflow: one branch + PR per milestone, Sanjay merges.
 
 - [ ] About: stats and bio sit over bright particles during the dive; needs the local darkening behind text (M3).
 - [ ] Reduced motion: camera jumps between static poses with no cross-fade yet (M7).
