@@ -21,6 +21,10 @@ interface AppState {
   enterRequest: string | null;
   /** Id of the selected skill in the skills graph, if any. */
   activeSkill: string | null;
+  /** True while the easter egg's hyperspace jump is playing. */
+  hyperspace: boolean;
+  /** Sound is off until the visitor turns it on. */
+  sound: boolean;
   setMode: (mode: Mode) => void;
   setReducedMotion: (value: boolean) => void;
   setTier: (tier: Tier) => void;
@@ -29,6 +33,8 @@ interface AppState {
   setPortal: (portal: PortalPhase) => void;
   requestEnter: (slug: string | null) => void;
   setActiveSkill: (id: string | null) => void;
+  setHyperspace: (on: boolean) => void;
+  setSound: (on: boolean) => void;
   markLoaded: (part: LoadPart) => void;
   finishLoader: () => void;
 }
@@ -43,6 +49,8 @@ export const useApp = create<AppState>((set) => ({
   portal: "idle",
   enterRequest: null,
   activeSkill: null,
+  hyperspace: false,
+  sound: false,
   setMode: (mode) => set({ mode }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   setTier: (tier) => set({ tier }),
@@ -51,6 +59,8 @@ export const useApp = create<AppState>((set) => ({
   setPortal: (portal) => set({ portal }),
   requestEnter: (enterRequest) => set({ enterRequest }),
   setActiveSkill: (activeSkill) => set({ activeSkill }),
+  setHyperspace: (hyperspace) => set({ hyperspace }),
+  setSound: (sound) => set({ sound }),
   markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
 }));
@@ -64,6 +74,8 @@ export const loaderState = { display: 0 };
 export const hudState = { x: 0, y: 0 };
 /** How far the journey beam has travelled, 0..1. */
 export const journeyState = { head: 0 };
+/** Per orbiting contact link: x, y in CSS px and visibility 0..1. */
+export const orbitState = { screen: new Float32Array(8 * 3), paused: false };
 
 /** Weights of the real loading steps shown by the 0-100 counter. */
 export const LOAD_WEIGHTS: Record<LoadPart, number> = { fonts: 0.3, chunk: 0.4, compile: 0.3 };

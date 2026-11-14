@@ -10,12 +10,17 @@ uniform float uFocus;  // camera distance to the orb centre
 uniform float uRadius;
 uniform sampler2D uSynapse;
 uniform float uSynapseMix;
+uniform sampler2D uDisk;
+uniform float uDiskMix;
+uniform vec2 uDiskRange; // inner, outer radius
 
 attribute vec2 aRef;
 
 varying float vAlpha;
 varying float vEnergy;
 varying float vPulse;
+varying float vHeat;   // 0 at the disk's outer edge, 1 at its inner edge
+varying float vDisk;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -49,5 +54,12 @@ void main() {
 
   vAlpha = smoothstep(0.15, 1.1, depth) * uFade * density * depthCue;
   vAlpha *= mix(1.0, 0.42 + 1.8 * pulse, uSynapseMix);
+
+  // Accretion disk: hotter and brighter toward the hole.
+  float radius = texture2D(uDisk, aRef).r;
+  vHeat = 1.0 - smoothstep(uDiskRange.x, uDiskRange.y, radius);
+  vDisk = uDiskMix;
+  vAlpha *= mix(1.0, 0.3 + 0.7 * vHeat, uDiskMix);
+  gl_PointSize *= mix(1.0, 0.75, uDiskMix);
   vEnergy = data.a;
 }

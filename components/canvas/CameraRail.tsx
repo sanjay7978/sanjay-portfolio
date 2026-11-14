@@ -2,7 +2,8 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { CatmullRomCurve3, Vector3 } from "three";
+import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
+import { fxState } from "@/lib/effects";
 import { damp, dampFactor } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
@@ -12,6 +13,8 @@ import { buildRail, nodePosition, PROJECT_COUNT, railParam } from "@/lib/world";
 const PARALLAX = { x: 0.18, y: 0.12 };
 /** How far toward the node the camera travels when a project is open. */
 const PORTAL_PUSH = 0.3;
+const BASE_FOV = 45;
+const HYPER_FOV = 38;
 
 /** Scroll is time: samples a position spline and a look-at spline at progress. */
 export function CameraRail() {
@@ -37,7 +40,7 @@ export function CameraRail() {
     node: new Vector3(),
   });
 
-  useFrame((_, delta) => {
+  useFrame((frame, delta) => {
     const s = state.current;
     const dt = Math.min(delta, 0.1);
     // Reduced motion: one static pose per section, no flight between them.
@@ -69,6 +72,16 @@ export function CameraRail() {
     s.look.lerp(s.targetLook, k);
     camera.lookAt(s.look);
     s.ready = true;
+
+    // Hyperspace: the lens widens, so the stars pull away from the centre.
+    const lens = frame.camera;
+    if (lens instanceof PerspectiveCamera) {
+      const fov = BASE_FOV + HYPER_FOV * (reducedMotion ? 0 : fxState.hyper);
+      if (Math.abs(lens.fov - fov) > 0.01) {
+        lens.fov = fov;
+        lens.updateProjectionMatrix();
+      }
+    }
   });
 
   return null;

@@ -14,11 +14,13 @@ import {
   RGBAFormat,
   Scene,
   ShaderMaterial,
+  Vector2,
   Vector3,
   WebGLRenderTarget,
   type WebGLRenderer,
 } from "three";
 import { palette } from "@/lib/tokens";
+import { DISK, HOLE } from "@/lib/world";
 import curlLib from "@/shaders/lib/curl.glsl";
 import noiseLib from "@/shaders/lib/noise.glsl";
 import particlesFragment from "@/shaders/particles.frag.glsl";
@@ -41,6 +43,10 @@ export interface StepParams {
   focus: number;
   radius: number;
   synapse: number;
+  /** 0..1: how far the field has collapsed into the accretion disk. */
+  disk: number;
+  /** Pulses on the filaments (render only); off while the disk is forming. */
+  filamentPulse: number;
   fade: number;
   pixelRatio: number;
 }
@@ -75,6 +81,7 @@ export class ParticleSystem {
   private readonly origin: DataTexture;
   private readonly orb: DataTexture;
   private readonly synapse: DataTexture;
+  private readonly disk: DataTexture;
   private name: DataTexture | null = null;
   private current = 0;
   private needsSnap = true;
@@ -84,6 +91,7 @@ export class ParticleSystem {
     origin: Float32Array,
     orb: Float32Array,
     synapse: Float32Array,
+    disk: Float32Array,
     burstCentre: [number, number, number],
   ) {
     this.size = size;
@@ -91,6 +99,7 @@ export class ParticleSystem {
     this.origin = dataTexture(origin, size);
     this.orb = dataTexture(orb, size);
     this.synapse = dataTexture(synapse, size);
+    this.disk = dataTexture(disk, size);
 
     const makeTarget = () =>
       new WebGLRenderTarget(size, size, {
@@ -115,6 +124,10 @@ export class ParticleSystem {
         uOrb: { value: this.orb },
         uSynapse: { value: this.synapse },
         uSynapseMix: { value: 0 },
+        uDisk: { value: this.disk },
+        uDiskMix: { value: 0 },
+        uHole: { value: new Vector3(...HOLE) },
+        uDiskTilt: { value: DISK.tilt },
         uTime: { value: 0 },
         uDelta: { value: 0 },
         uAssemble: { value: 0 },
@@ -147,7 +160,8 @@ export class ParticleSystem {
       vertexShader: `${noiseLib}\n${particlesVertex}`,
       fragmentShader: particlesFragment,
       transparent: true,
-      depthTest: false,
+      // Tested against depth (never written) so the hole hides the far side of its disk.
+      depthTest: true,
       depthWrite: false,
       blending: AdditiveBlending,
       uniforms: {
@@ -159,6 +173,9 @@ export class ParticleSystem {
         uRadius: { value: 1.7 },
         uSynapse: { value: this.synapse },
         uSynapseMix: { value: 0 },
+        uDisk: { value: this.disk },
+        uDiskMix: { value: 0 },
+        uDiskRange: { value: new Vector2(DISK.inner, DISK.outer) },
         uPixelRatio: { value: 1 },
         uFlash: { value: 0 },
         uFade: { value: 1 },
@@ -202,6 +219,7 @@ export class ParticleSystem {
     u.uAssemble.value = p.assemble;
     u.uOrbMix.value = p.orbMix;
     u.uSynapseMix.value = p.synapse;
+    u.uDiskMix.value = p.disk;
     u.uAttract.value = p.attract;
     u.uCurl.value = p.curl;
     u.uPulse.value = p.pulse;
@@ -223,7 +241,8 @@ export class ParticleSystem {
     m.uForm.value = p.form;
     m.uFocus.value = p.focus;
     m.uRadius.value = p.radius;
-    m.uSynapseMix.value = p.synapse;
+    m.uSynapseMix.value = p.filamentPulse;
+    m.uDiskMix.value = p.disk;
     m.uFade.value = p.fade;
     m.uPixelRatio.value = p.pixelRatio;
   }
@@ -233,6 +252,7 @@ export class ParticleSystem {
     this.origin.dispose();
     this.orb.dispose();
     this.synapse.dispose();
+    this.disk.dispose();
     this.name?.dispose();
     this.name = null;
     this.simulation.uniforms.uName.value = this.origin;

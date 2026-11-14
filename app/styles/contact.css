@@ -1,0 +1,123 @@
+/* Contact: the magnetic headline, copy-email, and the orbiting links. */
+
+.magnetic {
+  display: inline-block;
+  will-change: transform;
+}
+.contact-cta {
+  display: block;
+  transition: color var(--dur-micro) var(--ease-reveal);
+}
+.contact-cta:hover {
+  color: var(--c-accent);
+}
+
+/* Copy email: the tick draws itself when the address is on the clipboard. */
+.copy-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--c-text);
+  border: 1px solid var(--c-line);
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease-reveal);
+}
+.copy-email:hover {
+  border-color: var(--c-accent);
+}
+.copy-email svg {
+  width: 0;
+  overflow: visible;
+  transition: width var(--dur-micro) var(--ease-reveal);
+}
+.copy-email path {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--dur-ui) var(--ease-reveal);
+}
+.copy-email[data-copied] {
+  border-color: var(--c-accent);
+}
+.copy-email[data-copied] svg {
+  width: 12px;
+}
+.copy-email[data-copied] path {
+  stroke-dashoffset: 0;
+}
+
+/* Orbit: the list leaves the text column and its items circle the hole.
+   Positions come from the scene (see OrbitLinks). */
+.contact-links[data-orbit] {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+.contact-links[data-orbit] li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: opacity var(--dur-ui) var(--ease-reveal);
+}
+[data-mode="universe"] [data-active] > .contact > .contact-body > .contact-links[data-orbit] {
+  pointer-events: none;
+}
+
+/* Sound toggle sits beside the mode toggle. */
+.chrome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--c-muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    color var(--dur-micro) var(--ease-reveal),
+    border-color var(--dur-micro) var(--ease-reveal);
+}
+.sound-toggle:hover,
+.sound-toggle[aria-pressed="true"] {
+  color: var(--c-text);
+}
+/* Three bars: flat when off, a small wave when on. */
+.sound-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 10px;
+}
+.sound-bars i {
+  width: 1px;
+  height: 2px;
+  background: currentColor;
+  transition: height var(--dur-ui) var(--ease-reveal);
+}
+.sound-toggle[aria-pressed="true"] .sound-bars i:nth-child(1) {
+  height: 6px;
+}
+.sound-toggle[aria-pressed="true"] .sound-bars i:nth-child(2) {
+  height: 10px;
+}
+.sound-toggle[aria-pressed="true"] .sound-bars i:nth-child(3) {
+  height: 4px;
+}
+
+@media (max-width: 899px) {
+  .sound-toggle span:not(.sound-bars) {
+    display: none;
+  }
+}

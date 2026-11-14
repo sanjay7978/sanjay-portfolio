@@ -2,41 +2,64 @@
 
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import { Vector3, type Group } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
-import { palette } from "@/lib/tokens";
-import { HOLE } from "@/lib/world";
+import { orbitState, useApp } from "@/lib/store";
+import { HOLE, HOLE_RADIUS, LINK_ORBIT } from "@/lib/world";
 
-// Visible from the dark beat onward so it grows out of the darkness.
+// Present from the darkness before the contact scene, so it grows out of it.
 const RANGE = { start: 0.86, end: 1 };
+const SLOTS = orbitState.screen.length / 3;
 
-/** Scene 6. M1 placeholder: a black disc with a thin ring.
- *  Lensing and the accretion disk arrive in M6. */
+const point = new Vector3();
+const centre = new Vector3();
+
+/**
+ * Scene 6. The black hole itself is only a black sphere: its accretion disk
+ * is the particle field, and the bending of light around it is the screen
+ * pass. This also tells the HTML where the orbiting links are.
+ */
 export function ContactScene() {
   const group = useRef<Group>(null);
-  const ring = useRef<Group>(null);
+  const angle = useRef(0);
   useRangeVisible(group, RANGE, 0);
 
-  useFrame((_, delta) => {
-    if (group.current?.visible && ring.current) ring.current.rotation.z += delta * 0.12;
+  useFrame((state, delta) => {
+    const screen = orbitState.screen;
+    if (!group.current?.visible) {
+      for (let i = 0; i < SLOTS; i++) screen[i * 3 + 2] = 0;
+      return;
+    }
+    const { camera, size } = state;
+    const moving = !orbitState.paused && !useApp.getState().reducedMotion;
+    if (moving) angle.current += Math.min(delta, 1 / 30) * LINK_ORBIT.speed;
+
+    centre.set(...HOLE);
+    const holeDepth = centre.distanceTo(camera.position);
+    // A tall screen has no room for a wide orbit: the links cross the hole instead.
+    const radius = size.width < size.height ? LINK_ORBIT.portraitRadius : LINK_ORBIT.radius;
+    const ct = Math.cos(LINK_ORBIT.tilt);
+    const st = Math.sin(LINK_ORBIT.tilt);
+    for (let i = 0; i < SLOTS; i++) {
+      const a = angle.current + (i / SLOTS) * Math.PI * 2;
+      const x = Math.cos(a) * radius;
+      const z = Math.sin(a) * radius;
+      point.set(HOLE[0] + x, HOLE[1] - z * st, HOLE[2] + z * ct);
+      const behind = point.distanceTo(camera.position) > holeDepth;
+      point.project(camera);
+      screen[i * 3] = (point.x * 0.5 + 0.5) * size.width;
+      screen[i * 3 + 1] = (-point.y * 0.5 + 0.5) * size.height;
+      // Links on the far side of the hole recede.
+      screen[i * 3 + 2] = behind ? 0.6 : 1;
+    }
   });
 
   return (
     <group ref={group} position={HOLE}>
       <mesh>
-        <sphereGeometry args={[1.5, 48, 48]} />
+        <sphereGeometry args={[HOLE_RADIUS, 48, 48]} />
         <meshBasicMaterial color="#000000" fog={false} />
       </mesh>
-      <group ref={ring} rotation={[1.25, 0.2, 0]}>
-        <mesh>
-          <torusGeometry args={[2.3, 0.012, 6, 160]} />
-          <meshBasicMaterial color={palette.accent} fog={false} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[2.9, 0.006, 6, 160]} />
-          <meshBasicMaterial color={palette.glow} transparent opacity={0.5} fog={false} />
-        </mesh>
-      </group>
     </group>
   );
 }

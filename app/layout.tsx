@@ -6,6 +6,7 @@ import { UniverseMount } from "@/components/canvas/UniverseMount";
 import { AppBoot } from "@/components/dom/AppBoot";
 import { Chrome } from "@/components/dom/Chrome";
 import { Cursor } from "@/components/dom/Cursor";
+import { EasterEgg, SoundController } from "@/components/dom/Extras";
 import { HudCard } from "@/components/dom/HudCard";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
 import { PortalController } from "@/components/dom/PortalController";
@@ -58,6 +59,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LoaderOverlay />
         <HudCard />
         <Cursor />
+        <SoundController />
+        <EasterEgg />
         {/* These read the URL; Suspense keeps the rest of the shell static. */}
         <Suspense fallback={null}>
           <PortalController />

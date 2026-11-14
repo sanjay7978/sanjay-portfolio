@@ -1,3 +1,4 @@
+import { OrbitLinks } from "@/components/dom/ContactExtras";
 import { HeadlineKinetics } from "@/components/dom/HeadlineKinetics";
 import { JourneyLights } from "@/components/dom/JourneyLights";
 import { SkillLabels } from "@/components/dom/SkillLabels";
@@ -19,6 +20,7 @@ export default function Home() {
       <Contact />
       <SkillLabels />
       <JourneyLights />
+      <OrbitLinks />
     </>
   );
 }

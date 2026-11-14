@@ -138,3 +138,21 @@ export function makeSynapses(count: number): Float32Array {
   }
   return data;
 }
+
+/**
+ * The accretion disk. Not positions: each texel holds orbital elements
+ * (r = radius, g = starting angle, b = height above the disk plane), and
+ * the simulation turns them into a moving position, faster nearer the hole.
+ */
+export function makeDisk(count: number, inner: number, outer: number): Float32Array {
+  const data = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    // Squaring the random number crowds particles toward the inner edge.
+    const radius = inner + (outer - inner) * Math.pow(Math.random(), 2);
+    data[i * 4] = radius;
+    data[i * 4 + 1] = Math.random() * Math.PI * 2;
+    data[i * 4 + 2] = (Math.random() - 0.5) * 0.07 * radius;
+    data[i * 4 + 3] = 1;
+  }
+  return data;
+}
