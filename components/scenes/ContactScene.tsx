@@ -6,6 +6,7 @@ import { Vector3, type Group } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
 import { orbitState, useApp } from "@/lib/store";
 import { HOLE, HOLE_RADIUS, LINK_ORBIT } from "@/lib/world";
+import { DiskGas, InfallingRocks } from "./Infall";
 
 // Present from the darkness before the contact scene, so it grows out of it.
 const RANGE = { start: 0.86, end: 1 };
@@ -15,9 +16,9 @@ const point = new Vector3();
 const centre = new Vector3();
 
 /**
- * Scene 6. The black hole itself is only a black sphere: its accretion disk
- * is the particle field, and the bending of light around it is the screen
- * pass. This also tells the HTML where the orbiting links are.
+ * Scene 6. The black hole itself is a black sphere. Its accretion disk is
+ * the particle field over sheets of gas (Infall.tsx), rocks orbit it, and
+ * the bending of light around it is the screen pass. This also tells the HTML where the orbiting links are.
  */
 export function ContactScene() {
   const group = useRef<Group>(null);
@@ -60,6 +61,8 @@ export function ContactScene() {
         <sphereGeometry args={[HOLE_RADIUS, 48, 48]} />
         <meshBasicMaterial color="#000000" fog={false} />
       </mesh>
+      <DiskGas />
+      <InfallingRocks />
     </group>
   );
 }

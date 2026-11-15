@@ -1,23 +1,42 @@
 import { useEffect, useState } from "react";
 import { loadRock, type Rock, type RockName } from "./loadRock";
 
-/** Loads a rock once and frees it on unmount. Null until it has arrived. */
+/** Rocks are shared: two scenes asking for the same one get the same copy. */
+const shared = new Map<RockName, { users: number; rock: Promise<Rock> }>();
+
+function acquire(name: RockName): Promise<Rock> {
+  let entry = shared.get(name);
+  if (!entry) {
+    entry = { users: 0, rock: loadRock(name) };
+    shared.set(name, entry);
+  }
+  entry.users += 1;
+  return entry.rock;
+}
+
+function release(name: RockName) {
+  const entry = shared.get(name);
+  if (!entry) return;
+  entry.users -= 1;
+  if (entry.users > 0) return;
+  shared.delete(name);
+  entry.rock.then((rock) => rock.dispose()).catch(() => undefined);
+}
+
+/** Loads a rock once and frees it when its last user unmounts. Null until it has arrived. */
 export function useRock(name: RockName): Rock | null {
   const [rock, setRock] = useState<Rock | null>(null);
   useEffect(() => {
     let alive = true;
-    let loaded: Rock | null = null;
-    loadRock(name)
+    acquire(name)
       .then((result) => {
-        loaded = result;
         if (alive) setRock(result);
-        else result.dispose();
       })
       // A missing model leaves the scene without it; nothing else depends on it.
       .catch(() => undefined);
     return () => {
       alive = false;
-      loaded?.dispose();
+      release(name);
     };
   }, [name]);
   return rock;

@@ -15,7 +15,9 @@ export const PROJECT_COUNT = projects.length;
 
 export const ORB: Vec3 = [0, 0, 0];
 /** Landscape: the camera sits left of the orb so the orb reads right of centre. */
-export const HERO_OFFSET_X = -1.9;
+export const HERO_OFFSET_X = -2.55;
+/** Landscape: the camera sits low, so the orb rises into the gap above the headline's second line. */
+export const HERO_OFFSET_Y = -0.5;
 export const HERO_DISTANCE = { landscape: 6.5, portrait: 9.5 } as const;
 export const HERO_OFFSET_Y_PORTRAIT = -0.9;
 export const ORB_RADIUS = 1.7;
@@ -44,7 +46,7 @@ export function heroLayout(aspect: number): HeroLayout {
   return {
     portrait,
     centreX,
-    centreY: portrait ? HERO_OFFSET_Y_PORTRAIT : 0,
+    centreY: portrait ? HERO_OFFSET_Y_PORTRAIT : HERO_OFFSET_Y,
     viewWidth,
     viewHeight,
     nameX: centreX - (portrait ? 0 : viewWidth * 0.12),
@@ -75,7 +77,7 @@ export function nodePosition(index: number): Vec3 {
 export function buildRail(portrait: boolean): RailKey[] {
   const heroZ = portrait ? HERO_DISTANCE.portrait : HERO_DISTANCE.landscape;
   const heroX = portrait ? 0 : HERO_OFFSET_X;
-  const heroY = portrait ? HERO_OFFSET_Y_PORTRAIT : 0;
+  const heroY = portrait ? HERO_OFFSET_Y_PORTRAIT : HERO_OFFSET_Y;
   const keys: RailKey[] = [
     { t: 0, pos: [heroX, heroY, heroZ], look: [heroX, heroY, 0] },
     { t: 0.07, pos: [heroX + 0.3, heroY + 0.15, heroZ - 0.3], look: [heroX, heroY, 0] },

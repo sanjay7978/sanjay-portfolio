@@ -141,4 +141,4 @@ Approved by Sanjay after M8, with igloo.inc as the reference for realism. The st
 - **Light:** one hard key from the upper right and a faint cool fill, as in open space. Lit rock stays under the bloom threshold; only molten veins exceed it.
 - **Accent:** the ember now lives in the veins of the orb's core. Still under 5% of pixels.
 - **Scans are open underneath.** Rocks keep that side turned away from the camera rather than tumbling freely.
-- **Steps:** M9 lighting, orb core and asteroid field (done). M10 project nodes as solid objects with an environment map (done: steel, glass and anodised plate; reflections from a room built in code). M11 black hole with volume, depth of field, final polish.
+- **Steps:** M9 lighting, orb core and asteroid field (done). M10 project nodes as solid objects with an environment map (done: steel, glass and anodised plate; reflections from a room built in code). M11 black hole with volume and final polish (done; depth of field left out, see MEMORY.md trade-offs).
