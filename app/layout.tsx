@@ -7,12 +7,14 @@ import { AppBoot } from "@/components/dom/AppBoot";
 import { Chrome } from "@/components/dom/Chrome";
 import { Cursor } from "@/components/dom/Cursor";
 import { EasterEgg, SoundController } from "@/components/dom/Extras";
+import { TabPresence } from "@/components/dom/Touches";
 import { HudCard } from "@/components/dom/HudCard";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
 import { PortalController } from "@/components/dom/PortalController";
-import { meta } from "@/data/content";
+import { identity, meta } from "@/data/content";
 import { modeBootScript } from "@/lib/mode";
 import { motionCssVars } from "@/lib/motion";
+import { siteUrl } from "@/lib/site";
 import { palette, paletteCssVars } from "@/lib/tokens";
 import "./globals.css";
 
@@ -30,8 +32,17 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: meta.title,
   description: meta.description,
+  openGraph: {
+    type: "website",
+    siteName: identity.name,
+    title: meta.title,
+    description: meta.description,
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
 };
 
 export const viewport: Viewport = {
@@ -61,6 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Cursor />
         <SoundController />
         <EasterEgg />
+        <TabPresence />
         {/* These read the URL; Suspense keeps the rest of the shell static. */}
         <Suspense fallback={null}>
           <PortalController />

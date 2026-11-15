@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M7 done (2026-11-15), open as a PR from `m7-polish`: post-processing, real measurements, fallbacks, fixes. Only M8 (SEO, README, Vercel deploy) remains.
+- **Phase:** M8 code done (2026-11-15), open as a PR from `m8-ship`: SEO, 404, tab touches, GitHub pulse, signature slot, README. **Not deployed:** the Vercel deploy needs Sanjay's account and his go-ahead (content is still mostly `[ADD]`).
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-LD Person schema, the designed 404 (\"lost in space\"), animated favicon, tab-title change on blur, console greeting, signature SVG slot, GitHub activity pulse (build-time fetch, no keys), README, then deploy to Vercel (free). The deploy needs Sanjay: a Vercel account linked to the GitHub repo. Before deploying, ask him to fill `docs/CONTENT.md` (almost everything is still `[ADD]`) and to try the site on a real phone and listen to the sound. Branch from updated `main`; open a PR; Sanjay merges. No Claude attribution in commits or PR descriptions.
+All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTENT.md`, then regenerate `data/content.ts` from it; (2) try the site on a real phone and listen to the sound; (3) import the repo at vercel.com/new (no env vars needed; set `NEXT_PUBLIC_SITE_URL` only for a custom domain). After the first deploy: record the live URL here, check `/sitemap.xml`, `/robots.txt` and `/opengraph-image` on the live domain, run Lighthouse performance on the live URL, and paste the URL into a share-card previewer. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -22,7 +22,8 @@ M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-
 - [x] M5: skills graph + timeline
 - [x] M6: contact black hole + sound + easter egg
 - [x] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
-- [ ] M8: SEO, README, Vercel deploy
+- [x] M8: SEO, README (code done)
+- [ ] Vercel deploy (needs Sanjay)
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -91,6 +92,7 @@ M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-
 | M5 | 60.1 while scrolling through skills and journey (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 221 KB (3D lazy chunk 263 KB) | not measured | Headless Chromium, DPR 1. Initial JS is creeping up (212 -> 221 KB over five milestones); budget is 250. |
 | M6 | 60.0 while scrolling 84% -> 100% through the collapse (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 224 KB (3D lazy chunk 265 KB) | not measured | Headless Chromium, DPR 1. Sound could not be listened to in a headless browser: only the toggle and that nothing errors were checked. |
 | M7 | 60.0 over a full-page scroll with post-processing on; 60.2 on the forced low tier (1440x900, worst frame 18-19ms) | Apple M3 only | not measured on a device | 288ms throttled (9 Mbps, 60ms RTT, 4x CPU, cold cache); but see note | 224 KB (3D lazy chunk 266 KB) | 7-12 per frame, including 6 post passes | First real measurements. Loader ends at 2.05s throttled (budget 3s). LCP is the loader's own text, so 288ms flatters it: content is readable when the loader ends, ~2s. Memory plateaus at 29 geometries / 11 textures / 36 programs over five full scroll passes; JS heap steady ~22-25MB; switching to plain mode leaves 0 geometries and 0 textures. Lighthouse (desktop): Accessibility 100, Best Practices 100, SEO 100. Lighthouse performance score not run. |
+| M8 | not re-measured (no change to the 3D layer) | Apple M3 only | not measured on a device | not re-measured | 221 KB (sum of gzipped script chunks on the plain home page) | unchanged | Share image is rendered on demand (dynamic route), 46 KB PNG. Home page revalidates daily because of the GitHub pulse. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -125,6 +127,11 @@ M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-
 - [ ] Not tested on a real phone or a low-tier GPU; the half-float fallback path is untested.
 - [ ] Project pages (/projects/[slug]) do not exist yet (M4).
 
+- [ ] The share image has never been checked in a real share-card previewer (needs a public URL).
+- [ ] The tab title on blur and the animated favicon were checked by reading the DOM in a headless browser, not by eye in a real tab strip.
+- [ ] `THREE.Clock` deprecation warning in the console (from three 0.187 via R3F); harmless, not ours to fix yet.
+- [ ] An unknown URL under `/projects/` shows the 404 over empty space, as intended, but returns through a normal link, not the portal.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
@@ -140,3 +147,4 @@ M8 only: metadata and Open Graph image (next/og), sitemap.xml, robots.txt, JSON-
 - 2026-11-15: M4 part 2 merged as PR #5. M5: draggable force-directed skills graph with HTML labels and selection, journey beam with igniting milestones, cursor bug fix. Screenshots in docs/shots/m5/.
 - 2026-11-15: M5 merged as PR #6. M6: black hole (lensing pass, accretion disk from the particle field, collapse), magnetic headline, orbiting links, copy-email, sound toggle with synthesised audio, hyperspace easter egg, site icon. Screenshots in docs/shots/m6/.
 - 2026-11-15: M6 merged as PR #7. M7: bloom/vignette/grain, first real draw-call, memory, disposal, Lighthouse and throttled-load measurements, reduced-motion fades, tilt parallax, context-loss fallback, seven known issues fixed. Screenshots in docs/shots/m7/.
+- 2026-11-15: M7 merged as PR #8. M8: metadata, canonical links, share image (next/og, Clash static OTFs in assets/fonts), sitemap, robots, JSON-LD Person, 404 ("lost in space", world frozen in the dark beat via a `lost` store flag), breathing favicon, away tab title, console greeting, signature slot (CSS mask), GitHub pulse (`lib/github.ts`, `use cache` + daily revalidate), README. Vercel deploy left for Sanjay. Screenshots in docs/shots/m8/.
