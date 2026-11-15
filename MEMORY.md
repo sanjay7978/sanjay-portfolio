@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M10 done (2026-11-15), open as a PR from `m10-solid-nodes`: second step of the physical universe (reflection environment, solid bodies for all seven project nodes). M11 remains. **Not deployed**; content is still mostly `[ADD]`.
+- **Phase:** M11 done (2026-11-15), open as a PR from `m11-singularity`: last step of the physical universe (disk gas, orbiting rocks, hero recomposed, dust and node fixes). All planned milestones are built. **Not deployed**; content is still mostly `[ADD]`; frame rate has not been measured since M7.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thick disk, rocks falling in), depth of field, hero composition (the headline covers the rock core at 1440), asteroid lighting, round sprite for Dust, then final measurements. **Measure frame rate first**: M9 and M10 have no valid fps number because the test browser was capped at 30 fps (a page with no canvas also read 30); if it is still capped, ask Sanjay to check on his own screen. Still owed by Sanjay: `docs/CONTENT.md`, a real-phone test, listening to the sound, the Vercel import. No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured since M7 because both test browsers on this Mac are capped at 30 fps (Low Power Mode is off; cause unknown, possibly the display). Ask Sanjay what he sees, or measure on a 60 Hz screen, before adding anything else. (2) Sanjay fills `docs/CONTENT.md`, then regenerate `data/content.ts`. (3) Real phone, sound, Vercel import. (4) Optional polish from Known issues. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -26,7 +26,7 @@ M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thic
 - [ ] Vercel deploy (needs Sanjay)
 - [x] M9: physical universe 1/3: lighting, rock core, asteroid field
 - [x] M10: physical universe 2/3: solid project nodes
-- [ ] M11: physical universe 3/3: black hole volume, depth of field, polish
+- [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -103,6 +103,7 @@ M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thic
 | M8 | not re-measured (no change to the 3D layer) | Apple M3 only | not measured on a device | not re-measured | 221 KB (sum of gzipped script chunks on the plain home page) | unchanged | Share image is rendered on demand (dynamic route), 46 KB PNG. Home page revalidates daily because of the GitHub pulse. |
 | M9 | **not valid**: the test browser was capped at 30 fps this session (the plain page with no canvas also read 30.0) | Apple M3 only | not measured on a device | not re-measured | not re-measured | 6 in the project range | Up to 189k triangles in view on the high tier (three instanced draws for the rocks). Models and textures: 680 KB, loaded after the canvas starts. |
 | M10 | **not valid**: browser still capped at 30 fps (plain page also 30.0); every node held the cap | Apple M3 only | not measured on a device | not re-measured | not re-measured | 10 at a project | 194k triangles in view on the high tier. 50 geometries / 24 textures live; 0 / 0 after switching to plain mode. Loader time not re-measured (the environment map is now generated at start-up). |
+| M11 | **not valid**: 30.0 in two different browsers (Playwright Chromium and Chrome via DevTools), including a page with no canvas; the site held that cap everywhere, one 133ms hitch in a 15s full scroll | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Loader ends 1.6s unthrottled with the environment map built at start-up. ~189k triangles through projects, skills and journey. 39 geometries / 25 textures live at the hole; 0 / 0 after switching to plain mode. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -110,6 +111,7 @@ M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thic
 | Headline distortion that follows the mouse | A WebGL plane mirroring the headline, distorted in a shader | Real HTML letters whose variable-font weight drops near the cursor | Letters thin out instead of warping; text stays crisp, selectable and accessible, and costs no draw call |
 | Bloom flash on the shatter | Post-processing bloom | Particles briefly brighten and grow (a uniform), plus one thin ring mesh | No light bleed beyond the particles; revisit when selective bloom lands in M7 |
 | Cursor trail that distorts the scene | Full-screen fluid distortion pass | In the hero, the cursor carves a hole in the orb and leaves an ember wake in the particles | Nothing distorts outside the orb yet; the screen-space pass is planned with the portal pass (M4) or M7 |
+| Depth of field (M11) | A depth-based blur pass | Left out; depth is carried by fog, dust that fades near the lens, and scale | The glowing parts (particles, node light, disk) do not write depth, so a blur pass would smear them against empty space. Needs a per-material depth or coverage buffer to do properly |
 
 ## Known issues / TODO
 - [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
@@ -152,6 +154,10 @@ M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thic
 - [ ] The router node runs off the right edge at 1440; the glass prism on the splitter is faint.
 - [ ] Start-up cost of generating the environment map is unmeasured; check the loader time in M11.
 
+- [ ] In `next dev` the console shows `GL_INVALID_VALUE: glGetProgramiv` warnings (seen from Sanjay's dev server tab); not seen in the production build. Probably StrictMode's double mount disposing a program mid-compile.
+- [ ] The disk's near arc still does not cross in front of the hole (the screen pass forces the shadow black).
+- [x] Fixed in M11: headline over the rock, grey dust square in the dive, router off the right edge, faint prism, duplicate rock loads.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
 - 2026-11-15: liked the result through M8, but wants it to look as realistic as igloo.inc. Chose the "physical universe" direction over replacing the setting with a landscape.
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
@@ -171,3 +177,4 @@ M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thic
 - 2026-11-15: M7 merged as PR #8. M8: metadata, canonical links, share image (next/og, Clash static OTFs in assets/fonts), sitemap, robots, JSON-LD Person, 404 ("lost in space", world frozen in the dark beat via a `lost` store flag), breathing favicon, away tab title, console greeting, signature slot (CSS mask), GitHub pulse (`lib/github.ts`, `use cache` + daily revalidate), README. Vercel deploy left for Sanjay. Screenshots in docs/shots/m8/.
 - 2026-11-15: M8 merged as PR #9. Sanjay asked for igloo.inc-level realism and chose the physical universe. M9: lights, scanned-rock orb core with molten veins that burns away in the dive, instanced asteroid field, rock build script. Screenshots in docs/shots/m9/.
 - 2026-11-15: M9 merged as PR #10. M10: code-built reflection environment, steel/glass materials, solid bodies for all seven nodes (router frame, crystal shell, packet hosts, radar dish, pulse bed, splitter prism, envelope gimbal), asteroid clearance widened. Screenshots in docs/shots/m10/ (sheet.jpg shows all seven).
+- 2026-11-15: M10 merged as PR #11. M11: three sheets of sheared gas under the particle disk, nine rocks in Kepler orbits lit by the disk, shared rock cache, hero camera moved so the rock sits clear of the headline, round fading dust, router and prism fixes. Depth of field left out on purpose. Screenshots in docs/shots/m11/.

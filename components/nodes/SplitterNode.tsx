@@ -20,7 +20,7 @@ export function SplitterNode() {
     return g;
   });
   const uniforms = useMemo(() => nodeUniforms({ uSize: { value: 15 }, uPoint: { value: 1 } }), []);
-  const glass = useDisposable(() => makeGlass(1.2));
+  const glass = useDisposable(() => makeGlass(2.4));
   return (
     <>
       {/* The stream divides inside a glass prism. */}

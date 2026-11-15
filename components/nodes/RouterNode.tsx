@@ -99,7 +99,7 @@ export function RouterNode() {
   const rods = useDisposable(() => frame.rods);
   const steel = useDisposable(() => makeSteel(0.3));
   return (
-    <group scale={1.15}>
+    <group scale={0.95} position={[-0.25, 0, 0]}>
       <mesh geometry={rods} material={steel} />
       {frame.joints.map((at, i) => (
         <mesh key={i} position={at} material={steel}>

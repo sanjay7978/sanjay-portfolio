@@ -2,12 +2,34 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BufferAttribute, BufferGeometry, type Points } from "three";
+import { BufferAttribute, BufferGeometry, Color, type Points, type ShaderMaterial } from "three";
 import { useApp } from "@/lib/store";
 import { palette } from "@/lib/tokens";
 import { HOLE } from "@/lib/world";
 
 const COUNT = { high: 2400, mid: 1800, low: 900 };
+
+// Round, soft specks. They fade out close to the lens (a speck against the
+// glass would fill the frame) and into the distance, like the fog.
+const VERTEX = `
+uniform float uScale;
+varying float vAlpha;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  float depth = -mv.z;
+  vAlpha = smoothstep(0.8, 2.6, depth) * (1.0 - smoothstep(8.0, 34.0, depth));
+  gl_PointSize = clamp(0.022 * uScale / max(depth, 0.1), 1.0, 5.0);
+  gl_Position = projectionMatrix * mv;
+}`;
+const FRAGMENT = `
+uniform vec3 uColor;
+varying float vAlpha;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = (1.0 - smoothstep(0.3, 0.5, d)) * vAlpha * 0.55;
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(uColor, a);
+}`;
 
 /** Sparse dust along the whole corridor, so travel reads as travel. */
 export function Dust() {
@@ -35,14 +57,19 @@ export function Dust() {
   }, [tier]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const uniforms = useMemo(() => ({ uScale: { value: 450 }, uColor: { value: new Color(palette.text) } }), []);
 
-  useFrame(() => {
-    if (ref.current) ref.current.visible = useApp.getState().loader.done;
+  useFrame((frame) => {
+    const points = ref.current;
+    if (!points) return;
+    points.visible = useApp.getState().loader.done;
+    // Same size rule as three's own points: world size times half the buffer height.
+    (points.material as ShaderMaterial).uniforms.uScale.value = frame.gl.domElement.height / 2;
   });
 
   return (
     <points ref={ref} geometry={geometry} visible={false}>
-      <pointsMaterial color={palette.text} size={0.022} sizeAttenuation transparent opacity={0.55} depthWrite={false} />
+      <shaderMaterial vertexShader={VERTEX} fragmentShader={FRAGMENT} uniforms={uniforms} transparent depthWrite={false} />
     </points>
   );
 }
