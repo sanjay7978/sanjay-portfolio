@@ -19,6 +19,8 @@ export const HERO_OFFSET_X = -1.9;
 export const HERO_DISTANCE = { landscape: 6.5, portrait: 9.5 } as const;
 export const HERO_OFFSET_Y_PORTRAIT = -0.9;
 export const ORB_RADIUS = 1.7;
+/** The solid rock at the heart of the orb. */
+export const CORE_RADIUS = 1.1;
 const FOV = 45;
 
 export interface HeroLayout {

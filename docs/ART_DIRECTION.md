@@ -131,3 +131,14 @@ Before a frame is accepted, all of these must be "no":
 1. Palette: **A Ember**, B Acid Signal or C Cold Ion.
 2. Type: **Option 1** (Clash Display + JetBrains Mono) or Option 2 (Zodiak + Departure Mono).
 3. Anything in the storyboard that feels generic or wrong.
+
+## Addendum (2026-11-15): the physical universe
+
+Approved by Sanjay after M8, with igloo.inc as the reference for realism. The story, scroll map, palette and type stay. What changes is what the world is made of: solid, lit surfaces instead of only points and lines of light.
+
+- **Take from igloo.inc:** scanned surfaces, light with a clear direction, air that thickens with distance, a camera with a lens. **Do not take:** its igloo, ice blocks, layout or copy.
+- **Surfaces:** scanned rocks from Poly Haven (CC0), converted by `scripts/build-rocks.mjs` into `public/models/`.
+- **Light:** one hard key from the upper right and a faint cool fill, as in open space. Lit rock stays under the bloom threshold; only molten veins exceed it.
+- **Accent:** the ember now lives in the veins of the orb's core. Still under 5% of pixels.
+- **Scans are open underneath.** Rocks keep that side turned away from the camera rather than tumbling freely.
+- **Steps:** M9 lighting, orb core and asteroid field (done). M10 project nodes as solid objects with an environment map. M11 black hole with volume, depth of field, final polish.
