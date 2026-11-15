@@ -23,6 +23,8 @@ interface AppState {
   activeSkill: string | null;
   /** True while the easter egg's hyperspace jump is playing. */
   hyperspace: boolean;
+  /** True on the 404 page: the world holds still in the dark. */
+  lost: boolean;
   /** Sound is off until the visitor turns it on. */
   sound: boolean;
   setMode: (mode: Mode) => void;
@@ -34,6 +36,7 @@ interface AppState {
   requestEnter: (slug: string | null) => void;
   setActiveSkill: (id: string | null) => void;
   setHyperspace: (on: boolean) => void;
+  setLost: (on: boolean) => void;
   setSound: (on: boolean) => void;
   markLoaded: (part: LoadPart) => void;
   finishLoader: () => void;
@@ -50,6 +53,7 @@ export const useApp = create<AppState>((set) => ({
   enterRequest: null,
   activeSkill: null,
   hyperspace: false,
+  lost: false,
   sound: false,
   setMode: (mode) => set({ mode }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
@@ -60,6 +64,7 @@ export const useApp = create<AppState>((set) => ({
   requestEnter: (enterRequest) => set({ enterRequest }),
   setActiveSkill: (activeSkill) => set({ activeSkill }),
   setHyperspace: (hyperspace) => set({ hyperspace }),
+  setLost: (lost) => set({ lost }),
   setSound: (sound) => set({ sound }),
   markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),

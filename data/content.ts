@@ -13,6 +13,10 @@ export const identity = {
   bio: ADD,
   currentlyLearning: ADD,
   personal: ADD,
+  /** Used for structured data; taken from the education line above. */
+  school: "VIT Vellore",
+  /** Path to a handwritten signature SVG in /public, e.g. "/signature.svg". */
+  signature: "[ADD signature SVG]",
 };
 
 export const certification = {
@@ -248,6 +252,28 @@ export const ui = {
     hint: "Pick a skill to see where it was used.",
     drag: "Drag",
   },
+  signatureLabel: "Signature",
+  awayTitle: "come back to the universe \u21BA",
+  consoleGreeting: {
+    title: "R SANJAY // SIGNAL ACQUIRED",
+    body: "You opened the console, so you are my kind of visitor. Type \"sanjay\" anywhere on the page.",
+  },
+  pulse: {
+    label: "GitHub pulse",
+    last: "Last public activity",
+    count: "events in the last 30 days",
+    chartAlt: "Public GitHub activity per day over the last 30 days",
+  },
+  lost: {
+    code: "ERR_404 // NO SIGNAL",
+    title: ["Lost in", "space"],
+    body: "Nothing orbits at this address.",
+    position: "Last known position",
+    home: "Back to the start",
+    projects: "See the projects",
+    metaTitle: "404 · Lost in space",
+  },
+  og: { alt: "R Sanjay: a white ring with an ember core on black, the mark of the portfolio." },
   certificationLabel: "Certification",
   locationLabel: "Location",
 };

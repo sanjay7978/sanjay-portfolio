@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { identity, ui } from "@/data/content";
 import { hasWebGL, writeMode } from "@/lib/mode";
@@ -104,9 +105,9 @@ export function Chrome() {
         {ui.skipToProjects}
       </a>
       <header className="chrome">
-        <a className="wordmark label" href="#top">
+        <Link className="wordmark label" href="/#top">
           {identity.name}
-        </a>
+        </Link>
         <div className="chrome-actions">
           <SoundToggle />
           <ModeToggle />

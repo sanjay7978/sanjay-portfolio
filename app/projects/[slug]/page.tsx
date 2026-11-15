@@ -6,6 +6,8 @@ import { identity, projects, ui } from "@/data/content";
 
 type Params = Promise<{ slug: string }>;
 
+const shareImage = { url: "/opengraph-image", width: 1200, height: 630, alt: ui.og.alt };
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function generateStaticParams() {
@@ -18,7 +20,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!project) return {};
   // A placeholder one-liner must not leak into search results.
   const description = isMissing(project.oneLiner) ? `${project.name}, a project by ${identity.name}.` : project.oneLiner;
-  return { title: `${project.name} · ${identity.name}`, description };
+  const title = `${project.name} · ${identity.name}`;
+  const url = `/projects/${project.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    // Setting openGraph here replaces the root's, so the share card is named again.
+    openGraph: { type: "article", siteName: identity.name, title, description, url, locale: "en_IN", images: [shareImage] },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage] },
+  };
 }
 
 function ExternalLink({ label, href }: { label: string; href: string | null }) {

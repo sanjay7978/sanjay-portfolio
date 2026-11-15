@@ -1,0 +1,61 @@
+/* 404: type alone in empty space. The canvas behind shows only dust. */
+.lost {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 20px;
+  padding: 120px var(--gutter) 96px;
+}
+.lost-title {
+  display: grid;
+  font-size: clamp(56px, 13vw, 220px);
+}
+.lost-title span:last-child {
+  /* The second word drifts off the grid, as if it had let go. */
+  margin-left: 0.6em;
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+}
+.lost-code {
+  color: var(--c-accent);
+}
+.lost-path {
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+.lost-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 12px;
+}
+
+/* Nothing from the home page's furniture belongs here. */
+[data-lost] .readouts,
+[data-lost] .sound-toggle {
+  display: none;
+}
+
+/* Contact: GitHub pulse and signature. */
+.pulse {
+  display: grid;
+  gap: 8px;
+}
+.pulse-chart {
+  fill: var(--c-muted);
+  overflow: visible;
+}
+.pulse-chart .on {
+  fill: var(--c-text);
+}
+.signature {
+  display: block;
+  width: 180px;
+  aspect-ratio: 3 / 1;
+  background: var(--c-text);
+  mask: no-repeat left center / contain;
+  -webkit-mask: no-repeat left center / contain;
+}

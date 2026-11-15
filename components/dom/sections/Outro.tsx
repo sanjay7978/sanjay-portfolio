@@ -1,6 +1,7 @@
 import { contact, identity, journey, links, ui } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
 import { CopyEmail, Magnetic } from "../ContactExtras";
+import { GitHubPulse } from "../GitHubPulse";
 import { isMissing, Slot } from "../Slot";
 import { Stage } from "../Stage";
 import { SkillsPanel } from "./SkillsPanel";
@@ -60,6 +61,26 @@ function ContactLink({ label, href }: { label: string; href: string }) {
   );
 }
 
+/** The handwritten signature. Drawn as a mask so any SVG takes the text colour. */
+function Signature() {
+  if (isMissing(identity.signature)) {
+    return (
+      <p className="label">
+        {ui.signatureLabel} <Slot value={identity.signature} />
+      </p>
+    );
+  }
+  const mask = `url("${identity.signature}")`;
+  return (
+    <span
+      className="signature"
+      role="img"
+      aria-label={`${ui.signatureLabel}: ${identity.name}`}
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+    />
+  );
+}
+
 export function Contact() {
   const hasEmail = !isMissing(links.email);
   const mailto = hasEmail ? `mailto:${links.email}` : links.email;
@@ -104,6 +125,8 @@ export function Contact() {
         <p className="label">
           {ui.contactLabels.learning}: <Slot value={identity.currentlyLearning} />
         </p>
+        <GitHubPulse />
+        <Signature />
       </div>
     </Stage>
   );
