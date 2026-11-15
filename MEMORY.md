@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M9 done (2026-11-15), open as a PR from `m9-physical`: first step of the "physical universe" upgrade (lighting, scanned-rock orb core, asteroid field). M10 and M11 remain. **Not deployed**; content is still mostly `[ADD]`.
+- **Phase:** M10 done (2026-11-15), open as a PR from `m10-solid-nodes`: second step of the physical universe (reflection environment, solid bodies for all seven project nodes). M11 remains. **Not deployed**; content is still mostly `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-M10 only (after Sanjay merges M9 and says "next"): project nodes as solid objects (glass, metal, stone) with an environment map generated in code (PMREM from a small scene, no download), keeping each node's idea from `data/content.ts`. Then M11: black hole with volume, rocks falling in, depth of field, hero composition (the headline still covers the core), final polish and measurements. Still owed by Sanjay: `docs/CONTENT.md`, a real-phone test, listening to the sound, the Vercel import. Re-measure frame rate first: the M9 session's browser was capped at 30 fps, so M9 has no valid fps number. No Claude attribution in commits or PR descriptions.
+M11 only (after Sanjay merges M10 and says "next"): black hole with volume (thick disk, rocks falling in), depth of field, hero composition (the headline covers the rock core at 1440), asteroid lighting, round sprite for Dust, then final measurements. **Measure frame rate first**: M9 and M10 have no valid fps number because the test browser was capped at 30 fps (a page with no canvas also read 30); if it is still capped, ask Sanjay to check on his own screen. Still owed by Sanjay: `docs/CONTENT.md`, a real-phone test, listening to the sound, the Vercel import. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -25,7 +25,7 @@ M10 only (after Sanjay merges M9 and says "next"): project nodes as solid object
 - [x] M8: SEO, README (code done)
 - [ ] Vercel deploy (needs Sanjay)
 - [x] M9: physical universe 1/3: lighting, rock core, asteroid field
-- [ ] M10: physical universe 2/3: solid project nodes
+- [x] M10: physical universe 2/3: solid project nodes
 - [ ] M11: physical universe 3/3: black hole volume, depth of field, polish
 
 ## Decisions log (approved: don't change without asking)
@@ -60,6 +60,9 @@ M10 only (after Sanjay merges M9 and says "next"): project nodes as solid object
 | 2026-11-15 | Portal is a hand-written full-screen pass (`PortalPass`, render priority 1), not @react-three/postprocessing. Off = scene drawn straight to screen | No new dependency, zero cost when idle; M7 can still add the library for bloom |
 | 2026-11-15 | **Physical universe** (approved by Sanjay, reference igloo.inc): keep story, scroll, palette and type; add scanned, lit surfaces. See ART_DIRECTION.md addendum | Points of light on black read as a graphic; surfaces that catch light read as a place |
 | 2026-11-15 | Rocks ship as a custom quantised `.bin` plus WebP maps, not glTF | No GLTFLoader in the bundle; all four rocks total 680 KB |
+| 2026-11-15 | Reflections come from an environment built in code (`Surroundings.tsx`: dark room, four glowing panels, PMREM once), not an HDRI file | Nothing to download; panel colours come from the palette |
+| 2026-11-15 | Glass is reflection-only (black body, additive blending), not a transmission pass | A refraction pass re-renders the scene; this costs one draw call |
+| 2026-11-15 | Each node keeps its animated light idea and gains a solid body for it to run on (steel frame, glass shell, dish, bed, prism, gimbal) | The idea of each project stays readable; the surface gives light somewhere to land |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -99,6 +102,7 @@ M10 only (after Sanjay merges M9 and says "next"): project nodes as solid object
 | M7 | 60.0 over a full-page scroll with post-processing on; 60.2 on the forced low tier (1440x900, worst frame 18-19ms) | Apple M3 only | not measured on a device | 288ms throttled (9 Mbps, 60ms RTT, 4x CPU, cold cache); but see note | 224 KB (3D lazy chunk 266 KB) | 7-12 per frame, including 6 post passes | First real measurements. Loader ends at 2.05s throttled (budget 3s). LCP is the loader's own text, so 288ms flatters it: content is readable when the loader ends, ~2s. Memory plateaus at 29 geometries / 11 textures / 36 programs over five full scroll passes; JS heap steady ~22-25MB; switching to plain mode leaves 0 geometries and 0 textures. Lighthouse (desktop): Accessibility 100, Best Practices 100, SEO 100. Lighthouse performance score not run. |
 | M8 | not re-measured (no change to the 3D layer) | Apple M3 only | not measured on a device | not re-measured | 221 KB (sum of gzipped script chunks on the plain home page) | unchanged | Share image is rendered on demand (dynamic route), 46 KB PNG. Home page revalidates daily because of the GitHub pulse. |
 | M9 | **not valid**: the test browser was capped at 30 fps this session (the plain page with no canvas also read 30.0) | Apple M3 only | not measured on a device | not re-measured | not re-measured | 6 in the project range | Up to 189k triangles in view on the high tier (three instanced draws for the rocks). Models and textures: 680 KB, loaded after the canvas starts. |
+| M10 | **not valid**: browser still capped at 30 fps (plain page also 30.0); every node held the cap | Apple M3 only | not measured on a device | not re-measured | not re-measured | 10 at a project | 194k triangles in view on the high tier. 50 geometries / 24 textures live; 0 / 0 after switching to plain mode. Loader time not re-measured (the environment map is now generated at start-up). |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -144,6 +148,10 @@ M10 only (after Sanjay merges M9 and says "next"): project nodes as solid object
 - [ ] A dust point very close to the camera draws as a grey square during the dive (seen at scroll 0.14). Older than M9; give Dust a round sprite or a near fade.
 - [ ] Scanned rocks are open underneath; they are kept facing the camera. A rock seen exactly side-on can show a flat base.
 
+- [ ] Colours on lit materials are linear: an albedo of 0.06 displays as mid grey. Use ~0.01 for near-black surfaces (learned on the radar dish).
+- [ ] The router node runs off the right edge at 1440; the glass prism on the splitter is faint.
+- [ ] Start-up cost of generating the environment map is unmeasured; check the loader time in M11.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
 - 2026-11-15: liked the result through M8, but wants it to look as realistic as igloo.inc. Chose the "physical universe" direction over replacing the setting with a landscape.
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
@@ -162,3 +170,4 @@ M10 only (after Sanjay merges M9 and says "next"): project nodes as solid object
 - 2026-11-15: M6 merged as PR #7. M7: bloom/vignette/grain, first real draw-call, memory, disposal, Lighthouse and throttled-load measurements, reduced-motion fades, tilt parallax, context-loss fallback, seven known issues fixed. Screenshots in docs/shots/m7/.
 - 2026-11-15: M7 merged as PR #8. M8: metadata, canonical links, share image (next/og, Clash static OTFs in assets/fonts), sitemap, robots, JSON-LD Person, 404 ("lost in space", world frozen in the dark beat via a `lost` store flag), breathing favicon, away tab title, console greeting, signature slot (CSS mask), GitHub pulse (`lib/github.ts`, `use cache` + daily revalidate), README. Vercel deploy left for Sanjay. Screenshots in docs/shots/m8/.
 - 2026-11-15: M8 merged as PR #9. Sanjay asked for igloo.inc-level realism and chose the physical universe. M9: lights, scanned-rock orb core with molten veins that burns away in the dive, instanced asteroid field, rock build script. Screenshots in docs/shots/m9/.
+- 2026-11-15: M9 merged as PR #10. M10: code-built reflection environment, steel/glass materials, solid bodies for all seven nodes (router frame, crystal shell, packet hosts, radar dish, pulse bed, splitter prism, envelope gimbal), asteroid clearance widened. Screenshots in docs/shots/m10/ (sheet.jpg shows all seven).

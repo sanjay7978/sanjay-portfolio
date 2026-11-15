@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, DoubleSide, Object3D, type InstancedMesh } from "three";
 import { palette } from "@/lib/tokens";
+import { useDisposable } from "@/lib/dispose";
 import { additive } from "@/materials/nodeMaterial";
+import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/envelope.frag.glsl";
 import vertexShader from "@/shaders/nodes/envelope.vert.glsl";
 
@@ -27,6 +29,7 @@ const smooth = (from: number, to: number, value: number) => {
 export function EnvelopeNode() {
   const mesh = useRef<InstancedMesh>(null);
   const uniforms = useMemo(() => ({}), []);
+  const steel = useDisposable(() => makeSteel(0.25));
 
   useEffect(() => {
     // Give every instance a colour up front so the shader gets instanceColor.
@@ -66,9 +69,14 @@ export function EnvelopeNode() {
 
   return (
     <>
-      <mesh>
-        <sphereGeometry args={[NET_RADIUS, 14, 9]} />
-        <meshBasicMaterial color={palette.text} wireframe transparent opacity={0.2} fog={false} />
+      {/* The net: three steel rings around a small core. */}
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} material={steel} rotation={[i === 0 ? Math.PI / 2 : 0.5 * i, i * 1.05, 0]}>
+          <torusGeometry args={[NET_RADIUS, 0.014, 10, 80]} />
+        </mesh>
+      ))}
+      <mesh material={steel}>
+        <icosahedronGeometry args={[0.13, 2]} />
       </mesh>
       <instancedMesh ref={mesh} args={[undefined, undefined, COUNT]} frustumCulled={false}>
         <planeGeometry args={[0.36, 0.25]} />

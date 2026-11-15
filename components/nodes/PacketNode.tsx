@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { useDisposable } from "@/lib/dispose";
-import { palette } from "@/lib/tokens";
 import { additive, nodeUniforms, seedAttributes } from "@/materials/nodeMaterial";
+import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
 import vertexShader from "@/shaders/nodes/packet.vert.glsl";
 
@@ -31,12 +31,16 @@ export function PacketNode() {
       }),
     [],
   );
+  const steel = useDisposable(() => {
+    const material = makeSteel(0.28);
+    material.flatShading = true;
+    return material;
+  });
   return (
     <>
       {[A, B].map((host, i) => (
-        <mesh key={i} position={host}>
-          <icosahedronGeometry args={[0.28, 1]} />
-          <meshBasicMaterial color={palette.text} wireframe transparent opacity={0.4} fog={false} />
+        <mesh key={i} position={host} material={steel} rotation={[0.4, i * 1.1, 0.2]}>
+          <icosahedronGeometry args={[0.3, 1]} />
         </mesh>
       ))}
       <points geometry={geometry} frustumCulled={false}>

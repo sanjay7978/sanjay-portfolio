@@ -41,7 +41,7 @@ function layout(count: number, seed: number): Body[] {
     const scale = 0.35 + Math.pow(rand(), 2.4) * 2.4;
     // Kept off the camera's path: wider where the graph and the beam are,
     // and wider for big rocks so none crowds a project.
-    const clear = (z < -68 ? 8 : 4.6) + scale * 1.6;
+    const clear = (z < -68 ? 8 : 6) + scale * 1.6;
     const radius = clear + Math.pow(rand(), 1.6) * 9;
     const around = rand() * Math.PI * 2;
     const position = new Vector3(Math.cos(around) * radius, Math.sin(around) * radius * 0.7, z);
