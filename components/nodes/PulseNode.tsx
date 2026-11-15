@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry } from "three";
 import { useDisposable } from "@/lib/dispose";
 import { additive, nodeUniforms } from "@/materials/nodeMaterial";
+import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
 import vertexShader from "@/shaders/nodes/pulse.vert.glsl";
 
@@ -31,9 +32,21 @@ export function PulseNode() {
     return g;
   });
   const uniforms = useMemo(() => nodeUniforms({ uPoint: { value: 0 } }), []);
+  const steel = useDisposable(() => makeSteel(0.22));
   return (
-    <lineSegments geometry={geometry} frustumCulled={false}>
-      <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
-    </lineSegments>
+    <>
+      {/* The instrument's bed: the traces run above a polished bar. */}
+      <mesh material={steel} position={[0, -0.62, 0]}>
+        <boxGeometry args={[HALF * 2, 0.05, 1.15]} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} material={steel} position={[side * HALF, -0.3, 0]}>
+          <boxGeometry args={[0.035, 0.68, 1.15]} />
+        </mesh>
+      ))}
+      <lineSegments geometry={geometry} frustumCulled={false}>
+        <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
+      </lineSegments>
+    </>
   );
 }

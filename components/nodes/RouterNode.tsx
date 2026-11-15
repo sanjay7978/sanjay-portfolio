@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BufferAttribute, BufferGeometry } from "three";
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useDisposable } from "@/lib/dispose";
 import { additive, nodeUniforms } from "@/materials/nodeMaterial";
+import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
 import vertexShader from "@/shaders/nodes/router.vert.glsl";
 
@@ -59,6 +61,27 @@ function build() {
   return { lines: make(line, lineLeaf, lineT), dots: make(dot, dotLeaf, dotT) };
 }
 
+/** The frame the light runs along: thin steel rods with a joint at every fork and end. */
+function buildFrame() {
+  const rods: BufferGeometry[] = [];
+  const joints: P[] = [pathPoint(0, 0)];
+  const rod = (leaf: number, from: number, to: number) => {
+    const points = Array.from({ length: 9 }, (_, i) => new Vector3(...pathPoint(leaf, from + ((to - from) * i) / 8)));
+    rods.push(new TubeGeometry(new CatmullRomCurve3(points), 16, 0.013, 6));
+  };
+  for (let hub = 0; hub < 3; hub++) {
+    rod(hub * 3, 0, 0.5);
+    joints.push(pathPoint(hub * 3, 0.5));
+  }
+  for (let leaf = 0; leaf < LEAVES; leaf++) {
+    rod(leaf, 0.5, 1);
+    joints.push(pathPoint(leaf, 1));
+  }
+  const merged = mergeGeometries(rods);
+  for (const g of rods) g.dispose();
+  return { rods: merged, joints };
+}
+
 /** Smart Router: branching light paths that choose a route. */
 export function RouterNode() {
   const [built] = useState(build);
@@ -72,8 +95,17 @@ export function RouterNode() {
     () => nodeUniforms({ uLeaves: { value: LEAVES }, uSize: { value: 22 }, uPoint: { value: 1 } }),
     [],
   );
+  const [frame] = useState(buildFrame);
+  const rods = useDisposable(() => frame.rods);
+  const steel = useDisposable(() => makeSteel(0.3));
   return (
     <group scale={1.15}>
+      <mesh geometry={rods} material={steel} />
+      {frame.joints.map((at, i) => (
+        <mesh key={i} position={at} material={steel}>
+          <icosahedronGeometry args={[i === 0 ? 0.085 : i < 4 ? 0.06 : 0.042, 2]} />
+        </mesh>
+      ))}
       <lineSegments geometry={lines}>
         <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={lineUniforms} {...additive} />
       </lineSegments>

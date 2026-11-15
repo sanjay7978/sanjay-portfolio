@@ -19,6 +19,7 @@ import { CameraRail } from "./CameraRail";
 import { Dust } from "./Dust";
 import { Lights } from "./Lights";
 import { ScreenPass } from "./ScreenPass";
+import { Surroundings } from "./Surroundings";
 
 /** Compiles every shader up front and reports it to the loader. */
 function CompileGate() {
@@ -91,6 +92,7 @@ export default function Universe() {
       <fog attach="fog" args={[palette.base, 8, 34]} />
       <PerformanceMonitor onDecline={stepDown} />
       <Lights />
+      <Surroundings />
       <CameraRail />
       <Dust />
       <ParticleField />
