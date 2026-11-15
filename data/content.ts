@@ -214,11 +214,11 @@ export const ui = {
   sceneLabels: {
     hero: "Signal",
     about: "Inside",
-    beat: "Silence",
+    beat: "Drift",
     projects: "Systems",
     skills: "Graph",
     journey: "Beam",
-    dark: "Dark",
+    dark: "Approach",
     contact: "Singularity",
   },
   project: {

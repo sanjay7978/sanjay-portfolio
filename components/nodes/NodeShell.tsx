@@ -4,7 +4,8 @@ import { useRef, type ReactNode } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Vector3, type Group, type IUniform, type Object3D } from "three";
 import { projects } from "@/data/content";
-import { dampFactor } from "@/lib/motion";
+import { dampFactor, enter as enterMotion } from "@/lib/motion";
+import { portalState } from "@/lib/portal";
 import { projectRange } from "@/lib/ranges";
 import { hudState, scrollState, useApp } from "@/lib/store";
 import { nodePosition } from "@/lib/world";
@@ -40,7 +41,12 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
     const width = range.end - range.start;
     const arrive = smooth(range.start - 0.1 * width, range.start + 0.25 * width, p);
     const leave = 1 - smooth(range.end + 0.1 * width, range.end + 0.45 * width, p);
-    const presence = arrive * leave;
+    // Entering a project: its node grows to take over the frame and stays
+    // while the page is open; the others step back.
+    const t = portalState.t;
+    const entered = t > 0 && portalState.nodeIndex === index;
+    const others = 1 - smooth(0, 0.45, t);
+    const presence = entered ? Math.max(arrive * leave, smooth(0, 0.4, t)) : arrive * leave * others;
     group.visible = presence > 0.001;
     if (!group.visible) return;
 
@@ -49,7 +55,7 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
     s.time += dt;
     const visiting = p >= range.start && p < range.end ? 1 : 0;
     s.active += (visiting - s.active) * dampFactor(4, dt);
-    group.scale.setScalar(presence);
+    group.scale.setScalar(presence * (entered ? 1 + (enterMotion.nodeScale - 1) * t : 1));
     inner.current.rotation.y += dt * spin;
 
     const px = frame.gl.getPixelRatio();

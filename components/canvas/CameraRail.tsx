@@ -4,15 +4,13 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import { fxState } from "@/lib/effects";
-import { cssEase, damp, dampFactor, dur } from "@/lib/motion";
+import { cssEase, damp, dampFactor, dur, enter } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
-import { portalAmounts, portalState } from "@/lib/portal";
+import { portalState } from "@/lib/portal";
 import { buildRail, nodePosition, PROJECT_COUNT, railParam } from "@/lib/world";
 
 const PARALLAX = { x: 0.18, y: 0.12 };
-/** How far toward the node the camera travels when a project is open. */
-const PORTAL_PUSH = 0.3;
 const BASE_FOV = 45;
 const HYPER_FOV = 38;
 
@@ -38,6 +36,8 @@ export function CameraRail() {
     targetLook: new Vector3(),
     parallax: { x: 0, y: 0 },
     node: new Vector3(),
+    inside: new Vector3(),
+    aim: new Vector3(),
     rest: -1,
   });
 
@@ -61,12 +61,22 @@ export function CameraRail() {
     rail.position.getPoint(u, s.targetPosition);
     rail.look.getPoint(u, s.targetLook);
 
-    // Portal: the camera commits toward the node it is entering.
-    if (portalState.t > 0) {
-      const push = PORTAL_PUSH * portalAmounts(portalState.t).dim;
+    // Portal: the camera flies into the node and stays there. It aims
+    // beside the node (below it on a tall screen), which leaves the rest of
+    // the frame for the project page.
+    const t = portalState.t;
+    if (t > 0) {
       s.node.set(...nodePosition(portalState.nodeIndex));
-      s.targetPosition.lerp(s.node, push);
-      s.targetLook.lerp(s.node, push);
+      const side = Math.sign(s.node.x) || 1;
+      if (portrait) {
+        s.aim.set(s.node.x, s.node.y - enter.aimBelowPortrait, s.node.z);
+        s.inside.set(s.node.x, s.node.y - enter.aimBelowPortrait * 0.6, s.node.z + enter.distancePortrait);
+      } else {
+        s.aim.set(s.node.x - side * enter.aimAside, s.node.y, s.node.z);
+        s.inside.set(s.node.x - side * enter.aimAside * 0.55, s.node.y + 0.12, s.node.z + enter.distance);
+      }
+      s.targetPosition.lerp(s.inside, t);
+      s.targetLook.lerp(s.aim, t);
     }
 
     const pk = dampFactor(damp.pointer, dt);
@@ -92,7 +102,9 @@ export function CameraRail() {
     // Hyperspace: the lens widens, so the stars pull away from the centre.
     const lens = frame.camera;
     if (lens instanceof PerspectiveCamera) {
-      const fov = BASE_FOV + HYPER_FOV * (reducedMotion ? 0 : fxState.hyper);
+      // Entering a project: the view swells through the flight and settles wide.
+      const swell = reducedMotion ? 0 : enter.fovSwell * Math.sin(Math.PI * t);
+      const fov = BASE_FOV + HYPER_FOV * (reducedMotion ? 0 : fxState.hyper) + swell + enter.fovInside * t;
       if (Math.abs(lens.fov - fov) > 0.01) {
         lens.fov = fov;
         lens.updateProjectionMatrix();

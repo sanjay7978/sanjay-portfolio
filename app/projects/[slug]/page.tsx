@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortalLink } from "@/components/dom/PortalLink";
 import { isMissing, Slot } from "@/components/dom/Slot";
@@ -142,10 +143,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
         <PortalLink href={`/#${project.slug}`} direction="out" className="link">
           {ui.project.back}
         </PortalLink>
-        <a className="project-page-next" href={`/projects/${next.slug}`}>
+        {/* A client navigation: the canvas persists, so the camera travels from this node to the next. */}
+        <Link className="project-page-next" href={`/projects/${next.slug}`}>
           <span className="label">{ui.project.next}</span>
           <span className="display">{next.name}</span>
-        </a>
+        </Link>
       </footer>
     </article>
   );

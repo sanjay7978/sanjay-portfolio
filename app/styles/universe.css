@@ -35,9 +35,11 @@
   pointer-events: none;
   transition: opacity var(--dur-micro) var(--ease-exit);
 }
+/* The incoming text starts as the outgoing text leaves, so a fast scroll
+   never shows a frame with no text at all. */
 [data-mode="universe"] [data-active] > .stage {
   opacity: 1;
-  transition: opacity var(--dur-ui) var(--ease-reveal) var(--dur-micro);
+  transition: opacity var(--dur-ui) var(--ease-reveal);
 }
 [data-mode="universe"] [data-active] > .stage > * {
   pointer-events: auto;

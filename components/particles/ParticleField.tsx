@@ -26,7 +26,8 @@ export function synapseMix(progress: number) {
 }
 
 /** Scroll progress at which the field reappears to fall into the hole. */
-const DISK_FROM = rangeOf("dark").start + 0.008;
+// From the first moment of the approach: the dark before the hole is not empty.
+const DISK_FROM = rangeOf("dark").start - 0.004;
 
 /** 0 until the darkness before the contact scene, 1 once the disk has formed. */
 export function diskMix(progress: number) {

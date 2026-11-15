@@ -92,12 +92,34 @@
   }
 }
 
-/* Universe mode: the scene darkens behind the copy, with no panel edge. */
-[data-mode="universe"] .project-page::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--c-base) 55%, transparent);
+/* Universe mode: the camera is inside the project's node. The page takes
+   one side of the frame (the canvas darkens under it) and the node keeps
+   the other. On a narrow screen the node sits above and the page scrolls
+   up over it. */
+[data-mode="universe"] .project-page {
+  padding-top: 46svh;
+}
+@media (min-width: 900px) {
+  [data-mode="universe"] .project-page {
+    max-width: none;
+    width: min(46vw, 640px);
+    margin: 0 auto 0 0;
+    padding-top: 104px;
+    padding-right: 0;
+  }
+  [data-mode="universe"][data-node-side="left"] .project-page {
+    margin: 0 0 0 auto;
+    padding-left: 0;
+    padding-right: var(--gutter);
+  }
+  [data-mode="universe"] .project-page-title {
+    font-size: clamp(40px, 5.2vw, 84px);
+  }
+  [data-mode="universe"] .project-page-grid,
+  [data-mode="universe"] .project-page-notes {
+    grid-template-columns: 1fr;
+  }
+  [data-mode="universe"] .project-page-side {
+    grid-column: auto;
+  }
 }

@@ -2,13 +2,24 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BufferAttribute, BufferGeometry, Vector3, type Group, type IUniform, type Object3D } from "three";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  LineCurve3,
+  Quaternion,
+  TubeGeometry,
+  Vector3,
+  type Group,
+  type IUniform,
+  type Object3D,
+} from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
 import { journey } from "@/data/content";
 import { useDisposable } from "@/lib/dispose";
 import { localProgress, rangeOf } from "@/lib/ranges";
 import { journeyState, scrollState } from "@/lib/store";
 import { additive, nodeUniforms } from "@/materials/nodeMaterial";
+import { makeSteel } from "@/materials/solid";
 import { BEAM_FROM, BEAM_TO } from "@/lib/world";
 import vertexShader from "@/shaders/beam.vert.glsl";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
@@ -66,6 +77,19 @@ export function JourneyScene() {
   const lineUniforms = useMemo(() => nodeUniforms({ ...shared, uSize: { value: 0 }, uPoint: { value: 0 } }), [shared]);
   const dotUniforms = useMemo(() => nodeUniforms({ ...shared, uSize: { value: 90 }, uPoint: { value: 1 } }), [shared]);
 
+  // The beam's body: a steel rail the light runs along, with a ring at
+  // every milestone. It gives the scene something solid to catch the light.
+  const rail = useDisposable(
+    () => new TubeGeometry(new LineCurve3(new Vector3(...BEAM_FROM), new Vector3(...BEAM_TO)), 4, 0.03, 10),
+  );
+  const steel = useDisposable(() => makeSteel(0.3));
+  const rings = useMemo(() => {
+    const from = new Vector3(...BEAM_FROM);
+    const along = new Vector3(...BEAM_TO).sub(from);
+    const facing = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), along.clone().normalize());
+    return journey.map((_, i) => ({ at: from.clone().addScaledVector(along, milestoneAt(i)), facing }));
+  }, []);
+
   useFrame((state) => {
     if (!group.current?.visible) return;
     const local = localProgress(range, scrollState.progress);
@@ -87,6 +111,12 @@ export function JourneyScene() {
 
   return (
     <group ref={group}>
+      <mesh geometry={rail} material={steel} />
+      {rings.map((ring, i) => (
+        <mesh key={i} position={ring.at} quaternion={ring.facing} material={steel}>
+          <torusGeometry args={[0.26, 0.022, 10, 64]} />
+        </mesh>
+      ))}
       <lineSegments geometry={line} frustumCulled={false}>
         <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={lineUniforms} {...additive} />
       </lineSegments>

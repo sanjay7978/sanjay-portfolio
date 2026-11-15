@@ -13,6 +13,8 @@ uniform vec3 uGlow;
 uniform vec2 uOrigin;    // portal: node position in uv space
 uniform float uWarp;     // portal: 0..1..0 over the transition
 uniform float uDim;      // portal: 0..1, stays at 1 while a project page is open
+uniform vec2 uDimDir;    // portal: which way the node lies in the frame
+uniform vec2 uDimRange;  // portal: darkening under the page, and over the node
 
 uniform vec2 uHole;      // black hole centre in uv space
 uniform float uHoleSize; // its radius, in units of screen height
@@ -107,7 +109,9 @@ void main() {
     color += uGlow * ring * uLens * 0.8;
   }
 
-  color = mix(color, uBase, uDim * 0.8);
+  // Inside a project the frame darkens under the page and stays clear over the node.
+  float nodeSide = smoothstep(0.38, 0.72, dot(vUv - 0.5, uDimDir) + 0.5);
+  color = mix(color, uBase, uDim * mix(uDimRange.x, uDimRange.y, nodeSide));
 
   // Vignette: the frame falls off toward its corners.
   vec2 fromCentre = (vUv - 0.5) * vec2(min(uAspect, 1.8) / 1.8, 1.0);

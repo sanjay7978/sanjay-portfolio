@@ -1,13 +1,13 @@
 import gsap from "gsap";
 import { projects } from "@/data/content";
-import { dur, ease } from "./motion";
+import { dur, ease, enter } from "./motion";
 import { projectRange } from "./ranges";
 import { scrollState, useApp } from "./store";
 
 /**
  * Signature moment 2. `t` runs 0 (home) -> 1 (inside a project page).
- * The canvas warps hardest at t = 0.5, which is when the route changes,
- * so the page swap happens under the distortion.
+ * The camera flies into the node (CameraRail) and stays inside it while the
+ * page is open. The route changes at t = 0.5, under a brief liquid warp.
  */
 export const portalState = {
   t: 0,
@@ -41,7 +41,7 @@ function run(to: 0 | 1, from: number, onMidpoint: (() => void) | null, reduced: 
   cover(true);
   tween = gsap.to(portalState, {
     t: to,
-    duration: (reduced ? dur.ui : dur.sceneMin) * Math.abs(to - from),
+    duration: (reduced ? dur.ui : enter.duration) * Math.abs(to - from),
     ease: ease.camera,
     onUpdate: () => {
       const passed = to === 1 ? portalState.t >= 0.5 : portalState.t <= 0.5;
@@ -103,5 +103,5 @@ export function syncPortal(slug: string | null) {
 /** Bell curve of distortion and the lasting dim, both from t. */
 export function portalAmounts(t: number) {
   const dim = Math.min(1, Math.max(0, (t - 0.4) / 0.6));
-  return { warp: Math.pow(Math.sin(Math.PI * t), 1.2), dim: dim * dim * (3 - 2 * dim) };
+  return { warp: enter.warp * Math.pow(Math.sin(Math.PI * t), 1.2), dim: dim * dim * (3 - 2 * dim) };
 }

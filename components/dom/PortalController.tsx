@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { closePortal, openPortal, syncPortal } from "@/lib/portal";
+import { closePortal, openPortal, projectIndex, syncPortal } from "@/lib/portal";
+import { nodePosition } from "@/lib/world";
 import { useApp } from "@/lib/store";
 
 export const slugFromPath = (pathname: string) =>
@@ -19,7 +20,12 @@ export function PortalController() {
   const hovered = useApp((s) => s.hoveredProject);
 
   useEffect(() => {
-    document.documentElement.dataset.route = slug ? "project" : "home";
+    const root = document.documentElement;
+    root.dataset.route = slug ? "project" : "home";
+    // Which side the node is on, so the page can take the other one.
+    const index = slug ? projectIndex(slug) : -1;
+    if (index >= 0) root.dataset.nodeSide = nodePosition(index)[0] > 0 ? "right" : "left";
+    else delete root.dataset.nodeSide;
     syncPortal(slug);
   }, [slug]);
 

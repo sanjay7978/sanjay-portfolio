@@ -142,3 +142,11 @@ Approved by Sanjay after M8, with igloo.inc as the reference for realism. The st
 - **Accent:** the ember now lives in the veins of the orb's core. Still under 5% of pixels.
 - **Scans are open underneath.** Rocks keep that side turned away from the camera rather than tumbling freely.
 - **Steps:** M9 lighting, orb core and asteroid field (done). M10 project nodes as solid objects with an environment map (done: steel, glass and anodised plate; reflections from a room built in code). M11 black hole with volume and final polish (done; depth of field left out, see MEMORY.md trade-offs).
+
+## Addendum (2026-11-16): inside a project, and no empty screens
+
+Both asked for by Sanjay.
+
+- **Signature moment 2 is now a flight.** Opening a project moves the camera into its node (2.4 s, field of view swelling through the middle). The node grows and stays on one side of the frame while the page takes the other; on a tall screen the node sits above and the page scrolls up over it. The liquid warp survives only as a brief cover for the page swap. Values live in `enter` in `lib/motion.ts`.
+- **Silence is out.** The storyboard's two empty frames are replaced: the beat keeps its line of type but rocks drift through it; the dark is the approach, with the hole visible far off and growing. Every frame of the scroll should have either lit geometry or text; `scripts/gap-audit.mjs` checks this.
+- **Journey:** the beam of light runs along a steel rail with a ring at each milestone.
