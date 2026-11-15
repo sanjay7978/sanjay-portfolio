@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
+import { AsteroidField } from "@/components/scenes/AsteroidField";
 import { AboutScene } from "@/components/scenes/AboutScene";
 import { ContactScene } from "@/components/scenes/ContactScene";
 import { HeroScene } from "@/components/scenes/HeroScene";
@@ -16,6 +17,7 @@ import { detectTier, DPR_CAP, lowerTier } from "@/lib/tier";
 import { palette } from "@/lib/tokens";
 import { CameraRail } from "./CameraRail";
 import { Dust } from "./Dust";
+import { Lights } from "./Lights";
 import { ScreenPass } from "./ScreenPass";
 
 /** Compiles every shader up front and reports it to the loader. */
@@ -86,11 +88,13 @@ export default function Universe() {
       eventPrefix="client"
     >
       <color attach="background" args={[palette.base]} />
-      <fog attach="fog" args={[palette.base, 7, 26]} />
+      <fog attach="fog" args={[palette.base, 8, 34]} />
       <PerformanceMonitor onDecline={stepDown} />
+      <Lights />
       <CameraRail />
       <Dust />
       <ParticleField />
+      <AsteroidField />
       <LoaderScene />
       <HeroScene />
       <AboutScene />

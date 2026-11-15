@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M8 code done (2026-11-15), open as a PR from `m8-ship`: SEO, 404, tab touches, GitHub pulse, signature slot, README. **Not deployed:** the Vercel deploy needs Sanjay's account and his go-ahead (content is still mostly `[ADD]`).
+- **Phase:** M9 done (2026-11-15), open as a PR from `m9-physical`: first step of the "physical universe" upgrade (lighting, scanned-rock orb core, asteroid field). M10 and M11 remain. **Not deployed**; content is still mostly `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTENT.md`, then regenerate `data/content.ts` from it; (2) try the site on a real phone and listen to the sound; (3) import the repo at vercel.com/new (no env vars needed; set `NEXT_PUBLIC_SITE_URL` only for a custom domain). After the first deploy: record the live URL here, check `/sitemap.xml`, `/robots.txt` and `/opengraph-image` on the live domain, run Lighthouse performance on the live URL, and paste the URL into a share-card previewer. No Claude attribution in commits or PR descriptions.
+M10 only (after Sanjay merges M9 and says "next"): project nodes as solid objects (glass, metal, stone) with an environment map generated in code (PMREM from a small scene, no download), keeping each node's idea from `data/content.ts`. Then M11: black hole with volume, rocks falling in, depth of field, hero composition (the headline still covers the core), final polish and measurements. Still owed by Sanjay: `docs/CONTENT.md`, a real-phone test, listening to the sound, the Vercel import. Re-measure frame rate first: the M9 session's browser was capped at 30 fps, so M9 has no valid fps number. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -24,6 +24,9 @@ All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTEN
 - [x] M7: post-processing polish, performance, mobile / reduced-motion / no-WebGL
 - [x] M8: SEO, README (code done)
 - [ ] Vercel deploy (needs Sanjay)
+- [x] M9: physical universe 1/3: lighting, rock core, asteroid field
+- [ ] M10: physical universe 2/3: solid project nodes
+- [ ] M11: physical universe 3/3: black hole volume, depth of field, polish
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -55,6 +58,8 @@ All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTEN
 | 2026-11-14 | Canvas pointer events are read from `document.body` (`eventSource`), because the HTML layer covers the canvas | Lets nodes be hovered while real HTML text sits on top |
 
 | 2026-11-15 | Portal is a hand-written full-screen pass (`PortalPass`, render priority 1), not @react-three/postprocessing. Off = scene drawn straight to screen | No new dependency, zero cost when idle; M7 can still add the library for bloom |
+| 2026-11-15 | **Physical universe** (approved by Sanjay, reference igloo.inc): keep story, scroll, palette and type; add scanned, lit surfaces. See ART_DIRECTION.md addendum | Points of light on black read as a graphic; surfaces that catch light read as a place |
+| 2026-11-15 | Rocks ship as a custom quantised `.bin` plus WebP maps, not glTF | No GLTFLoader in the bundle; all four rocks total 680 KB |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -93,6 +98,7 @@ All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTEN
 | M6 | 60.0 while scrolling 84% -> 100% through the collapse (1440x900, worst frame 18ms) | Apple M3 only | not measured on a device | not re-measured | 224 KB (3D lazy chunk 265 KB) | not measured | Headless Chromium, DPR 1. Sound could not be listened to in a headless browser: only the toggle and that nothing errors were checked. |
 | M7 | 60.0 over a full-page scroll with post-processing on; 60.2 on the forced low tier (1440x900, worst frame 18-19ms) | Apple M3 only | not measured on a device | 288ms throttled (9 Mbps, 60ms RTT, 4x CPU, cold cache); but see note | 224 KB (3D lazy chunk 266 KB) | 7-12 per frame, including 6 post passes | First real measurements. Loader ends at 2.05s throttled (budget 3s). LCP is the loader's own text, so 288ms flatters it: content is readable when the loader ends, ~2s. Memory plateaus at 29 geometries / 11 textures / 36 programs over five full scroll passes; JS heap steady ~22-25MB; switching to plain mode leaves 0 geometries and 0 textures. Lighthouse (desktop): Accessibility 100, Best Practices 100, SEO 100. Lighthouse performance score not run. |
 | M8 | not re-measured (no change to the 3D layer) | Apple M3 only | not measured on a device | not re-measured | 221 KB (sum of gzipped script chunks on the plain home page) | unchanged | Share image is rendered on demand (dynamic route), 46 KB PNG. Home page revalidates daily because of the GitHub pulse. |
+| M9 | **not valid**: the test browser was capped at 30 fps this session (the plain page with no canvas also read 30.0) | Apple M3 only | not measured on a device | not re-measured | not re-measured | 6 in the project range | Up to 189k triangles in view on the high tier (three instanced draws for the rocks). Models and textures: 680 KB, loaded after the canvas starts. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -132,7 +138,14 @@ All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTEN
 - [ ] `THREE.Clock` deprecation warning in the console (from three 0.187 via R3F); harmless, not ours to fix yet.
 - [ ] An unknown URL under `/projects/` shows the 404 over empty space, as intended, but returns through a normal link, not the portal.
 
+- [ ] M9 frame rate is unmeasured (30 fps browser cap that session). Re-measure before adding more geometry.
+- [ ] Asteroids are mostly seen on their shadowed side and read dim; consider a rim light or moving the key in M11.
+- [ ] The hero headline still covers most of the rock core at 1440; recompose in M11.
+- [ ] A dust point very close to the camera draws as a grey square during the dive (seen at scroll 0.14). Older than M9; give Dust a round sprite or a near fade.
+- [ ] Scanned rocks are open underneath; they are kept facing the camera. A rock seen exactly side-on can show a flat base.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-11-15: liked the result through M8, but wants it to look as realistic as igloo.inc. Chose the "physical universe" direction over replacing the setting with a landscape.
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
 ## Session log (one line per session)
@@ -148,3 +161,4 @@ All eight milestones are built. What is left needs Sanjay: (1) fill `docs/CONTEN
 - 2026-11-15: M5 merged as PR #6. M6: black hole (lensing pass, accretion disk from the particle field, collapse), magnetic headline, orbiting links, copy-email, sound toggle with synthesised audio, hyperspace easter egg, site icon. Screenshots in docs/shots/m6/.
 - 2026-11-15: M6 merged as PR #7. M7: bloom/vignette/grain, first real draw-call, memory, disposal, Lighthouse and throttled-load measurements, reduced-motion fades, tilt parallax, context-loss fallback, seven known issues fixed. Screenshots in docs/shots/m7/.
 - 2026-11-15: M7 merged as PR #8. M8: metadata, canonical links, share image (next/og, Clash static OTFs in assets/fonts), sitemap, robots, JSON-LD Person, 404 ("lost in space", world frozen in the dark beat via a `lost` store flag), breathing favicon, away tab title, console greeting, signature slot (CSS mask), GitHub pulse (`lib/github.ts`, `use cache` + daily revalidate), README. Vercel deploy left for Sanjay. Screenshots in docs/shots/m8/.
+- 2026-11-15: M8 merged as PR #9. Sanjay asked for igloo.inc-level realism and chose the physical universe. M9: lights, scanned-rock orb core with molten veins that burns away in the dive, instanced asteroid field, rock build script. Screenshots in docs/shots/m9/.

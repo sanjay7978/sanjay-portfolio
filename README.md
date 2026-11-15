@@ -50,6 +50,10 @@ All copy lives in [`data/content.ts`](data/content.ts), generated from [`docs/CO
 
 Ground rules are in [`CLAUDE.md`](CLAUDE.md); the running project log is [`MEMORY.md`](MEMORY.md).
 
+## 3D assets
+
+The rocks are photo-scanned models from [Poly Haven](https://polyhaven.com) (CC0). `node scripts/build-rocks.mjs` downloads the sources into `.cache/` and writes compact geometry and WebP textures to `public/models/`. The output is committed, so this only needs re-running to change rocks.
+
 ## Fallbacks
 
 - **No WebGL, or recruiter mode:** the server-rendered page, styled as a document. The 3D code is never downloaded.
@@ -69,4 +73,4 @@ Type `sanjay` anywhere on the page.
 
 ## Credits
 
-Clash Display by Indian Type Foundry (Fontshare, free licence, self-hosted) · JetBrains Mono (OFL).
+Rock scans by Poly Haven (CC0) · Clash Display by Indian Type Foundry (Fontshare, free licence, self-hosted) · JetBrains Mono (OFL).
