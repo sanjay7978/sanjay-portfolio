@@ -5,16 +5,21 @@ import { useFrame } from "@react-three/fiber";
 import { Color, type InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import type { RockName } from "@/components/rocks/loadRock";
 import { useRock } from "@/components/rocks/useRock";
+import { portalState } from "@/lib/portal";
 import { rangeOf } from "@/lib/ranges";
 import { scrollState, useApp, type Tier } from "@/lib/store";
 
 /** Rocks per variant. Three variants, so three draw calls in all. */
-const COUNT: Record<Tier, number> = { high: 40, mid: 26, low: 12 };
-/** The field lies along the corridor, clear of the quiet beat and the last dark. */
-const Z_FROM = -30;
-const Z_TO = -100;
-const VISIBLE_FROM = rangeOf("beat").end;
-const VISIBLE_TO = rangeOf("dark").start + 0.012;
+const COUNT: Record<Tier, number> = { high: 52, mid: 34, low: 14 };
+/**
+ * The field runs the whole corridor, from the end of the dive to the black
+ * hole, so there is always something passing: the beat and the approach
+ * are no longer empty.
+ */
+const Z_FROM = -12;
+const Z_TO = -125;
+const VISIBLE_FROM = rangeOf("about").end - 0.025;
+const VISIBLE_TO = rangeOf("contact").start + 0.04;
 
 interface Body {
   position: Vector3;
@@ -41,7 +46,7 @@ function layout(count: number, seed: number): Body[] {
     const scale = 0.35 + Math.pow(rand(), 2.4) * 2.4;
     // Kept off the camera's path: wider where the graph and the beam are,
     // and wider for big rocks so none crowds a project.
-    const clear = (z < -68 ? 8 : 6) + scale * 1.6;
+    const clear = (z < -84 ? 6.6 : z < -68 ? 8 : 6) + scale * 1.6;
     const radius = clear + Math.pow(rand(), 1.6) * 9;
     const around = rand() * Math.PI * 2;
     const position = new Vector3(Math.cos(around) * radius, Math.sin(around) * radius * 0.7, z);
@@ -93,12 +98,14 @@ function Swarm({ name, seed }: { name: RockName; seed: number }) {
     mesh.visible = app.loader.done && p > VISIBLE_FROM && p < VISIBLE_TO;
     if (!mesh.visible) return;
     const dt = app.reducedMotion ? 0 : Math.min(delta, 1 / 30);
+    // Entering a project: the field shrinks away so the node has the frame.
+    const fade = 1 - Math.min(1, portalState.t * 2.2);
     const list = mesh.userData.bodies as Body[];
     for (let i = 0; i < list.length; i++) {
       const body = list[i];
       body.angle += body.spin * dt;
       quaternion.setFromAxisAngle(UP, body.angle).premultiply(body.facing);
-      matrix.compose(body.position, quaternion, scaleVector.setScalar(body.scale));
+      matrix.compose(body.position, quaternion, scaleVector.setScalar(body.scale * fade));
       mesh.setMatrixAt(i, matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;

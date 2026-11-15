@@ -8,8 +8,8 @@ import { orbitState, useApp } from "@/lib/store";
 import { HOLE, HOLE_RADIUS, LINK_ORBIT } from "@/lib/world";
 import { DiskGas, InfallingRocks } from "./Infall";
 
-// Present from the darkness before the contact scene, so it grows out of it.
-const RANGE = { start: 0.86, end: 1 };
+// Present from the start of the approach: the hole is seen far off and grows.
+const RANGE = { start: 0.84, end: 1 };
 const SLOTS = orbitState.screen.length / 3;
 
 const point = new Vector3();

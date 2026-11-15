@@ -19,7 +19,7 @@ const smooth = (from: number, to: number, value: number) => {
 
 /** How strongly the black hole bends the frame, from scroll progress. */
 export function lensAmount(progress: number): number {
-  const start = rangeOf("dark").start + 0.012;
+  const start = rangeOf("dark").start;
   return smooth(start, rangeOf("contact").start + 0.06, progress);
 }
 

@@ -18,7 +18,7 @@ import {
 } from "three";
 import { useDisposable } from "@/lib/dispose";
 import { fxState, lensAmount } from "@/lib/effects";
-import { post } from "@/lib/motion";
+import { enter, post } from "@/lib/motion";
 import { portalAmounts, portalState } from "@/lib/portal";
 import { scrollState, useApp } from "@/lib/store";
 import { palette } from "@/lib/tokens";
@@ -39,7 +39,7 @@ const smallTarget = () =>
 export interface FinishParams {
   aspect: number;
   delta: number;
-  portal: { x: number; y: number; warp: number; dim: number };
+  portal: { x: number; y: number; warp: number; dim: number; towardNode: [number, number] };
   hole: { x: number; y: number; size: number; lens: number };
   hyper: number;
   /** 0 = no finishing (low tier), 1 = bloom + vignette + grain. */
@@ -78,6 +78,8 @@ class ScreenResources {
       uAspect: { value: 1 },
       uWarp: { value: 0 },
       uDim: { value: 0 },
+      uDimDir: { value: new Vector2(1, 0) },
+      uDimRange: { value: new Vector2(enter.dimPage, enter.dimNode) },
       uTime: { value: 0 },
       uBase: { value: new Color(palette.base) },
       uGlow: { value: new Color(palette.glow) },
@@ -143,6 +145,7 @@ class ScreenResources {
     u.uOrigin.value.set(p.portal.x, p.portal.y);
     u.uWarp.value = p.portal.warp;
     u.uDim.value = p.portal.dim;
+    u.uDimDir.value.set(...p.portal.towardNode);
     u.uHole.value.set(p.hole.x, p.hole.y);
     u.uHoleSize.value = p.hole.size;
     u.uLens.value = p.hole.lens;
@@ -203,7 +206,10 @@ export function ScreenPass() {
 
     const { warp, dim } = portalAmounts(t);
     origin.set(...nodePosition(portalState.nodeIndex)).project(camera);
-    const portal = { x: origin.x * 0.5 + 0.5, y: origin.y * 0.5 + 0.5, warp: app.reducedMotion ? 0 : warp, dim };
+    // Which way the node lies in the frame once inside: beside the page on
+    // a wide screen, above it on a tall one.
+    const towardNode: [number, number] = size.x < size.y ? [0, 1] : [Math.sign(nodePosition(portalState.nodeIndex)[0]) || 1, 0];
+    const portal = { x: origin.x * 0.5 + 0.5, y: origin.y * 0.5 + 0.5, warp: app.reducedMotion ? 0 : warp, dim, towardNode };
     // The hole's centre and apparent radius, measured on screen.
     origin.set(...HOLE).project(camera);
     edge.set(...HOLE).addScaledVector(camera.up, HOLE_RADIUS).project(camera);

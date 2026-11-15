@@ -81,6 +81,28 @@ export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** Entering a project: the camera flies into the node and stays there. */
+export const enter = {
+  /** Seconds for the whole flight. */
+  duration: 2.4,
+  /** How close the camera ends, landscape and portrait. */
+  distance: 2.3,
+  distancePortrait: 3.6,
+  /** The node grows as it takes over the frame. */
+  nodeScale: 1.7,
+  /** The camera aims beside the node, so the page has the other side. */
+  aimAside: 1.0,
+  aimBelowPortrait: 1.1,
+  /** Field of view: widens through the middle of the flight, settles a little wide. */
+  fovSwell: 13,
+  fovInside: 5,
+  /** How much of the old liquid warp is left; it only covers the page swap now. */
+  warp: 0.35,
+  /** Darkening of the frame while inside: under the page, and beside it. */
+  dimPage: 0.88,
+  dimNode: 0.1,
+} as const;
+
 /** Post-processing strengths (high and mid tiers). */
 export const post = {
   /** Only values brighter than this bloom; ordinary content stays below it. */

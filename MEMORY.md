@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M11 done (2026-11-15), open as a PR from `m11-singularity`: last step of the physical universe (disk gas, orbiting rocks, hero recomposed, dust and node fixes). All planned milestones are built. **Not deployed**; content is still mostly `[ADD]`; frame rate has not been measured since M7.
+- **Phase:** M12 done (2026-11-16), open as a PR from `m12-inside`: the camera flies inside a project when it is opened, and the empty stretches of scroll are filled. M13 (disk crossing, rock breaking apart, asteroid depth) is planned. **Not deployed**; content is still mostly `[ADD]`; frame rate unmeasured since M7.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured since M7 because both test browsers on this Mac are capped at 30 fps (Low Power Mode is off; cause unknown, possibly the display). Ask Sanjay what he sees, or measure on a 60 Hz screen, before adding anything else. (2) Sanjay fills `docs/CONTENT.md`, then regenerate `data/content.ts`. (3) Real phone, sound, Vercel import. (4) Optional polish from Known issues. No Claude attribution in commits or PR descriptions.
+M13 only (after Sanjay merges M12 and says "next"), as approved in the plan: (1) the disk's near half drawn again after the lens, on top of the hole's shadow (half-res `front` target in `ScreenResources`, camera layer 2, `uFrontOnly` set in `onBeforeRender` for `DiskGas` and the particle disk); (2) `components/scenes/Shards.tsx`: ~40 instanced pieces of rock-c with the ember material leaving the core as `synapseMix` rises; (3) asteroid depth: per-instance tint, a pebble swarm near the camera path, a weak cool rim light. Depth of field stays out until Sanjay reports the site scrolls smoothly. Frame rate is still unmeasured (30 fps cap in both test browsers). Still owed by Sanjay: `docs/CONTENT.md`, a real-phone test, the sound, the Vercel import. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -26,6 +26,8 @@ Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured sin
 - [ ] Vercel deploy (needs Sanjay)
 - [x] M9: physical universe 1/3: lighting, rock core, asteroid field
 - [x] M10: physical universe 2/3: solid project nodes
+- [x] M12: fly inside a project; no empty stretches of scroll
+- [ ] M13: disk crossing the hole, rock breaking apart in the dive, asteroid depth
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 
 ## Decisions log (approved: don't change without asking)
@@ -63,6 +65,9 @@ Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured sin
 | 2026-11-15 | Reflections come from an environment built in code (`Surroundings.tsx`: dark room, four glowing panels, PMREM once), not an HDRI file | Nothing to download; panel colours come from the palette |
 | 2026-11-15 | Glass is reflection-only (black body, additive blending), not a transmission pass | A refraction pass re-renders the scene; this costs one draw call |
 | 2026-11-15 | Each node keeps its animated light idea and gains a solid body for it to run on (steel frame, glass shell, dish, bed, prism, gimbal) | The idea of each project stays readable; the surface gives light somewhere to land |
+| 2026-11-16 | **Opening a project flies the camera inside its node** (asked for by Sanjay, reference igloo.inc). The node grows and stays beside the page; the liquid warp is kept at 35% only to cover the route swap. Replaces "portal = screen warp" | The click should feel like going into the thing, not like a page change |
+| 2026-11-16 | **No empty screens** (asked for by Sanjay). The quiet beat and the dark before the hole are no longer silences: rocks pass through the beat, and the dark is now the approach to a visible, growing hole. Scene labels renamed Drift and Approach | He read the silences as "nothing on screen" |
+| 2026-11-16 | The journey beam runs along a steel rail with a ring at each milestone | The audit showed the journey lit 0.1% of the frame |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -104,6 +109,7 @@ Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured sin
 | M9 | **not valid**: the test browser was capped at 30 fps this session (the plain page with no canvas also read 30.0) | Apple M3 only | not measured on a device | not re-measured | not re-measured | 6 in the project range | Up to 189k triangles in view on the high tier (three instanced draws for the rocks). Models and textures: 680 KB, loaded after the canvas starts. |
 | M10 | **not valid**: browser still capped at 30 fps (plain page also 30.0); every node held the cap | Apple M3 only | not measured on a device | not re-measured | not re-measured | 10 at a project | 194k triangles in view on the high tier. 50 geometries / 24 textures live; 0 / 0 after switching to plain mode. Loader time not re-measured (the environment map is now generated at start-up). |
 | M11 | **not valid**: 30.0 in two different browsers (Playwright Chromium and Chrome via DevTools), including a page with no canvas; the site held that cap everywhere, one 133ms hitch in a 15s full scroll | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Loader ends 1.6s unthrottled with the environment map built at start-up. ~189k triangles through projects, skills and journey. 39 geometries / 25 textures live at the hole; 0 / 0 after switching to plain mode. |
+| M12 | **not valid**: browsers still capped at 30 fps | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Empty-frame audit at 1440 (share of canvas pixels lit, per 1% of scroll): beat 0.0% -> 7-8%; journey 0.1% -> 2-6%; dark 0.0-0.2% -> 0.7-3%. Lowest point now 0.7% at scroll 0.87, with the hole in view. Audit not run at 390. Asteroid counts raised to 52 / 34 / 14 per variant. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -158,7 +164,12 @@ Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured sin
 - [ ] The disk's near arc still does not cross in front of the hole (the screen pass forces the shadow black).
 - [x] Fixed in M11: headline over the rock, grey dust square in the dive, router off the right edge, faint prism, duplicate rock loads.
 
+- [ ] Inside the router project, one bright rod runs under the page text; legible, but busy.
+- [ ] The empty-frame audit (`scripts/gap-audit.mjs`) needs Playwright and `?debug`; it was run through the Playwright tool at 1440 only, in 1% steps rather than 0.5%.
+- [ ] Browser forward into a project now uses the fly-in from wherever the scroll is; not checked frame by frame.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-11-16: wants clicking a project to move inside it "like igloo.inc", and dislikes any stretch of scroll with nothing on screen. Treat silence and black frames as defects, not as pacing.
 - 2026-11-15: liked the result through M8, but wants it to look as realistic as igloo.inc. Chose the "physical universe" direction over replacing the setting with a landscape.
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
@@ -178,3 +189,4 @@ Nothing is scheduled. What is open, in order: (1) **frame rate**: unmeasured sin
 - 2026-11-15: M8 merged as PR #9. Sanjay asked for igloo.inc-level realism and chose the physical universe. M9: lights, scanned-rock orb core with molten veins that burns away in the dive, instanced asteroid field, rock build script. Screenshots in docs/shots/m9/.
 - 2026-11-15: M9 merged as PR #10. M10: code-built reflection environment, steel/glass materials, solid bodies for all seven nodes (router frame, crystal shell, packet hosts, radar dish, pulse bed, splitter prism, envelope gimbal), asteroid clearance widened. Screenshots in docs/shots/m10/ (sheet.jpg shows all seven).
 - 2026-11-15: M10 merged as PR #11. M11: three sheets of sheared gas under the particle disk, nine rocks in Kepler orbits lit by the disk, shared rock cache, hero camera moved so the rock sits clear of the headline, round fading dust, router and prism fixes. Depth of field left out on purpose. Screenshots in docs/shots/m11/.
+- 2026-11-16: M11 merged as PR #12. Plan for M12/M13 approved in plan mode. M12: camera path into the node with FOV swell, node growth, directional dim, project page laid beside the node (above it on phones), next-project as a client navigation; empty-frame audit; asteroid field from the dive to the hole; approach replaces the dark; steel rail and rings for the journey; overlapped text cross-fades. Screenshots in docs/shots/m12/.
