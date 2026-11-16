@@ -2,7 +2,18 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Color, DoubleSide, type InstancedMesh, Matrix4, MeshStandardMaterial, Quaternion, Vector2, Vector3 } from "three";
+import {
+  Color,
+  DoubleSide,
+  type InstancedMesh,
+  Matrix4,
+  type Mesh,
+  MeshStandardMaterial,
+  Quaternion,
+  type ShaderMaterial,
+  Vector2,
+  Vector3,
+} from "three";
 import { diskMix } from "@/components/particles/ParticleField";
 import { useRock } from "@/components/rocks/useRock";
 import { useDisposable } from "@/lib/dispose";
@@ -12,13 +23,27 @@ import { additive } from "@/materials/nodeMaterial";
 import fragmentShader from "@/shaders/disk.frag.glsl";
 import vertexShader from "@/shaders/disk.vert.glsl";
 import noiseLib from "@/shaders/lib/noise.glsl";
-import { DISK } from "@/lib/world";
+import { DISK, FRONT_LAYER, HOLE } from "@/lib/world";
 
 const fragment = `${noiseLib}\n${fragmentShader}`;
 const LAYERS = [-1, 0, 1];
 /** How far apart the sheets of gas sit, so the disk has thickness side-on. */
 const LAYER_GAP = 0.07;
 const ROCKS = 9;
+
+const holeView = new Vector3();
+
+/** The gas is also drawn in the pass that puts the disk's near half over the hole. */
+const joinFrontLayer = (mesh: Mesh | null) => {
+  mesh?.layers.enable(FRONT_LAYER);
+};
+
+/** Tells the shader which pass this is, and how far away the hole is. */
+const markFront: Mesh["onBeforeRender"] = (_renderer, _scene, camera, _geometry, material) => {
+  const uniforms = (material as ShaderMaterial).uniforms;
+  uniforms.uFrontOnly.value = camera.layers.mask === 1 << FRONT_LAYER ? 1 : 0;
+  uniforms.uHoleViewZ.value = holeView.set(...HOLE).applyMatrix4(camera.matrixWorldInverse).z;
+};
 
 /** The disk's gas: three thin sheets of sheared streaks under the particles. */
 export function DiskGas() {
@@ -31,6 +56,8 @@ export function DiskGas() {
         uRange: { value: new Vector2(DISK.inner * 0.92, DISK.outer * 1.12) },
         uAccent: { value: new Color(palette.accent) },
         uGlow: { value: new Color(palette.glow) },
+        uFrontOnly: { value: 0 },
+        uHoleViewZ: { value: 0 },
       })),
     [],
   );
@@ -51,7 +78,14 @@ export function DiskGas() {
     // The same tilt the particle disk uses.
     <group rotation={[DISK.tilt, 0, 0]}>
       {LAYERS.map((layer, i) => (
-        <mesh key={layer} rotation={[-Math.PI / 2, 0, 0]} position={[0, layer * LAYER_GAP, 0]} renderOrder={5}>
+        <mesh
+          key={layer}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, layer * LAYER_GAP, 0]}
+          renderOrder={5}
+          ref={joinFrontLayer}
+          onBeforeRender={markFront}
+        >
           <ringGeometry args={[DISK.inner * 0.92, DISK.outer * 1.12, 160, 1]} />
           <shaderMaterial
             vertexShader={vertexShader}

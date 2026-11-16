@@ -10,6 +10,7 @@ import { useRock } from "@/components/rocks/useRock";
 import { dampFactor, orb as orbMotion } from "@/lib/motion";
 import { scrollState, useApp } from "@/lib/store";
 import { CORE_RADIUS, ORB } from "@/lib/world";
+import { Shards } from "./Shards";
 
 // Stays through the about dive: the camera flies into the orb.
 const RANGE = { start: 0, end: 0.2 };
@@ -56,6 +57,7 @@ export function HeroScene() {
 
   return (
     <group ref={group} position={ORB}>
+      <Shards />
       {rock && ember && (
         <mesh ref={core} geometry={rock.geometry} material={ember} scale={CORE_RADIUS} />
       )}

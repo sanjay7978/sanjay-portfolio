@@ -20,7 +20,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { palette } from "@/lib/tokens";
-import { DISK, HOLE } from "@/lib/world";
+import { DISK, FRONT_LAYER, HOLE } from "@/lib/world";
 import curlLib from "@/shaders/lib/curl.glsl";
 import noiseLib from "@/shaders/lib/noise.glsl";
 import particlesFragment from "@/shaders/particles.frag.glsl";
@@ -176,6 +176,8 @@ export class ParticleSystem {
         uDisk: { value: this.disk },
         uDiskMix: { value: 0 },
         uDiskRange: { value: new Vector2(DISK.inner, DISK.outer) },
+        uFrontOnly: { value: 0 },
+        uHoleViewZ: { value: 0 },
         uPixelRatio: { value: 1 },
         uFlash: { value: 0 },
         uFade: { value: 1 },
@@ -189,6 +191,14 @@ export class ParticleSystem {
     this.points.frustumCulled = false;
     this.points.renderOrder = 10;
     this.points.userData.system = this;
+    // Also drawn in the pass that puts the near half of the disk over the hole.
+    this.points.layers.enable(FRONT_LAYER);
+    const hole = new Vector3();
+    this.points.onBeforeRender = (_renderer, _scene, camera) => {
+      const front = camera.layers.mask === 1 << FRONT_LAYER;
+      this.material.uniforms.uFrontOnly.value = front ? 1 : 0;
+      this.material.uniforms.uHoleViewZ.value = hole.set(...HOLE).applyMatrix4(camera.matrixWorldInverse).z;
+    };
   }
 
   /** Half-float targets where full float cannot be rendered to (older mobile). */

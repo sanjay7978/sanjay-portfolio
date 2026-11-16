@@ -11,6 +11,8 @@ export function Lights() {
   return (
     <>
       <directionalLight position={[7, 5, 3.5]} intensity={8} color={palette.glow} />
+      {/* A weak cool light from behind, so rocks seen on their shadow side keep an edge. */}
+      <directionalLight position={[-6, 2, -8]} intensity={2.2} color={palette.muted} />
       <hemisphereLight args={[palette.muted, palette.base, 0.55]} />
     </>
   );

@@ -58,6 +58,11 @@ export const SKILLS_CENTER: Vec3 = [0, 0, -76];
 export const BEAM_FROM: Vec3 = [-5, -1, -86];
 export const BEAM_TO: Vec3 = [5, 1.2, -116];
 export const HOLE: Vec3 = [1.6, 0.5, -140];
+/**
+ * Camera layer for things drawn a second time after the lens: the near half
+ * of the disk, which crosses in front of the hole's shadow.
+ */
+export const FRONT_LAYER = 2;
 /** The black hole and its accretion disk. */
 export const HOLE_RADIUS = 1.2;
 export const DISK = { inner: 1.9, outer: 4.4, tilt: 0.3 } as const;

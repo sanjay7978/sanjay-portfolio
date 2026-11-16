@@ -9,6 +9,8 @@ import { portalState } from "@/lib/portal";
 import { rangeOf } from "@/lib/ranges";
 import { scrollState, useApp, type Tier } from "@/lib/store";
 
+/** Pebbles: small, many, close to the camera's path, so near things pass faster than far ones. */
+const PEBBLES: Record<Tier, number> = { high: 120, mid: 70, low: 0 };
 /** Rocks per variant. Three variants, so three draw calls in all. */
 const COUNT: Record<Tier, number> = { high: 52, mid: 34, low: 14 };
 /**
@@ -34,7 +36,7 @@ interface Body {
 const UP = new Vector3(0, 1, 0);
 
 /** Deterministic, so the field is the same on every visit. */
-function layout(count: number, seed: number): Body[] {
+function layout(count: number, seed: number, pebbles: boolean): Body[] {
   let state = seed;
   const rand = () => {
     state = (state * 16807) % 2147483647;
@@ -43,11 +45,11 @@ function layout(count: number, seed: number): Body[] {
   return Array.from({ length: count }, () => {
     const z = Z_FROM + (Z_TO - Z_FROM) * rand();
     // Mostly small, a few large.
-    const scale = 0.35 + Math.pow(rand(), 2.4) * 2.4;
+    const scale = pebbles ? 0.04 + rand() * 0.08 : 0.35 + Math.pow(rand(), 2.4) * 2.4;
     // Kept off the camera's path: wider where the graph and the beam are,
     // and wider for big rocks so none crowds a project.
-    const clear = (z < -84 ? 6.6 : z < -68 ? 8 : 6) + scale * 1.6;
-    const radius = clear + Math.pow(rand(), 1.6) * 9;
+    const clear = pebbles ? 2.4 : (z < -84 ? 6.6 : z < -68 ? 8 : 6) + scale * 1.6;
+    const radius = clear + Math.pow(rand(), 1.6) * (pebbles ? 4 : 9);
     const around = rand() * Math.PI * 2;
     const position = new Vector3(Math.cos(around) * radius, Math.sin(around) * radius * 0.7, z);
     // The scans are open underneath. Each rock's top points back at the
@@ -68,12 +70,14 @@ const matrix = new Matrix4();
 const quaternion = new Quaternion();
 const scaleVector = new Vector3();
 
-function Swarm({ name, seed }: { name: RockName; seed: number }) {
+const tint = new Color();
+
+function Swarm({ name, seed, pebbles = false }: { name: RockName; seed: number; pebbles?: boolean }) {
   const tier = useApp((s) => s.tier);
   const rock = useRock(name);
   const ref = useRef<InstancedMesh>(null);
-  const count = COUNT[tier];
-  const bodies = useMemo(() => layout(count, seed), [count, seed]);
+  const count = (pebbles ? PEBBLES : COUNT)[tier];
+  const bodies = useMemo(() => layout(count, seed, pebbles), [count, seed, pebbles]);
   const material = useMemo(
     () =>
       rock &&
@@ -101,6 +105,17 @@ function Swarm({ name, seed }: { name: RockName; seed: number }) {
     // Entering a project: the field shrinks away so the node has the frame.
     const fade = 1 - Math.min(1, portalState.t * 2.2);
     const list = mesh.userData.bodies as Body[];
+    if (!mesh.userData.tinted) {
+      // No two rocks quite the same grey: some cooler, some warmer.
+      mesh.userData.tinted = true;
+      for (let i = 0; i < list.length; i++) {
+        const warm = Math.sin(i * 12.9898 + seed) * 0.5 + 0.5;
+        const shade = 0.82 + 0.3 * (Math.sin(i * 4.1 + seed * 2) * 0.5 + 0.5);
+        mesh.setColorAt(i, tint.setRGB(shade * (0.94 + 0.12 * warm), shade, shade * (1.06 - 0.12 * warm)));
+      }
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      (mesh.material as MeshStandardMaterial).needsUpdate = true;
+    }
     for (let i = 0; i < list.length; i++) {
       const body = list[i];
       body.angle += body.spin * dt;
@@ -111,7 +126,7 @@ function Swarm({ name, seed }: { name: RockName; seed: number }) {
     mesh.instanceMatrix.needsUpdate = true;
   });
 
-  if (!rock || !material) return null;
+  if (!rock || !material || count === 0) return null;
   return (
     <instancedMesh
       key={count}
@@ -134,6 +149,7 @@ export function AsteroidField() {
       <Swarm name="rock-a" seed={11} />
       <Swarm name="rock-b" seed={29} />
       <Swarm name="rock-c" seed={47} />
+      <Swarm name="rock-a" seed={83} pebbles />
     </>
   );
 }

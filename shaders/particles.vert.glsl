@@ -12,6 +12,8 @@ uniform sampler2D uSynapse;
 uniform float uSynapseMix;
 uniform sampler2D uDisk;
 uniform float uDiskMix;
+uniform float uFrontOnly;
+uniform float uHoleViewZ;
 uniform vec2 uDiskRange; // inner, outer radius
 
 attribute vec2 aRef;
@@ -30,6 +32,9 @@ void main() {
   vec4 data = texture2D(uPos, aRef);
   vec4 mv = modelViewMatrix * vec4(data.rgb, 1.0);
   gl_Position = projectionMatrix * mv;
+  // The pass that redraws the disk over the hole keeps only what is nearer
+  // than the hole. Everything else is moved off screen.
+  if (uFrontOnly > 0.5 && mv.z < uHoleViewZ) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 
   float depth = -mv.z;
   float size = uSize * uPixelRatio / max(depth, 0.1) * (0.6 + 0.8 * hash(aRef));

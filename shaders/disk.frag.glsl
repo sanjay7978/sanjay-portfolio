@@ -8,9 +8,14 @@ uniform vec2 uRange;     // inner, outer radius
 uniform vec3 uAccent;
 uniform vec3 uGlow;
 
+uniform float uFrontOnly; // 1 in the pass that redraws the near half over the hole
+uniform float uHoleViewZ;
+
 varying vec2 vPlane;     // position in the disk's plane
+varying float vViewZ;
 
 void main() {
+  if (uFrontOnly > 0.5 && vViewZ < uHoleViewZ) discard;
   float radius = length(vPlane);
   float span = (radius - uRange.x) / (uRange.y - uRange.x);
   if (span < 0.0 || span > 1.0) discard;
