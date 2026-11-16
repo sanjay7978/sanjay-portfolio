@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
-import { BufferAttribute, BufferGeometry } from "three";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { BufferAttribute, BufferGeometry, type LineSegments, type ShaderMaterial } from "three";
 import { useDisposable } from "@/lib/dispose";
+import { pulseState } from "@/lib/store";
 import { additive, nodeUniforms } from "@/materials/nodeMaterial";
 import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
@@ -11,6 +13,7 @@ import vertexShader from "@/shaders/nodes/pulse.vert.glsl";
 const ROWS = 3;
 const STEPS = 420;
 const HALF = 1.7;
+const DAYS = 30;
 
 /** DevPulse: a heartbeat / commit-pulse waveform. */
 export function PulseNode() {
@@ -31,8 +34,43 @@ export function PulseNode() {
     g.setAttribute("aRow", new BufferAttribute(new Float32Array(row), 1));
     return g;
   });
-  const uniforms = useMemo(() => nodeUniforms({ uPoint: { value: 0 } }), []);
-  const steel = useDisposable(() => makeSteel(0.22));
+  const uniforms = useMemo(
+    () =>
+      nodeUniforms({
+        uPoint: { value: 0 },
+        uDays: { value: new Float32Array(DAYS) },
+        uHasDays: { value: 0 },
+        uLastDay: { value: -1 },
+      }),
+    [],
+  );
+  const trace = useRef<LineSegments>(null);
+
+  // The front trace is real: public GitHub events per day, when the build could fetch them.
+  useFrame(() => {
+    const line = trace.current;
+    const days = pulseState.days;
+    if (!line || !days || line.userData.fed) return;
+    line.userData.fed = true;
+    const u = (line.material as ShaderMaterial).uniforms;
+    const peak = Math.max(1, ...days);
+    const values = u.uDays.value as Float32Array;
+    let last = -1;
+    for (let i = 0; i < DAYS; i++) {
+      values[i] = (days[i] ?? 0) / peak;
+      if (values[i] > 0) last = i;
+    }
+    u.uLastDay.value = last;
+    u.uHasDays.value = 1;
+  });
+  const steel = useDisposable(() => {
+    // Near-black: from inside the project the bed is close to the lens.
+    const material = makeSteel(0.6);
+    material.color.setScalar(0.014);
+    material.metalness = 0.6;
+    material.envMapIntensity = 0.5;
+    return material;
+  });
   return (
     <>
       {/* The instrument's bed: the traces run above a polished bar. */}
@@ -44,7 +82,7 @@ export function PulseNode() {
           <boxGeometry args={[0.035, 0.68, 1.15]} />
         </mesh>
       ))}
-      <lineSegments geometry={geometry} frustumCulled={false}>
+      <lineSegments ref={trace} geometry={geometry} frustumCulled={false}>
         <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
       </lineSegments>
     </>

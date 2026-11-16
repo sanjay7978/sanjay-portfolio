@@ -9,6 +9,7 @@ import { portalState } from "@/lib/portal";
 import { projectRange } from "@/lib/ranges";
 import { hudState, scrollState, useApp } from "@/lib/store";
 import { nodePosition } from "@/lib/world";
+import { ScreenPanel } from "./ScreenPanel";
 
 const HIT_RADIUS = 1.3;
 
@@ -20,14 +21,24 @@ const smooth = (from: number, to: number, value: number) => {
 const centre = new Vector3();
 const edge = new Vector3();
 
-type WithUniforms = Object3D & { material?: { uniforms?: Record<string, IUniform> } };
+type WithUniforms = Object3D & {
+  material?: { uniforms?: Record<string, IUniform> };
+};
 
 /**
  * Everything the seven nodes have in common: where the node sits, when it
  * exists (it grows in as the camera approaches and is gone once it leaves),
  * the shared shader clock, and hover.
  */
-export function NodeShell({ index, spin = 0.12, children }: { index: number; spin?: number; children: ReactNode }) {
+export function NodeShell({
+  index,
+  spin = 0.12,
+  children,
+}: {
+  index: number;
+  spin?: number;
+  children: ReactNode;
+}) {
   const shell = useRef<Group>(null);
   const inner = useRef<Group>(null);
   const state = useRef({ active: 0, time: 0 });
@@ -39,14 +50,21 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
     if (!group || !inner.current) return;
     const p = scrollState.progress;
     const width = range.end - range.start;
-    const arrive = smooth(range.start - 0.1 * width, range.start + 0.25 * width, p);
-    const leave = 1 - smooth(range.end + 0.1 * width, range.end + 0.45 * width, p);
+    const arrive = smooth(
+      range.start - 0.1 * width,
+      range.start + 0.25 * width,
+      p,
+    );
+    const leave =
+      1 - smooth(range.end + 0.1 * width, range.end + 0.45 * width, p);
     // Entering a project: its node grows to take over the frame and stays
     // while the page is open; the others step back.
     const t = portalState.t;
     const entered = t > 0 && portalState.nodeIndex === index;
     const others = 1 - smooth(0, 0.45, t);
-    const presence = entered ? Math.max(arrive * leave, smooth(0, 0.4, t)) : arrive * leave * others;
+    const presence = entered
+      ? Math.max(arrive * leave, smooth(0, 0.4, t))
+      : arrive * leave * others;
     group.visible = presence > 0.001;
     if (!group.visible) return;
 
@@ -55,7 +73,9 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
     s.time += dt;
     const visiting = p >= range.start && p < range.end ? 1 : 0;
     s.active += (visiting - s.active) * dampFactor(4, dt);
-    group.scale.setScalar(presence * (entered ? 1 + (enterMotion.nodeScale - 1) * t : 1));
+    group.scale.setScalar(
+      presence * (entered ? 1 + (enterMotion.nodeScale - 1) * t : 1),
+    );
     inner.current.rotation.y += dt * spin;
 
     const px = frame.gl.getPixelRatio();
@@ -70,7 +90,9 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
     // While hovered, tell the HUD card where this node is on screen.
     if (useApp.getState().hoveredProject === slug) {
       group.getWorldPosition(centre);
-      edge.copy(centre).addScaledVector(frame.camera.up, -HIT_RADIUS * presence);
+      edge
+        .copy(centre)
+        .addScaledVector(frame.camera.up, -HIT_RADIUS * presence);
       centre.project(frame.camera);
       edge.project(frame.camera);
       hudState.x = (centre.x * 0.5 + 0.5) * frame.size.width;
@@ -81,14 +103,16 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
   const enter = (event: ThreeEvent<PointerEvent>) => {
     if (event.pointerType !== "mouse") return;
     const app = useApp.getState();
-    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle") app.setHoveredProject(slug);
+    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle")
+      app.setHoveredProject(slug);
   };
   const click = (event: ThreeEvent<MouseEvent>) => {
     // The page reads pointer events too: a click on a real link is the link's.
     const target = event.nativeEvent.target as Element | null;
     if (target?.closest?.("a, button")) return;
     const app = useApp.getState();
-    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle") app.requestEnter(slug);
+    if (state.current.active > 0.5 && app.loader.done && app.portal === "idle")
+      app.requestEnter(slug);
   };
   const exit = () => {
     const app = useApp.getState();
@@ -96,12 +120,23 @@ export function NodeShell({ index, spin = 0.12, children }: { index: number; spi
   };
 
   return (
-    <group ref={shell} position={nodePosition(index)} visible={false}>
-      <group ref={inner}>{children}</group>
-      <mesh onPointerOver={enter} onPointerMove={enter} onPointerOut={exit} onClick={click}>
-        <sphereGeometry args={[HIT_RADIUS, 12, 12]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-    </group>
+    <>
+      {/* Outside the shell, so it keeps its own size while the node grows. */}
+      <group position={nodePosition(index)}>
+        <ScreenPanel index={index} />
+      </group>
+      <group ref={shell} position={nodePosition(index)} visible={false}>
+        <group ref={inner}>{children}</group>
+        <mesh
+          onPointerOver={enter}
+          onPointerMove={enter}
+          onPointerOut={exit}
+          onClick={click}
+        >
+          <sphereGeometry args={[HIT_RADIUS, 12, 12]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+    </>
   );
 }

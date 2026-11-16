@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M13 done (2026-11-16), open as a PR from `m13-crossing`: the disk crosses in front of the black hole, the rock breaks apart in the dive, asteroids have tint, pebbles and a rim light. The approved polish plan (M12, M13) is complete. **Not deployed**; content is still mostly `[ADD]`; frame rate unmeasured since M7.
+- **Phase:** M14 done (2026-11-16), open as a PR from `m14-real-work`: three projects now carry real content from their own READMEs, real screenshots float inside two nodes, and DevPulse's front trace is Sanjay's real GitHub activity. Four projects are still `[ADD]`. **Not deployed**; frame rate unmeasured since M7.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured since M7 (both test browsers capped at 30 fps) and the scene is far heavier now; get Sanjay's report or a 60 Hz screen before adding anything. (2) Depth of field is the one planned effect still out; it needs a solid / glow layer split and a smooth-scroll report first. (3) Sanjay: `docs/CONTENT.md`, a real phone, the sound, the Vercel import. No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_transfer, NIDS and Power Splitter live (no repo found under those names), so they can get the same treatment as M14; (2) whether to make `credit-risk-engine`, `DEV-PULSE` and `CDC-Placement-mail-Tracker` public or drop their GitHub links (they are private, so the links 404 for visitors); (3) bio, email, LinkedIn, resume, hardest bug and "what I'd do differently" per project; (4) a scroll test for frame rate, a real phone, the sound, the Vercel import. Rule kept in M14: project text and numbers come only from the project's own README. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -28,6 +28,7 @@ Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured s
 - [x] M10: physical universe 2/3: solid project nodes
 - [x] M12: fly inside a project; no empty stretches of scroll
 - [x] M13: disk crossing the hole, rock breaking apart in the dive, asteroid depth
+- [x] M14: real content, screenshots and live data for three projects
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 
 ## Decisions log (approved: don't change without asking)
@@ -69,6 +70,9 @@ Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured s
 | 2026-11-16 | **No empty screens** (asked for by Sanjay). The quiet beat and the dark before the hole are no longer silences: rocks pass through the beat, and the dark is now the approach to a visible, growing hole. Scene labels renamed Drift and Approach | He read the silences as "nothing on screen" |
 | 2026-11-16 | The journey beam runs along a steel rail with a ring at each milestone | The audit showed the journey lit 0.1% of the frame |
 | 2026-11-16 | The disk's near half is drawn a second time on camera layer 2 (`FRONT_LAYER`) into its own target and added inside the hole's shadow after the lens. Objects opt in with `layers.enable` and drop their far half in `onBeforeRender` | The lens pass blacks out the shadow, which also erased the part of the disk that should pass in front of it |
+| 2026-11-16 | Project content may be taken from the project's own repository README (approved by Sanjay for his private repos). Nothing is paraphrased into new claims; fields the README does not cover stay `[ADD]` | His repos already hold measured results and screenshots; `docs/CONTENT.md` records the source of each field |
+| 2026-11-16 | No simulated demos. A node may only show real material: a real screenshot, measured numbers, or live data | A faked result would not survive a recruiter's follow-up question |
+| 2026-11-16 | The screenshot panel sits outside the node's scaled group, at a fixed world size between camera and node | Inside the group it grew with the node and was hidden inside solid nodes |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -112,6 +116,7 @@ Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured s
 | M11 | **not valid**: 30.0 in two different browsers (Playwright Chromium and Chrome via DevTools), including a page with no canvas; the site held that cap everywhere, one 133ms hitch in a 15s full scroll | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Loader ends 1.6s unthrottled with the environment map built at start-up. ~189k triangles through projects, skills and journey. 39 geometries / 25 textures live at the hole; 0 / 0 after switching to plain mode. |
 | M12 | **not valid**: browsers still capped at 30 fps | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Empty-frame audit at 1440 (share of canvas pixels lit, per 1% of scroll): beat 0.0% -> 7-8%; journey 0.1% -> 2-6%; dark 0.0-0.2% -> 0.7-3%. Lowest point now 0.7% at scroll 0.87, with the hole in view. Audit not run at 390. Asteroid counts raised to 52 / 34 / 14 per variant. |
 | M13 | **not valid**: browsers still capped at 30 fps | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Empty-frame audit at 1440 in 2% steps: lowest 1.3% lit, at scroll 0.88. 65 geometries / 26 textures live mid-page; 0 / 0 after switching to plain mode. One extra scene render (disk only) while the lens is active. Pebbles add 120 / 70 / 0 instances. |
+| M14 | not measured (no change to the scroll scene) | Apple M3 only | not measured on a device | not re-measured | not re-measured | unchanged | Two screenshots, 55 KB and 65 KB WebP, fetched only when their project is entered. 0 geometries / 0 textures after switching to plain mode. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -174,7 +179,13 @@ Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured s
 - [ ] The crossing joins the lensed disk at the photon ring with a visible step; the ring's glow mostly hides it.
 - [x] Fixed in M13: the disk's near arc now crosses in front of the hole.
 
+- [ ] The GitHub links for Credit Risk Engine, DevPulse and CDC Mail Tracker point at private repositories and will 404 for visitors.
+- [ ] Hovering a project logs a Next.js "preloaded but not used" warning for the project page's stylesheet; harmless.
+- [ ] CDC Mail Tracker has no screenshot in its repository, so its node has no panel.
+- [ ] Inside DevPulse the bed is a large dark shape at the bottom of the frame.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-11-16: asked what would make the portfolio much better, chose "make each node about the project", and approved using text, results and screenshots from his private repos on the public site.
 - 2026-11-16: wants clicking a project to move inside it "like igloo.inc", and dislikes any stretch of scroll with nothing on screen. Treat silence and black frames as defects, not as pacing.
 - 2026-11-15: liked the result through M8, but wants it to look as realistic as igloo.inc. Chose the "physical universe" direction over replacing the setting with a landscape.
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
@@ -197,3 +208,4 @@ Nothing is scheduled. Open, in order: (1) **frame rate** has not been measured s
 - 2026-11-15: M10 merged as PR #11. M11: three sheets of sheared gas under the particle disk, nine rocks in Kepler orbits lit by the disk, shared rock cache, hero camera moved so the rock sits clear of the headline, round fading dust, router and prism fixes. Depth of field left out on purpose. Screenshots in docs/shots/m11/.
 - 2026-11-16: M11 merged as PR #12. Plan for M12/M13 approved in plan mode. M12: camera path into the node with FOV swell, node growth, directional dim, project page laid beside the node (above it on phones), next-project as a client navigation; empty-frame audit; asteroid field from the dive to the hole; approach replaces the dark; steel rail and rings for the journey; overlapped text cross-fades. Screenshots in docs/shots/m12/.
 - 2026-11-16: M12 merged as PR #13. M13: front-layer pass for the disk over the hole (particles and gas), `Shards.tsx` (42 instanced pieces of rock-c with cooling veins), per-instance rock tint, pebble swarm, cool rim light. Screenshots in docs/shots/m13/.
+- 2026-11-16: M13 merged as PR #14. M14: read Sanjay's GitHub; real content and headline numbers for Credit Risk Engine, DevPulse and CDC Mail Tracker from their READMEs; screenshots as framed panels inside the nodes (`ScreenPanel.tsx`); DevPulse front trace fed by `getPulse` through `PulseFeed`/`PulseBridge`; metrics strip on project pages. Screenshots in docs/shots/m14/.

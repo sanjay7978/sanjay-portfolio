@@ -132,3 +132,30 @@ For each project: summary, problem → solution → results, tech, links, a metr
 ## Contact section copy
 - Headline: LET'S BUILD SOMETHING
 - Sub-line (my voice): [ADD, e.g. "Open to AI/ML internships for 2027–28. I reply fast."]
+
+---
+
+## Filled from the project READMEs (2026-11-16, approved by Sanjay)
+
+The text and numbers below were taken from each repository's own README, not written fresh. `data/content.ts` carries them. Still missing for all three: the hardest bug and what you would do differently.
+
+### Credit Risk Engine (`sanjay7978/credit-risk-engine`)
+- **Problem, solution, results:** from "Why this project" and "Results".
+- **Numbers:** Brier 0.219 to 0.072 (minus 67%), expected calibration error 0.0037, mean predicted default 8.02% against 8.07% observed, ROC-AUC 0.681 to 0.731 for the shadow challenger, 431 tests, all on 46,127 held-out applications.
+- **Tech:** Python 3.12, XGBoost, FastAPI, PostgreSQL 16, React 19.
+- **Live:** https://credit-risk-web-23vi.onrender.com
+- **Screenshot:** `docs/images/overview-dark.png`, saved as `public/projects/credit-risk-engine.webp`.
+
+### DevPulse (`sanjay7978/DEV-PULSE`)
+- **Solution:** from "What it does". **Problem:** not stated in the README, still `[ADD]`.
+- **Numbers:** 437 unit tests, 91 end-to-end tests.
+- **Tech:** from the "Tech stack" table.
+- **Live:** https://dev-pulse-alpha-nine.vercel.app
+- **Screenshot:** `docs/screenshots/report-dark.png`, saved as `public/projects/devpulse.webp`.
+
+### CDC Mail Tracker (`sanjay7978/CDC-Placement-mail-Tracker`)
+- **Solution:** the README's opening description. **Results:** the status table (phases 0 to 2 done; needs keys to go live).
+- **Tech:** Next.js, FastAPI, Supabase, Gmail API, Gemini with Groq fallback, Telegram bot, Web Push.
+- **Screenshot, live link, problem:** not in the repository, still `[ADD]`.
+
+**All three repositories are private.** Their GitHub links on the site will show "not found" to visitors until the repositories are made public or the links are removed.

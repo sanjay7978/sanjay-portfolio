@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PortalLink } from "@/components/dom/PortalLink";
 import { isMissing, Slot } from "@/components/dom/Slot";
 import { identity, projects, ui } from "@/data/content";
+import { getPulse } from "@/lib/github";
 
 type Params = Promise<{ slug: string }>;
 
@@ -55,6 +56,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
   if (index < 0) notFound();
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
+  // DevPulse's node draws real data; say so, but only when the data exists.
+  const live = slug === "devpulse" && (await getPulse()) !== null;
   const story: [string, string][] = [
     [ui.project.problem, project.problem],
     [ui.project.solution, project.solution],
@@ -80,6 +83,23 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <Slot value={project.oneLiner} />
         </p>
       </header>
+
+      {project.metrics && (
+        <dl className="project-metrics">
+          {project.metrics.map((metric) => (
+            <div key={metric.label}>
+              <dt className="label">{metric.label}</dt>
+              <dd className="display">{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {live && (
+        <p className="label uni-only">
+          <Slot value={ui.pulse.nodeNote} />
+        </p>
+      )}
 
       <div className="project-page-grid">
         <div className="project-page-story">
