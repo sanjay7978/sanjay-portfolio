@@ -22,6 +22,8 @@ uniform float uLens;     // lensing strength 0..1
 
 uniform float uHyper;    // hyperspace 0..1..0
 
+uniform sampler2D tFront; // the disk's near half, drawn without the lens
+uniform float uFront;
 uniform sampler2D tBloom; // blurred highlights (quarter size)
 uniform float uBloom;
 uniform float uVignette;
@@ -105,6 +107,9 @@ void main() {
     // Inside the shadow no light escapes; without this the lens would show
     // a small mirrored copy of the scene there.
     color = mix(color, vec3(0.0), uLens * (1.0 - smoothstep(shadow * 0.94, shadow, r)));
+    // The near half of the disk passes in front of the shadow. It is added
+    // only inside the shadow: outside it the lensed disk is already there.
+    color += texture2D(tFront, vUv).rgb * uFront * uLens * (1.0 - smoothstep(shadow * 0.9, shadow * 1.03, r));
     float ring = exp(-pow((r - shadow) / (uHoleSize * 0.045), 2.0));
     color += uGlow * ring * uLens * 0.8;
   }

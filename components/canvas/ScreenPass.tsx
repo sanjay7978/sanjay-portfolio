@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
+  type Camera,
   Color,
   HalfFloatType,
   LinearFilter,
@@ -22,7 +23,7 @@ import { enter, post } from "@/lib/motion";
 import { portalAmounts, portalState } from "@/lib/portal";
 import { scrollState, useApp } from "@/lib/store";
 import { palette } from "@/lib/tokens";
-import { HOLE, HOLE_RADIUS, nodePosition } from "@/lib/world";
+import { FRONT_LAYER, HOLE, HOLE_RADIUS, nodePosition } from "@/lib/world";
 import bloomShader from "@/shaders/bloom.frag.glsl";
 import noiseLib from "@/shaders/lib/noise.glsl";
 import vertexShader from "@/shaders/quad.vert.glsl";
@@ -51,6 +52,8 @@ export interface FinishParams {
 /** Everything the pass owns, so it can be disposed as one resource. */
 class ScreenResources {
   readonly target = new WebGLRenderTarget(2, 2, { type: HalfFloatType, samples: 2 });
+  /** The near half of the disk, drawn again so it can go over the hole's shadow. */
+  private readonly front = new WebGLRenderTarget(2, 2, { type: HalfFloatType });
   private readonly bloomA = smallTarget();
   private readonly bloomB = smallTarget();
   private readonly bloom = new ShaderMaterial({
@@ -74,6 +77,8 @@ class ScreenResources {
     uniforms: {
       tScene: { value: this.target.texture },
       tBloom: { value: this.bloomA.texture },
+      tFront: { value: this.front.texture },
+      uFront: { value: 0 },
       uOrigin: { value: new Vector2(0.5, 0.5) },
       uAspect: { value: 1 },
       uWarp: { value: 0 },
@@ -106,6 +111,7 @@ class ScreenResources {
   resize(width: number, height: number) {
     if (this.target.width === width && this.target.height === height) return;
     this.target.setSize(width, height);
+    this.front.setSize(width, height);
     const w = Math.max(2, Math.round(width * BLOOM_SCALE));
     const h = Math.max(2, Math.round(height * BLOOM_SCALE));
     this.bloomA.setSize(w, h);
@@ -116,6 +122,23 @@ class ScreenResources {
     this.quad.material = material;
     gl.setRenderTarget(output);
     gl.render(this.scene, this.camera);
+  }
+
+  /**
+   * Draws only what is on the front layer (the disk, which then keeps just
+   * its near half) onto black. The lens pass adds it over the hole's shadow.
+   */
+  renderFront(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+    const mask = camera.layers.mask;
+    const background = scene.background;
+    camera.layers.set(FRONT_LAYER);
+    scene.background = null;
+    gl.setRenderTarget(this.front);
+    gl.setClearColor(0x000000, 1);
+    gl.render(scene, camera);
+    camera.layers.mask = mask;
+    scene.background = background;
+    this.final.uniforms.uFront.value = 1;
   }
 
   /** Bright pass, then two rounds of blur (the second wider). */
@@ -149,6 +172,7 @@ class ScreenResources {
     u.uHole.value.set(p.hole.x, p.hole.y);
     u.uHoleSize.value = p.hole.size;
     u.uLens.value = p.hole.lens;
+    if (p.hole.lens <= 0.001) u.uFront.value = 0;
     u.uHyper.value = p.hyper;
     u.uBloom.value = post.bloom * p.finish;
     u.uVignette.value = post.vignette * p.finish;
@@ -160,6 +184,7 @@ class ScreenResources {
 
   dispose() {
     this.target.dispose();
+    this.front.dispose();
     this.bloomA.dispose();
     this.bloomB.dispose();
     this.bloom.dispose();
@@ -203,6 +228,7 @@ export function ScreenPass() {
     gl.setRenderTarget(r.target);
     gl.render(scene, camera);
     if (finish > 0) r.renderBloom(gl);
+    if (lens > 0.001) r.renderFront(gl, scene, camera);
 
     const { warp, dim } = portalAmounts(t);
     origin.set(...nodePosition(portalState.nodeIndex)).project(camera);
