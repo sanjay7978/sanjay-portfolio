@@ -10,6 +10,7 @@ import { EasterEgg, SoundController } from "@/components/dom/Extras";
 import { TabPresence } from "@/components/dom/Touches";
 import { HudCard } from "@/components/dom/HudCard";
 import { LoaderOverlay } from "@/components/dom/LoaderOverlay";
+import { PulseFeed } from "@/components/dom/PulseFeed";
 import { PortalController } from "@/components/dom/PortalController";
 import { identity, meta } from "@/data/content";
 import { modeBootScript } from "@/lib/mode";
@@ -72,6 +73,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Cursor />
         <SoundController />
         <EasterEgg />
+        <Suspense fallback={null}>
+          <PulseFeed />
+        </Suspense>
         <TabPresence />
         {/* These read the URL; Suspense keeps the rest of the shell static. */}
         <Suspense fallback={null}>

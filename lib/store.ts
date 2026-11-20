@@ -70,6 +70,9 @@ export const useApp = create<AppState>((set) => ({
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
 }));
 
+/** Public GitHub events per day, oldest first (30 days); null until it arrives or if the fetch failed. */
+export const pulseState = { days: null as number[] | null };
+
 // Per-frame values live outside React so writing them never re-renders anything.
 export const scrollState = { progress: 0 };
 /** x/y are -1..1 (y up); px/py are CSS pixels. `fine` = mouse or trackpad. */

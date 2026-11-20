@@ -1,4 +1,6 @@
 // GENERATED FROM docs/CONTENT.md. That file is the single source of truth.
+// Three projects (Credit Risk Engine, DevPulse, CDC Mail Tracker) take their
+// text and numbers from their own repository READMEs, with Sanjay's approval.
 // Nothing here is invented. "[ADD]" marks a value Sanjay has not supplied yet;
 // it is rendered as a visible placeholder (see components/dom/Slot.tsx).
 
@@ -55,6 +57,8 @@ export interface Project {
   problem: string;
   solution: string;
   results: string;
+  /** Headline numbers, each with what it measures. Only measured values. */
+  metrics?: { value: string; label: string }[];
   tech: string[];
   github: string;
   live: string | null;
@@ -84,16 +88,26 @@ export const projects: Project[] = [
   {
     slug: "credit-risk-engine",
     name: "Credit Risk Engine",
-    oneLiner: "Credit risk prediction with a website, API and Postgres, deployed live.",
-    problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD, "Postgres"],
-    github: ADD,
-    live: ADD,
+    oneLiner:
+      "Scores a loan application, calibrates the probability of default, explains what drove it, applies a versioned policy, and keeps every decision on an audit record.",
+    problem:
+      "Credit models often fail in two ways. They are opaque: a gradient-boosted model gives a score with no auditable reason. They are also miscalibrated: a raw score of 0.66 does not mean a 66% chance of default.",
+    solution:
+      "The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant. Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision.",
+    results:
+      "On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow and is not promoted yet.",
+    metrics: [
+      { value: "\u221267%", label: "Brier score after calibration" },
+      { value: "0.0037", label: "Expected calibration error" },
+      { value: "0.681 \u2192 0.731", label: "ROC-AUC, champion to challenger" },
+      { value: "431", label: "Tests passing" },
+    ],
+    tech: ["Python 3.12", "XGBoost", "FastAPI", "PostgreSQL 16", "React 19"],
+    github: "https://github.com/sanjay7978/credit-risk-engine",
+    live: "https://credit-risk-web-23vi.onrender.com",
     hardestBug: ADD,
     differently: ADD,
-    media: ADD,
+    media: "/projects/credit-risk-engine.webp",
     node: "a crystalline structure whose fractures show risk",
   },
   {
@@ -129,16 +143,33 @@ export const projects: Project[] = [
   {
     slug: "devpulse",
     name: "DevPulse",
-    oneLiner: `Developer analytics. ${ADD}`,
+    oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
     problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD],
+    solution:
+      "Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.",
+    results: "437 unit tests and 91 end-to-end tests run in CI on every push.",
+    metrics: [
+      { value: "0\u2013100", label: "Rule-based score, evidence for every point" },
+      { value: "437", label: "Unit tests" },
+      { value: "91", label: "End-to-end tests" },
+    ],
+    tech: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript 5",
+      "Tailwind CSS 4",
+      "PostgreSQL (Neon)",
+      "Prisma 6",
+      "GitHub GraphQL API",
+      "Google Gemini",
+      "Vitest",
+      "Playwright",
+    ],
     github: "https://github.com/sanjay7978/DEV-PULSE",
-    live: ADD,
+    live: "https://dev-pulse-alpha-nine.vercel.app",
     hardestBug: ADD,
     differently: ADD,
-    media: ADD,
+    media: "/projects/devpulse.webp",
     node: "a heartbeat/commit-pulse waveform",
   },
   {
@@ -161,10 +192,12 @@ export const projects: Project[] = [
     name: "CDC Mail Tracker",
     oneLiner: "Helps VIT students never miss placement (CDC) mails and drives.",
     problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD],
-    github: ADD,
+    solution:
+      "The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student's eligibility (with the exact reason when they don't qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.",
+    results:
+      "The interface, the working core and deadline alerts are built. It needs API keys to go live.",
+    tech: ["Next.js", "FastAPI", "Supabase (Postgres)", "Gmail API", "Gemini, Groq fallback", "Telegram bot", "Web Push"],
+    github: "https://github.com/sanjay7978/CDC-Placement-mail-Tracker",
     live: ADD,
     hardestBug: ADD,
     differently: ADD,
@@ -263,6 +296,7 @@ export const ui = {
     last: "Last public activity",
     count: "events in the last 30 days",
     chartAlt: "Public GitHub activity per day over the last 30 days",
+    nodeNote: "The front trace beside this page is my real public GitHub activity over the last 30 days.",
   },
   lost: {
     code: "ERR_404 // NO SIGNAL",
