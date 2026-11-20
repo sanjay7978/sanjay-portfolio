@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "perf": "node scripts/perf-audit.mjs",
+    "perf:scan": "node scripts/perf-audit.mjs --scan"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -29,6 +31,8 @@
     "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "meshoptimizer": "^1.1.1",
+    "playwright-core": "^1.65.1",
     "raw-loader": "^4.0.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

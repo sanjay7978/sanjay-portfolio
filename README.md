@@ -60,6 +60,22 @@ The rocks are photo-scanned models from [Poly Haven](https://polyhaven.com) (CC0
 - **Reduced motion:** the camera holds still on each scene and views cross-fade.
 - **Weak GPU:** fewer particles, lower resolution, no post-processing. The tier also steps down live if frames drop.
 
+## Measuring performance
+
+Add `?stats` to any URL to see frames per second, frame time, draw calls, triangles, slow frames and the quality tier in the corner. Add `?off=` with a comma-separated list (`asteroids`, `pebbles`, `env`, `post`, `bloom`, `front`, `particles`, `dust`, `core`, `nodes`, `gas`) to switch parts of the world off and see what each costs.
+
+With a production build running on port 3210 (`npm run build && npx next start -p 3210`) and Google Chrome installed:
+
+```bash
+npm run perf                                   # cost per scene, Chrome's frame limit off
+npm run perf -- --tier=mid --dpr=1.5           # another quality tier and pixel ratio
+npm run perf -- --variants=base,asteroids,post # the same with parts switched off
+npm run perf -- --software --tier=low          # Chrome's software renderer: a worst case
+npm run perf:scan                              # frames over 50 ms in a first-visit scroll
+```
+
+The site picks a quality tier from the GPU, then a guard steps it down if frames stay slow for two seconds. Before stepping down it checks whether the GPU itself is busy; if not, the browser is holding the frame rate down (an energy saver) and the quality stays.
+
 ## Deploying (Vercel, free tier)
 
 1. Import the GitHub repository at vercel.com/new. The defaults are correct; no environment variables are required.

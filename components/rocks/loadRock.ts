@@ -13,6 +13,8 @@ export type RockName = "core" | "rock-a" | "rock-b" | "rock-c";
 /** A scanned rock: geometry scaled to radius 1, plus its three texture maps. */
 export interface Rock {
   geometry: BufferGeometry;
+  /** About 15% of the triangles, same placement: for rocks deep in the fog and for pebbles. Null for the core. */
+  low: BufferGeometry | null;
   map: Texture;
   normalMap: Texture;
   /** Ambient occlusion (r), roughness (g), metalness (b). */
@@ -44,33 +46,48 @@ function parseGeometry(buffer: ArrayBuffer): BufferGeometry {
   return geometry;
 }
 
+/** Waits for the browser to decode a loaded image off the main thread. */
+export function decoded(texture: Texture): Promise<void> {
+  const image = texture.image as HTMLImageElement | undefined;
+  return image?.decode ? image.decode().catch(() => undefined) : Promise.resolve();
+}
+
 export async function loadRock(name: RockName): Promise<Rock> {
   const loader = new TextureLoader();
   const texture = async (map: string, srgb = false) => {
     const t = await loader.loadAsync(`/models/${name}-${map}.webp`);
+    // Decoded by the browser in the background now, rather than on the main
+    // thread in the middle of the frame that first uploads it.
+    await decoded(t);
     // The scans use glTF's convention: the image's first row is v = 0.
     t.flipY = false;
     t.anisotropy = 4;
     if (srgb) t.colorSpace = SRGBColorSpace;
     return t;
   };
-  const [buffer, map, normalMap, armMap] = await Promise.all([
-    fetch(`/models/${name}.bin`).then((response) => {
-      if (!response.ok) throw new Error(`rock ${name}: ${response.status}`);
+  const bin = (file: string) =>
+    fetch(`/models/${file}.bin`).then((response) => {
+      if (!response.ok) throw new Error(`rock ${file}: ${response.status}`);
       return response.arrayBuffer();
-    }),
+    });
+  const [buffer, lowBuffer, map, normalMap, armMap] = await Promise.all([
+    bin(name),
+    name === "core" ? null : bin(`${name}-lo`).catch(() => null),
     texture("diff", true),
     texture("nor"),
     texture("arm"),
   ]);
   const geometry = parseGeometry(buffer);
+  const low = lowBuffer ? parseGeometry(lowBuffer) : null;
   return {
     geometry,
+    low,
     map,
     normalMap,
     armMap,
     dispose: () => {
       geometry.dispose();
+      low?.dispose();
       map.dispose();
       normalMap.dispose();
       armMap.dispose();

@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import {
   Color,
   DoubleSide,
+  type Group,
   type InstancedMesh,
   Matrix4,
   type Mesh,
@@ -62,11 +63,13 @@ export function DiskGas() {
     [],
   );
   const clock = useRef(0);
+  const sheets = useRef<Group>(null);
 
-  useFrame((frame, delta) => {
+  useFrame((_, delta) => {
     if (!useApp.getState().reducedMotion) clock.current += Math.min(delta, 1 / 30);
     const mix = diskMix(scrollState.progress);
-    frame.scene.traverse((object) => {
+    // Only its own three sheets, not the whole scene.
+    sheets.current?.traverse((object) => {
       const u = (object as { material?: { uniforms?: (typeof uniforms)[number] } }).material?.uniforms;
       if (!u?.uLayer) return;
       u.uTime.value = clock.current;
@@ -76,7 +79,7 @@ export function DiskGas() {
 
   return (
     // The same tilt the particle disk uses.
-    <group rotation={[DISK.tilt, 0, 0]}>
+    <group ref={sheets} rotation={[DISK.tilt, 0, 0]}>
       {LAYERS.map((layer, i) => (
         <mesh
           key={layer}
@@ -145,7 +148,10 @@ function orbits(): Orbiter[] {
 export function InfallingRocks() {
   const rock = useRock("rock-b");
   const ref = useRef<InstancedMesh>(null);
-  const list = useDisposable(() => ({ items: orbits(), dispose: () => undefined }));
+  const list = useDisposable(() => ({
+    items: orbits(),
+    dispose: () => undefined,
+  }));
   const material = useMemo(
     () =>
       rock &&
@@ -199,8 +205,6 @@ export function InfallingRocks() {
         frustumCulled={false}
         visible={false}
       />
-      {/* The disk's own light on the rocks around it. */}
-      <pointLight color={palette.accent} intensity={26} distance={16} decay={1.6} />
     </>
   );
 }

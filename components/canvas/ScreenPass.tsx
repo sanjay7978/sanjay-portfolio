@@ -20,6 +20,7 @@ import {
 import { useDisposable } from "@/lib/dispose";
 import { fxState, lensAmount } from "@/lib/effects";
 import { enter, post } from "@/lib/motion";
+import { isOff } from "@/lib/perf";
 import { portalAmounts, portalState } from "@/lib/portal";
 import { scrollState, useApp } from "@/lib/store";
 import { palette } from "@/lib/tokens";
@@ -108,10 +109,20 @@ class ScreenResources {
     this.scene.add(this.quad);
   }
 
-  resize(width: number, height: number) {
+  resize(width: number, height: number, pixelRatio: number, low: boolean) {
+    // At a high pixel ratio the extra pixels already smooth the edges, so
+    // multisampling would cost bandwidth for nothing. The low tier draws
+    // off-screen only for the portal, the black hole and the jump, and
+    // cannot afford it there either.
+    const samples = pixelRatio >= 1.5 || low ? 0 : 2;
+    if (this.target.samples !== samples) {
+      this.target.dispose();
+      this.target.samples = samples;
+    }
     if (this.target.width === width && this.target.height === height) return;
     this.target.setSize(width, height);
-    this.front.setSize(width, height);
+    // The disk's near half is glow; half resolution is enough for it.
+    this.front.setSize(Math.max(2, Math.round(width / 2)), Math.max(2, Math.round(height / 2)));
     const w = Math.max(2, Math.round(width * BLOOM_SCALE));
     const h = Math.max(2, Math.round(height * BLOOM_SCALE));
     this.bloomA.setSize(w, h);
@@ -174,7 +185,7 @@ class ScreenResources {
     u.uLens.value = p.hole.lens;
     if (p.hole.lens <= 0.001) u.uFront.value = 0;
     u.uHyper.value = p.hyper;
-    u.uBloom.value = post.bloom * p.finish;
+    u.uBloom.value = isOff("bloom") ? 0 : post.bloom * p.finish;
     u.uVignette.value = post.vignette * p.finish;
     u.uGrain.value = post.grain * p.finish;
     u.uChroma.value = p.chroma;
@@ -215,8 +226,8 @@ export function ScreenPass() {
     const t = portalState.t;
     const lens = lensAmount(scrollState.progress);
     const hyper = app.reducedMotion ? 0 : fxState.hyper;
-    const finish = app.tier === "low" ? 0 : 1;
-    if (finish === 0 && t <= 0.0005 && lens <= 0.001 && hyper <= 0.001) {
+    const finish = app.tier === "low" || isOff("post") ? 0 : 1;
+    if (isOff("post") || (finish === 0 && t <= 0.0005 && lens <= 0.001 && hyper <= 0.001)) {
       gl.setRenderTarget(null);
       gl.render(scene, camera);
       return;
@@ -224,11 +235,11 @@ export function ScreenPass() {
 
     const r = pass.current;
     gl.getDrawingBufferSize(size);
-    r.resize(size.x, size.y);
+    r.resize(size.x, size.y, gl.getPixelRatio(), app.tier === "low");
     gl.setRenderTarget(r.target);
     gl.render(scene, camera);
-    if (finish > 0) r.renderBloom(gl);
-    if (lens > 0.001) r.renderFront(gl, scene, camera);
+    if (finish > 0 && !isOff("bloom")) r.renderBloom(gl);
+    if (lens > 0.001 && !isOff("front")) r.renderFront(gl, scene, camera);
 
     const { warp, dim } = portalAmounts(t);
     origin.set(...nodePosition(portalState.nodeIndex)).project(camera);
