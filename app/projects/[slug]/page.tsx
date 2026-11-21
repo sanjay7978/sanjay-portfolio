@@ -65,7 +65,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
   ];
 
   return (
-    <article className="project-page" aria-labelledby="project-title">
+    <article className="project-page" aria-labelledby="project-title" data-read>
       <p className="project-page-back">
         <PortalLink href={`/#${project.slug}`} direction="out" className="link">
           {ui.project.back}

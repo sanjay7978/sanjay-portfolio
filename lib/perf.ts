@@ -24,7 +24,8 @@ export type PerfPart =
   | "gas"
   | "dof"
   | "haze"
-  | "shafts";
+  | "shafts"
+  | "touch";
 
 export const perfFlags = {
   stats: params.has("stats"),

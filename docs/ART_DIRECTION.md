@@ -176,3 +176,10 @@ Each project's piece now stands on a monument in the same language as the core: 
 - **The camera has a focus.** What it looks at is sharp; near rocks go soft, the far field a little. Inside a project the focus pulls onto the monument, and the monument and its screenshot stay sharp. Glow (particles, node light, dust, the disk) is never blurred by depth of field: dust in front of the lens spreads into soft discs instead. The corners of the frame soften slightly, like a real lens.
 - **Light shafts only from a source.** The core in the hero and the disk at the hole stream faint shafts; nothing else does.
 - **High and mid tiers only.** The low tier keeps the plain distance fog. Strengths live in `focus`, `haze` and `shafts` in `lib/motion.ts`.
+
+## Addendum (2026-11-21): a world that answers back (Plan 4)
+
+- **Everything large responds to the pointer, quietly.** The core can be turned by hand and swings back on a spring; rocks ease away from the pointer; inside a project the monument turns a few degrees toward the visitor. None of it is a game: small movements, always returning to rest. Reduced motion turns all of it off.
+- **Scroll has weight.** The camera runs a little past each stop and settles back; at speed, dust streaks.
+- **The cursor says what is possible:** "Drag" on the core, "Enter" on a monument, a thin caret over text to read.
+- **Sound is a place, not a soundtrack.** Each scene has its own bed (warm drone, thin air, shimmer, low pressure), close things are heard from their side, and the fly-in has its own rise and close. Off by default. If it is not clearly good to a human ear, the site ships silent.

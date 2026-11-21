@@ -27,6 +27,8 @@ interface AppState {
   lost: boolean;
   /** Sound is off until the visitor turns it on. */
   sound: boolean;
+  /** What the custom cursor offers besides links and project nodes: the hero core can be turned. */
+  cursorHint: "drag" | "dragging" | null;
   setMode: (mode: Mode) => void;
   setReducedMotion: (value: boolean) => void;
   setTier: (tier: Tier) => void;
@@ -38,6 +40,7 @@ interface AppState {
   setHyperspace: (on: boolean) => void;
   setLost: (on: boolean) => void;
   setSound: (on: boolean) => void;
+  setCursorHint: (hint: "drag" | "dragging" | null) => void;
   markLoaded: (part: LoadPart) => void;
   finishLoader: () => void;
 }
@@ -55,6 +58,7 @@ export const useApp = create<AppState>((set) => ({
   hyperspace: false,
   lost: false,
   sound: false,
+  cursorHint: null,
   setMode: (mode) => set({ mode }),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),
   setTier: (tier) => set({ tier }),
@@ -66,6 +70,7 @@ export const useApp = create<AppState>((set) => ({
   setHyperspace: (hyperspace) => set({ hyperspace }),
   setLost: (lost) => set({ lost }),
   setSound: (sound) => set({ sound }),
+  setCursorHint: (cursorHint) => set({ cursorHint }),
   markLoaded: (part) => set((s) => ({ loader: { ...s.loader, [part]: true } })),
   finishLoader: () => set((s) => ({ loader: { ...s.loader, done: true } })),
 }));

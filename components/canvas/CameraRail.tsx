@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import { fxState } from "@/lib/effects";
-import { cssEase, damp, dampFactor, dur, enter, focus } from "@/lib/motion";
+import { cssEase, damp, dampFactor, dur, enter, focus, weight } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
 import { portalState } from "@/lib/portal";
@@ -47,6 +47,10 @@ export function CameraRail() {
     inside: new Vector3(),
     aim: new Vector3(),
     rest: -1,
+    /** The camera's velocity along its spring, world units per second. */
+    velocity: new Vector3(),
+    pull: new Vector3(),
+    last: new Vector3(),
   });
 
   useFrame((frame, delta) => {
@@ -100,8 +104,26 @@ export function CameraRail() {
     s.targetPosition.y += s.parallax.y;
 
     const k = reducedMotion || !s.ready ? 1 : dampFactor(damp.camera, dt);
-    camera.position.lerp(s.targetPosition, k);
+    s.last.copy(camera.position);
+    if (k === 1 || camera.position.distanceTo(s.targetPosition) > weight.snap) {
+      // A jump (or reduced motion): ease, with no spring to overshoot.
+      camera.position.lerp(s.targetPosition, k);
+      s.velocity.set(0, 0, 0);
+    } else {
+      // Weight: a spring that runs a little past each stop and settles back.
+      s.pull.subVectors(s.targetPosition, camera.position).multiplyScalar(weight.stiffness);
+      s.velocity.addScaledVector(s.pull.addScaledVector(s.velocity, -weight.damping), dt);
+      camera.position.addScaledVector(s.velocity, dt);
+    }
     s.look.lerp(s.targetLook, k);
+    // For the dust's streaks: how fast the camera is really moving.
+    const v = fxState.velocity;
+    if (dt > 0) {
+      const vk = dampFactor(12, dt);
+      v.x += ((camera.position.x - s.last.x) / dt - v.x) * vk;
+      v.y += ((camera.position.y - s.last.y) / dt - v.y) * vk;
+      v.z += ((camera.position.z - s.last.z) / dt - v.z) * vk;
+    }
     camera.lookAt(s.look);
 
     // Depth of field keeps what the camera looks at sharp: inside a project,

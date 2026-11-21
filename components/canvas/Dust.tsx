@@ -10,9 +10,10 @@ import {
   type Points,
   type ShaderMaterial,
   Vector2,
+  Vector3,
 } from "three";
 import { fxState } from "@/lib/effects";
-import { focus } from "@/lib/motion";
+import { focus, streak } from "@/lib/motion";
 import { isOff } from "@/lib/perf";
 import { useApp } from "@/lib/store";
 import { palette } from "@/lib/tokens";
@@ -25,14 +26,24 @@ const COUNT = { high: 2400, mid: 1800, low: 900 };
 // glow, so depth of field never blurs it: out of focus, each speck spreads
 // into a soft disc itself and dims as it spreads, as dust in front of a
 // real lens does. Same blur rule as shaders/lib/focus.glsl, in pixels.
+// Travel stretches each speck into a streak: the speck is projected where it
+// was uStreak seconds ago (p + v * time, v the camera velocity) and the sprite
+// is centred on the midpoint of that screen segment, so it holds a capsule.
 const VERTEX = `
 uniform float uScale;
 uniform float uFocus;
 uniform vec2 uAperture;  // pixels of blur per unit of (distance - focus) / distance: in front, behind
 uniform float uBand;
 uniform float uMaxBlur;  // pixels
+uniform vec3 uVelocity;  // camera velocity, world units per second
+uniform float uStreak;   // seconds of travel to draw, 0 for none
+uniform vec2 uBuffer;    // drawing buffer size, pixels
+uniform float uMaxStreak; // pixels
 varying float vAlpha;
 varying float vSoft;
+varying vec2 vDir;       // screen direction of the streak, y up
+varying float vBase;     // the speck's own size, pixels
+varying float vLen;      // streak length, pixels
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float depth = -mv.z;
@@ -40,18 +51,52 @@ void main() {
   float off = depth - uFocus;
   float outside = max(abs(off) - uBand * uFocus, 0.0) / max(depth, 0.1);
   float blur = min(outside * (off < 0.0 ? uAperture.x : uAperture.y), uMaxBlur);
-  float size = sharp + blur;
-  vSoft = blur / size;
-  vAlpha = smoothstep(0.8, 2.6, depth) * (1.0 - smoothstep(8.0, 34.0, depth)) * sharp / size;
+  float base = sharp + blur;
+  vec4 clip = projectionMatrix * mv;
+  float len = 0.0;
+  vec2 dir = vec2(1.0, 0.0);
+  if (uStreak > 0.0) {
+    vec4 clip1 = projectionMatrix * (modelViewMatrix * vec4(position + uVelocity * uStreak, 1.0));
+    if (clip1.w > 0.05 && clip.w > 0.05) {
+      vec2 delta = (clip1.xy / clip1.w - clip.xy / clip.w) * 0.5 * uBuffer;
+      float raw = length(delta);
+      len = min(min(raw, uMaxStreak), 96.0 - base);
+      if (len < 0.5) len = 0.0;
+      else {
+        dir = delta / raw;
+        // Centre the sprite on the middle of the streak.
+        clip.xy += dir * (len * 0.5) / (0.5 * uBuffer) * clip.w;
+      }
+    }
+  }
+  float size = base + len;
+  vSoft = blur / base;
+  float keep = len > 0.0 ? max(0.25, 3.14159 * base / (3.14159 * base + 4.0 * len)) : 1.0;
+  vAlpha = smoothstep(0.8, 2.6, depth) * (1.0 - smoothstep(8.0, 34.0, depth)) * sharp / base * keep;
+  vDir = dir;
+  vBase = base;
+  vLen = len;
   gl_PointSize = size;
-  gl_Position = projectionMatrix * mv;
+  gl_Position = clip;
 }`;
 const FRAGMENT = `
 uniform vec3 uColor;
 varying float vAlpha;
 varying float vSoft;
+varying vec2 vDir;
+varying float vBase;
+varying float vLen;
 void main() {
-  float d = length(gl_PointCoord - 0.5);
+  float d;
+  if (vLen > 0.0) {
+    // Capsule: distance to the streak's segment, in units of the speck's size.
+    vec2 p = (gl_PointCoord - 0.5) * vec2(1.0, -1.0) * (vBase + vLen);
+    float along = dot(p, vDir);
+    float across = p.x * vDir.y - p.y * vDir.x;
+    d = length(vec2(max(abs(along) - 0.5 * vLen, 0.0), across)) / vBase;
+  } else {
+    d = length(gl_PointCoord - 0.5);
+  }
   float a = (1.0 - smoothstep(mix(0.3, 0.1, vSoft), 0.5, d)) * vAlpha * 0.55;
   if (a < 0.003) discard;
   gl_FragColor = vec4(uColor, a);
@@ -91,6 +136,10 @@ export function Dust() {
       uAperture: { value: new Vector2() },
       uBand: { value: focus.band },
       uMaxBlur: { value: 0 },
+      uVelocity: { value: new Vector3() },
+      uStreak: { value: 0 },
+      uBuffer: { value: new Vector2(1, 1) },
+      uMaxStreak: { value: 0 },
     }),
     [],
   );
@@ -110,6 +159,12 @@ export function Dust() {
     u.uBand.value = fxState.band;
     u.uAperture.value.set(focus.near * blur, focus.far * blur);
     u.uMaxBlur.value = focus.maxBlur * height;
+    const v = fxState.velocity;
+    const moving = !app.reducedMotion && v.x * v.x + v.y * v.y + v.z * v.z > 0.01;
+    u.uStreak.value = moving ? streak.time : 0;
+    u.uVelocity.value.set(v.x, v.y, v.z);
+    u.uBuffer.value.set(frame.gl.domElement.width, height);
+    u.uMaxStreak.value = streak.max * frame.gl.getPixelRatio();
   });
 
   return (

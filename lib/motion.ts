@@ -1,3 +1,5 @@
+import type { SceneId } from "./ranges";
+
 // Motion tokens. Every easing and duration on the site comes from this file.
 
 /** GSAP ease names. */
@@ -178,7 +180,69 @@ export const sound = {
   fadeOut: 0.25,
   cutoff: 240,
   cutoffRange: 900,
+  /**
+   * Each bed layer's level at 1 in `soundBeds`, set from offline renders
+   * (`?debug`, renderTour): a layer at its loudest scene sits near -22 dB RMS,
+   * the hole's pressure a little louder.
+   */
+  drone: 0.11,
+  air: 0.85,
+  pressure: 0.105,
+  shimmer: 0.07,
+  /** Time constant (s) of the cross-fade from one scene's bed to the next. */
+  glide: 1.2,
 } as const;
+
+/**
+ * The sound bed per scene, so a visitor can tell where they are with their
+ * eyes closed: layer levels 0..1, the drone's low-pass (Hz) and its pitch
+ * (times its root, A2). The signal is a warm drone, the corridor thin air,
+ * the skills graph a high shimmer, the hole low pressure. `inside` is the
+ * bed inside a project: quieter and closed in, like a room.
+ */
+type Bed = { drone: number; air: number; pressure: number; shimmer: number; cutoff: number; pitch: number };
+export const soundBeds: Record<SceneId | "inside", Bed> = {
+  hero: { drone: 1, air: 0.12, pressure: 0, shimmer: 0.25, cutoff: 260, pitch: 1 },
+  about: { drone: 0.85, air: 0.25, pressure: 0, shimmer: 0.5, cutoff: 420, pitch: 1 },
+  beat: { drone: 0.3, air: 0.85, pressure: 0, shimmer: 0, cutoff: 200, pitch: 1 },
+  projects: { drone: 0.45, air: 0.6, pressure: 0, shimmer: 0.1, cutoff: 230, pitch: 1 },
+  skills: { drone: 0.6, air: 0.3, pressure: 0, shimmer: 0.75, cutoff: 320, pitch: 1.122 },
+  journey: { drone: 0.6, air: 0.45, pressure: 0.05, shimmer: 0.4, cutoff: 280, pitch: 1.122 },
+  dark: { drone: 0.4, air: 0.25, pressure: 0.6, shimmer: 0, cutoff: 180, pitch: 0.84 },
+  contact: { drone: 0.3, air: 0.1, pressure: 1, shimmer: 0.1, cutoff: 160, pitch: 0.75 },
+  inside: { drone: 0.5, air: 0.15, pressure: 0, shimmer: 0.2, cutoff: 170, pitch: 1 },
+};
+
+/**
+ * Plan 4: the world answers the pointer. Reduced motion turns every drag,
+ * drift, spring and overshoot off.
+ */
+export const touch = {
+  /** Dragging the hero core: radians per CSS pixel, the most it turns, and the spring that brings it back (a little past rest, then still). */
+  coreDrag: 0.008,
+  coreMax: 1.6,
+  coreSpring: { stiffness: 42, damping: 6.5 },
+  /** Rocks whose edge is within this many CSS pixels of the pointer drift away by up to `rockPush` world units, and return at `rockReturn` per second. */
+  rockReach: 140,
+  rockPush: 0.4,
+  rockReturn: 2.5,
+  /** A rock passing the camera closer than this (world units) is heard from its side. */
+  passReach: 3.2,
+  /** Inside a project the monument turns toward the pointer by up to this much (radians), at this rate per second. */
+  monumentYaw: 0.08,
+  monumentPitch: 0.045,
+  monumentRate: 2.5,
+} as const;
+
+/**
+ * Scroll with weight: the camera follows the rail on a spring that runs a
+ * little past each stop and settles (damping ratio about 0.6). Further than
+ * `snap` world units from its target (a jump), it eases instead.
+ */
+export const weight = { stiffness: 24, damping: 5.9, snap: 8 } as const;
+
+/** Dust streaks with the camera's speed: the distance each speck travels on screen in `time` seconds, at most `max` CSS pixels. */
+export const streak = { time: 0.045, max: 60 } as const;
 
 /** Magnetic elements: how close the mouse must be (px) and how far they follow. */
 export const magnet = { radius: 320, pull: 0.16 } as const;

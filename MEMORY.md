@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 3 done (2026-11-21) once this PR (`plan3-atmosphere`) is merged: lit haze, depth of field, light shafts and a softer lens, on the high and mid tiers. Plans 1 and 2 are merged (#16-#18); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
+- **Phase:** Plan 4 done (2026-11-21) once this PR (`plan4-interaction`) is merged: sound designed per scene (kept by Sanjay after the offline tour), the core turns by hand, rocks drift from the pointer, monuments notice the visitor, scroll with weight, dust streaks, cursor states, a vibration tick on phones. Plans 1-3 are merged (#16-#19); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and sound; needs Sanjay to listen) or Plan 5 (content; needs his projects, bio, contact, bug stories). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone, now more useful since Plan 3 adds per-pixel work), the four missing projects, bio/contact/resume, bug stories, the sound, the Vercel import. Models: `npm run models` (Blender 5.3); measure with `npm run perf` / `npm run perf:scan` on port 3210 (`--variants=dof+haze+shafts` for Plan 3's cost). No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his projects, bio, contact, bug stories) or Plan 6 (ship). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the Vercel import. Measure with `npm run perf` / `npm run perf:scan` on port 3210; sound with `node scripts/sound-check.mjs`. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -33,6 +33,7 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 - [x] Plan 2: hand-made models. Machined core (PR #17) and seven project monuments; the plinths are the grounds
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 - [x] Plan 3: air and lens. Glow drawn apart over shared depth, depth of field, lit haze, light shafts, soft corners
+- [x] Plan 4: interaction and sound. Sanjay kept the sound after the offline tour (2026-11-21)
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -111,6 +112,9 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 | 2026-11-21 | Haze is computed exactly along each ray around up to four light sources, not ray-marched | No banding, a few texture reads; light glow is cut by solids in front |
 | 2026-11-21 | Haze colour is warm white with little accent; the accent stays under 5% | Ember-coloured haze turned whole frames red |
 | 2026-11-21 | Solid and glow targets use R11G11B10F (4 bytes a pixel) where not multisampled | Halved the split's memory traffic; at retina the split went from +2 ms to under +1 |
+| 2026-11-21 | Sound beds per scene (drone, air, pressure, shimmer), set from offline measurements, root at A2; kept by Sanjay | A1 put the whole drone below 150 Hz, which laptop speakers cannot play. The sound module loads only when sound is turned on |
+| 2026-11-21 | The camera follows the rail on a spring (damping ratio ~0.6) instead of easing | Scroll with weight: a small run past each stop and a settle. Jumps over 8 units still ease |
+| 2026-11-21 | Core drag is mouse only; rocks react to fine pointers only; the monument also follows phone tilt | A finger on the core or the field must still scroll the page |
 
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
@@ -140,6 +144,7 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 | Plan 1 | Frame cost on the M3 with Chrome's frame limit off (`npm run perf`): high at retina 3.4-4.7 ms per frame (inside a project 6.2, p95 at most 7.5); high at 1x 2.0-2.8; mid at 1.5x 2.2-3.6; low at 1x 1.4-2.3. Before: high at retina 10-15 ms, p95 up to 32 | not measured on a real integrated GPU. Chrome's software renderer (far slower than any GPU), low tier: 1.4-11 ms to the journey, 28-33 ms at the approach and hole | not measured on a device | 240 ms (loader text); loader ends 2.29 s throttled (9 Mbps, 60 ms, CPU 4x), was 2.16 | 224 KB (3D chunk 270) | 10-23 | First-visit scroll (`npm run perf:scan`): frames over 50 ms went from 11 (up to 396 ms) to 0-1, plus one 55-62 ms frame as the loader ends. M9-M13 rows above say "not valid": the cause was the MCP browsers' profiles capping at 30 fps, not the site |
 | Plan 2a | M3, frame limit off: hero 4.5 ms at retina on high (4.0 with the rock core), dive 4.3; low tier 2.0 / 1.9 | not measured | not measured on a device | not re-measured | unchanged (models load after the page) | 13 at the hero | Core: 6 x 11,880 triangles in one instanced draw. Models: core plate 198 KB + 56 KB AO, replacing the 438 KB rock core. First-visit scroll: 0 frames over 50 ms in three runs. |
 | Plan 2b | M3, frame limit off: a project at retina 3.9 ms on high (4.2 before), inside a project 6.9; low tier 1.4 | not measured | not measured on a device | not re-measured | unchanged | 19 at a project | Monuments: 3,400-9,600 triangles each, 71-204 KB meshes (830 KB) + 6-60 KB AO maps, lazy. First-visit scroll: 0 frames over 50 ms in two runs. |
+| Plan 4 | M3, frame limit off: unchanged from Plan 3 (retina hero 4.8 ms, a project 4.7, hole 5.6, inside 6.7) | not measured | not measured on a device | not re-measured | 223.6 KB (sound code no longer in the first load) | unchanged | First-visit scan: 0 and 3 frames over 50 ms (51-55 ms, at load and at 0.314, as on `main`). Sound beds -17.7 to -22 dB RMS per scene, -26 inside a project, peaks under -6 dB. |
 | Plan 3 | M3, frame limit off: high at retina 3.9-5.5 ms (2.8-4.9 with `off=dof,haze,shafts`), inside a project 6.7; high at 1x 2.5-3.4; mid at 1.5x 1.9-5.0 (noisy); portal fly-in 5.4-8.9 at retina (+0.5-1) | not measured | not measured on a device | not re-measured | unchanged | 15-27 (6 more full-screen passes) | Split + DOF first cost ~2 ms at retina; haze + shafts 0.1-0.4. Compact float targets brought the net cost of Plan 3 to ~0.4-0.8 ms. First-visit scan: a 60 ms frame at 0.314 in every run, on `main` too (not Plan 3). Low tier unchanged: 51 programs from the start. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
@@ -154,7 +159,6 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 ## Known issues / TODO
 - [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
 - [ ] Every project lacks problem / solution / results / tech / hardest bug / "what I'd do differently"; NIDS has no one-liner. Bio and one-liner missing. M3 and M4 will show placeholders until filled.
-- [x] Git repo and private GitHub repo created. Workflow: one branch + PR per milestone, Sanjay merges.
 
 - [ ] Console warning `THREE.Clock deprecated` comes from R3F 9 internals, not our code.
 - [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
@@ -165,7 +169,7 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 - [ ] Phone tilt parallax (with the iOS permission prompt on first touch) is written but has never run on a device.
 - [ ] WebGL context-loss fallback (switch to plain mode) is written but untested: could not trigger a real loss.
 - [ ] Measurements come from a renderer debug hook (`?debug`) read through Playwright, not the three.js devtools extension. `?tier=low|mid|high` forces a tier.
-- [ ] SOUND IS UNHEARD: built and wired, but never listened to. Levels, the drone's character and the UI blips need a human ear.
+- [ ] Sound: Sanjay chose to keep it after the offline tour of the beds (`.cache/sound-tour.wav`, 2026-11-21). The one-shot cues (rock passes, monument notes, the fly-in and its chord) are not in that tour and have not been heard in the running site.
 - [ ] Copy-email and the mailto headline are untested with a real address: email is `[ADD]`, so both render as placeholders.
 - [ ] The lensed disk does not arc over the top of the hole (the film look); it reads as a flat band crossing a black disc with a ring.
 - [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
@@ -182,7 +186,6 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 - [ ] `THREE.Clock` deprecation warning in the console (from three 0.187 via R3F); harmless, not ours to fix yet.
 - [ ] An unknown URL under `/projects/` shows the 404 over empty space, as intended, but returns through a normal link, not the portal.
 
-- [x] M9-M14 frame rate was unmeasured (MCP browsers capped at 30 fps). Measured in Plan 1 with `scripts/perf-audit.mjs`.
 - [ ] Plan 1 device table is empty: needs Sanjay's laptop and phone with `/?stats`.
 - [ ] One frame of 55-62 ms as the loader ends (the whole page restyles when `data-loading` is removed, under the shatter flash). Left as is.
 - [ ] Do not use `EXT_disjoint_timer_query_webgl2` on Macs: ANGLE Metal reports GPU times larger than the whole frame. The guard uses a fence instead.
@@ -205,7 +208,6 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 
 - [ ] In `next dev` the console shows `GL_INVALID_VALUE: glGetProgramiv` warnings (seen from Sanjay's dev server tab); not seen in the production build. Probably StrictMode's double mount disposing a program mid-compile.
 - [ ] The disk's near arc still does not cross in front of the hole (the screen pass forces the shadow black).
-- [x] Fixed in M11: headline over the rock, grey dust square in the dive, router off the right edge, faint prism, duplicate rock loads.
 
 - [ ] Inside the router project, one bright rod runs under the page text; legible, but busy.
 - [ ] The empty-frame audit (`scripts/gap-audit.mjs`) needs Playwright and `?debug`; it was run through the Playwright tool at 1440 only, in 1% steps rather than 0.5%.
@@ -213,7 +215,6 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 
 - [ ] On a phone the disk's bright band now crosses the orbiting links inside the hole; they stay legible but compete with it.
 - [ ] The crossing joins the lensed disk at the photon ring with a visible step; the ring's glow mostly hides it.
-- [x] Fixed in M13: the disk's near arc now crosses in front of the hole.
 
 - [ ] The GitHub links for Credit Risk Engine, DevPulse and CDC Mail Tracker point at private repositories and will 404 for visitors.
 - [ ] Hovering a project logs a Next.js "preloaded but not used" warning for the project page's stylesheet; harmless.
@@ -225,8 +226,12 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 - [ ] Particles behind a blurred near rock are cut at the rock's sharp outline, inside its soft edge.
 - [ ] R11G11B10F targets are untested off Apple GPUs; if a GPU cannot draw to them, `ScreenResources.compact` is the switch.
 - [ ] At the black hole on a tall screen the haze fills much of the frame; legible, but warmer than on a wide one.
+- [ ] Vibration on entering a project works only where `navigator.vibrate` exists (Android Chrome, not iPhone); never felt on a device.
+- [ ] The core's drag and the rock drift were driven by a scripted mouse, not a hand; the spring's feel needs a human check.
+- [ ] Particles orbiting the core do not follow it when it is turned by hand.
 
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-11-21: chose Plan 4 (interaction) after Plan 3; after the sound tour, chose to keep the sound.
 - 2026-11-21: said "next" after merging Plan 2, so Plan 3 was built.
 - 2026-11-21: skipped the Plan 1 device test for now and went to Plan 2. Chose the machined core, Homebrew-installed Blender, and Claude scripting the models.
 - 2026-11-16: asked what would make the portfolio much better, chose "make each node about the project", and approved using text, results and screenshots from his private repos on the public site.
@@ -235,11 +240,9 @@ Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and so
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
 ## Session log (one line per session)
-- 2026-11-14 to 2026-11-15 (summary): kit created; PLAN and ART_DIRECTION approved (Ember palette, Clash Display + JetBrains Mono); M1-M8 built and merged as PRs #1-#9 (foundation, particles, about, projects and portal, skills and journey, black hole, polish, SEO); Sanjay asked for igloo.inc-level realism and chose the physical universe; M9-M11 built (scanned rocks and lights, solid nodes, black-hole gas and orbiting rocks); M9-M10 merged as PRs #10-#11.
-- 2026-11-16: M11 merged as PR #12. Plan for M12/M13 approved in plan mode. M12: camera path into the node with FOV swell, node growth, directional dim, project page laid beside the node (above it on phones), next-project as a client navigation; empty-frame audit; asteroid field from the dive to the hole; approach replaces the dark; steel rail and rings for the journey; overlapped text cross-fades. Screenshots in docs/shots/m12/.
-- 2026-11-16: M12 merged as PR #13. M13: front-layer pass for the disk over the hole (particles and gas), `Shards.tsx` (42 instanced pieces of rock-c with cooling veins), per-instance rock tint, pebble swarm, cool rim light. Screenshots in docs/shots/m13/.
-- 2026-11-16: M13 merged as PR #14. M14: read Sanjay's GitHub; real content and headline numbers for Credit Risk Engine, DevPulse and CDC Mail Tracker from their READMEs; screenshots as framed panels inside the nodes (`ScreenPanel.tsx`); DevPulse front trace fed by `getPulse` through `PulseFeed`/`PulseBridge`; metrics strip on project pages. Screenshots in docs/shots/m14/.
+- 2026-11-14 to 2026-11-16 (summary): kit created; PLAN and ART_DIRECTION approved (Ember palette, Clash Display + JetBrains Mono); M1-M8 built and merged as PRs #1-#9 (foundation, particles, about, projects and portal, skills and journey, black hole, polish, SEO); Sanjay asked for igloo.inc-level realism and chose the physical universe; M9-M11 built (scanned rocks and lights, solid nodes, black-hole gas and orbiting rocks); M9-M10 merged as PRs #10-#11. On 2026-11-16: M11-M13 merged as PRs #12-#14 (fly-in camera path, project page beside the node, empty-frame audit, asteroid corridor, disk front pass, shards, pebbles); M14 brought real content and screenshots for three projects from their READMEs.
 - 2026-11-21: M14 merged as PR #15. Wrote docs/plans (six plans to match and beat igloo.inc). Plan 1: found the 30 fps cap was the MCP browsers, not the site; added `FrameProbe` (?stats, slow-frame log, fence-checked guard), `?off=` switches, `scripts/perf-audit.mjs`; fixed compile-on-first-sight freezes, light-count and instance-colour recompiles; canvas MSAA off; culled and simplified rocks; half-res front pass. Screenshots in docs/shots/plan1/.
 - 2026-11-21: Plan 1 merged as PR #16. Plan 2 part A: installed Blender 5.3; `scripts/blender/machined_core.py` (plate: spherized-cube face, grooves, fastener holes via booleans, bevel, weighted normals, smart UV, AO bake, compact export) and `scripts/build-models.mjs`; `MachinedCore.tsx` (instanced plates, molten centre, gimbal rings, assemble and open animation); removed the rock core and shards. Screenshots in docs/shots/plan2/.
 - 2026-11-21: Plan 2 part A merged as PR #17. Part B/C: `scripts/blender/common.py` (shared helpers; the core's export is byte-identical through it), `scripts/blender/monuments.py` (plinths, engraved numbers, inlays, seven mounts, stand-ins for the bake), `components/models/useModel.ts`, `components/nodes/Monument.tsx` (lazy, compile-gated, inlay driven by NodeShell); removed the packet hosts and the pulse bed. Screenshots in docs/shots/plan2b/.
 - 2026-11-21: Plan 2 B/C merged as PR #18. Plan 3: glow layer by material over a shared depth texture (`glowLayer.ts`, `ScreenResources.ts`, `screenMaterials.ts`), depth of field (prefilter, gather, tent; `lib/focus.glsl`), exact-integral haze with a 32³ noise texture, shafts masked to their source, soft corners; dust defocuses itself; compact float targets; `perf-audit` variants joined with `+`. Screenshots in docs/shots/plan3/.
+- 2026-11-21: Plan 3 merged as PR #19. Plan 4: sound beds per scene with offline measurement (`lib/audio.ts`, `sfx.ts`, `audioRig.ts`, `scripts/sound-check.mjs`), positional cues, fly-in rise and settle, compressor and hidden-tab fade; core drag on a spring (`coreDrag.ts`), rocks drifting from the pointer and pass-by cues (`rockTouch.ts`, by a helper agent), monument tilt, camera spring, dust streaks (helper agent), cursor states, haptics. Screenshots in docs/shots/plan4/.
