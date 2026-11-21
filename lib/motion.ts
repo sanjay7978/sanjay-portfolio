@@ -81,6 +81,23 @@ export const expoOut = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 export const dampFactor = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
+/** The machined core: its plates lock together after the shatter and part as the camera dives in. */
+export const coreMotion = {
+  /** Radians per second about the line to the camera. */
+  spin: 0.07,
+  /** How far out (in core radii) the plates start before locking together, and their tilt. */
+  assembleReach: 0.9,
+  assembleSwing: 0.35,
+  /** How far they travel and tilt as the core opens. */
+  openReach: 2.3,
+  openSwing: 0.75,
+  /** Delay between plates, and for the three facing away, as shares of the dive. */
+  stagger: 0.07,
+  backDelay: 0.16,
+  /** Share of the dive each plate takes to open. */
+  openSpan: 0.5,
+} as const;
+
 /** Entering a project: the camera flies into the node and stays there. */
 export const enter = {
   /** Seconds for the whole flight. */

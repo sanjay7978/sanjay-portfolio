@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useThree, type RootState } from "@react-three/fiber";
 import { HalfFloatType, type Material, type Texture, WebGLRenderTarget } from "three";
-import { onPrewarmRequest } from "@/lib/prewarm";
+import { setPrewarmRunner } from "@/lib/prewarm";
 import { useApp } from "@/lib/store";
 
 const TEXTURE_SLOTS = ["map", "normalMap", "aoMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap"];
@@ -63,8 +63,8 @@ export function CompileGate() {
 
   useEffect(() => {
     let alive = true;
-    let timer = 0;
     const run = () => {
+      if (!alive) return Promise.resolve();
       uploadTextures(gl, scene);
       // Mid and high draw the scene off-screen (ScreenPass). Low draws to the
       // screen, and off-screen only for the portal, the black hole and the jump.
@@ -75,16 +75,10 @@ export function CompileGate() {
     void run().then(() => {
       if (alive) useApp.getState().markLoaded("compile");
     });
-    const unsubscribe = onPrewarmRequest(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (alive) void run();
-      }, 120);
-    });
+    setPrewarmRunner(run);
     return () => {
       alive = false;
-      window.clearTimeout(timer);
-      unsubscribe();
+      setPrewarmRunner(null);
     };
   }, [gl, scene, camera, tier]);
 

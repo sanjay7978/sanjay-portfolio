@@ -151,3 +151,12 @@ Both asked for by Sanjay.
 - **Silence is out.** The storyboard's two empty frames are replaced: the beat keeps its line of type but rocks drift through it; the dark is the approach, with the hole visible far off and growing. Every frame of the scroll should have either lit geometry or text; `scripts/gap-audit.mjs` checks this.
 - **Journey:** the beam of light runs along a steel rail with a ring at each milestone.
 - **Black hole (M13):** the near half of the disk passes in front of the shadow, as in real images. **Dive (M13):** the core breaks into scanned pieces with cooling veins that fly outward, clear of the camera's path. **Asteroids (M13):** no two the same grey; pebbles near the camera's path give parallax; a cool rim light keeps shadow sides readable.
+
+## Addendum (2026-11-21): the machined core
+
+Chosen by Sanjay for Plan 2. The hero's heart is no longer a scanned rock.
+
+- **Form:** a sphere made of six machined plates (a spherized cube) in dark gunmetal. Each plate has two engraved grooves following its edge, four fastener holes and bevelled edges that catch the key light. The cube's corner faces the camera, so the hero shows a three-way seam.
+- **Light:** ember light leaks through the seams from a white-hot centre. The centre is warm white, cooling to ember only at its rim, so the accent stays a thin line.
+- **Motion:** the plates lock together after the name shatters into the orb. Scrolling into About, they part like a precision instrument opening (front three first, tilting away from the camera's path); the centre shrinks to the point where the synapse filaments begin. Values in `coreMotion` (`lib/motion.ts`).
+- **Not copied from igloo.inc:** no ice blocks, no exploding pieces; one instrument opening along its seams.

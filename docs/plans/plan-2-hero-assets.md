@@ -32,3 +32,18 @@ A visitor who has seen igloo.inc would say the objects here look made for this s
 
 ## Risk
 This is the one plan that depends on modelling skill. Budget several sessions for the core alone, and accept a simpler monument family if time runs short. Download weight must stay under about 4 MB for all models.
+
+---
+
+## Status (2026-11-21): part A done (pipeline and the hero core)
+
+Sanjay chose the **machined core**, scripted in Blender by Claude.
+
+- **Pipeline:** Blender 5.3 installed with Homebrew. `scripts/blender/machined_core.py` builds, bevels, unwraps, bakes and exports; `scripts/build-models.mjs` (`npm run models`) runs it and converts the baked map. A run takes under a minute (a few minutes the first time).
+- **The core:** one plate (9,355 vertices, 11,880 triangles; 198 KB, plus a 56 KB occlusion map) drawn six times as one instanced draw call, around a molten centre and two gimbal rings. It replaces the scanned rock core (438 KB) and the dive's rock shards.
+- **Cost on the M3:** hero 4.5 ms per frame at retina on high (was 4.0 with the rock), 2.0 ms on low. First-visit scroll: no frames over 50 ms in three runs (the core stays hidden until its shaders are compiled).
+- Preview render: `docs/shots/plan2/blender-preview.jpg`; site frames in `docs/shots/plan2/`.
+
+### Still to do
+- **Part B, the seven monuments:** one plinth-and-frame family with a centrepiece per project, built the same way.
+- **Part C, grounds:** a small baked platform under each monument for contact shadows.

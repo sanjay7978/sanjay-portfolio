@@ -8,7 +8,6 @@ import sharp from "sharp";
 
 /** id on polyhaven.com -> name in /public/models and texture size. */
 const ROCKS = [
-  { id: "moon_rock_05", name: "core", size: 1024 },
   // `lod`: share of triangles kept in the simplified copy (rock-*-lo.bin).
   { id: "moon_rock_02", name: "rock-a", size: 512, lod: 0.15 },
   { id: "moon_rock_07", name: "rock-b", size: 512, lod: 0.15 },

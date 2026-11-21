@@ -52,7 +52,11 @@ Ground rules are in [`CLAUDE.md`](CLAUDE.md); the running project log is [`MEMOR
 
 ## 3D assets
 
-The rocks are photo-scanned models from [Poly Haven](https://polyhaven.com) (CC0). `node scripts/build-rocks.mjs` downloads the sources into `.cache/` and writes compact geometry and WebP textures to `public/models/`. The output is committed, so this only needs re-running to change rocks.
+The rocks are photo-scanned models from [Poly Haven](https://polyhaven.com) (CC0). `node scripts/build-rocks.mjs` downloads the sources into `.cache/` and writes compact geometry and WebP textures to `public/models/`, including a simplified copy of each rock for distant ones.
+
+The machined core in the hero is modelled in code: `scripts/blender/machined_core.py` builds one of its six plates in Blender (grooves, fastener holes, bevels), bakes ambient occlusion with the other five in place, and exports it. `npm run models` runs it (`npm run models -- --preview` also renders the assembled core); it needs Blender (`brew install --cask blender`).
+
+All outputs are committed, so these only need re-running to change a model.
 
 ## Fallbacks
 
