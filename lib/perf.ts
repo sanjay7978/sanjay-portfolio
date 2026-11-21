@@ -11,7 +11,20 @@ const params = typeof window === "undefined" ? new URLSearchParams() : new URLSe
 
 /** Parts of the world that `?off=` can switch off. */
 export type PerfPart =
-  "asteroids" | "pebbles" | "env" | "post" | "bloom" | "front" | "particles" | "dust" | "core" | "nodes" | "gas";
+  | "asteroids"
+  | "pebbles"
+  | "env"
+  | "post"
+  | "bloom"
+  | "front"
+  | "particles"
+  | "dust"
+  | "core"
+  | "nodes"
+  | "gas"
+  | "dof"
+  | "haze"
+  | "shafts";
 
 export const perfFlags = {
   stats: params.has("stats"),

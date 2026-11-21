@@ -63,6 +63,13 @@ export const HOLE: Vec3 = [1.6, 0.5, -140];
  * of the disk, which crosses in front of the hole's shadow.
  */
 export const FRONT_LAYER = 2;
+/**
+ * Camera layer for everything that adds light (additive blending): drawn in
+ * its own pass over the solid world, so depth of field blurs the solids and
+ * leaves the light sharp. `components/canvas/glowLayer.ts` moves objects
+ * here by their material.
+ */
+export const GLOW_LAYER = 3;
 /** The black hole and its accretion disk. */
 export const HOLE_RADIUS = 1.2;
 export const DISK = { inner: 1.9, outer: 4.4, tilt: 0.3 } as const;

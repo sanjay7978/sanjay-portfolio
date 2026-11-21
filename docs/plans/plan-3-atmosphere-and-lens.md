@@ -26,3 +26,14 @@ Foreground rocks are soft when the camera looks at a monument, haze is visible i
 
 ## Risk
 Blur over thin bright lines can flicker. If the solid and glow split costs more than about 2 ms a frame, keep depth of field for the inside-a-project view only.
+
+## Status (2026-11-21): done
+
+- **Two layers over one depth buffer** (`components/canvas/ScreenResources.ts`, `glowLayer.ts`). The solids draw first and write a depth texture; everything with additive blending (particles, node light, disk, glass, dust) moves onto the glow layer by its material, with no hand tagging, and draws into its own target over the same depth. Lights sit on every layer, so no shader is compiled twice. Dust and the about scene's junction dots became additive to join it.
+- **Depth of field** (`shaders/dof-prefilter`, `dof`, `tent`, `lib/focus.glsl`): the solid layer only, after Unity's post-processing stack (prefilter, 22-sample gather that lets a near edge spread over what is behind it, tent filter). It runs at half the size in CSS pixels, so a quarter of the pixels at retina. The focus is the camera's look point, or the node itself once inside a project, where the aperture opens 1.8 times and the sharp band widens so the monument and its screenshot stay sharp. Dust is glow, so it is never blurred; instead each out-of-focus speck spreads into a soft disc in its own shader.
+- **Haze** (`shaders/haze.frag.glsl`): worked out exactly along each pixel's ray instead of marching steps, so it has no banding and costs a few texture reads. Up to four light sources at a time (the core, the node in focus, the skills graph, the journey's beam, the hole) light the air around them with a tight falloff; solids cut the glow behind them. A 32³ noise texture built at start-up gives the air form. Warm white with little accent, so the lit air never reads as accent colour; denser inside a project.
+- **Light shafts** (`shaders/shafts.frag.glsl`): a radial blur of the bloom's bright pass, only from the source itself (the core in the hero, the disk at the hole). Without that limit the whole particle cloud smeared outward.
+- **Lens character:** the corners soften slightly (blur toward the corners for the solids, a small blur for the glow). The colour fringing token is gone.
+- **Cost on the M3** (frame limit off): high at retina 3.9-5.5 ms per frame (2.8-4.9 with the new passes off; before Plan 3 about 3.9-4.4); high at 1x 2.5-3.4; mid at 1.5x 1.9-5.0 (noisy). The split alone first cost about 2 ms at retina; both layers now use a 4-byte float format where they are not multisampled, which more than paid for it. The portal fly-in costs 0.5-1 ms more than before. Low tier: none of it.
+- **First visit:** no new slow frames. A 60 ms frame at scroll 0.314 shows in every scan, but `main` has it too.
+- Frames: `docs/shots/plan3/`, and `before-after.jpg` (left without, right with).

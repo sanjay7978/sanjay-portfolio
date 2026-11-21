@@ -3,11 +3,13 @@
 //   npm run build && npx next start -p 3210      (in another terminal)
 //   node scripts/perf-audit.mjs                   cost per scene, frame limit off
 //   node scripts/perf-audit.mjs --variants=base,asteroids,pebbles,env,bloom
-//                                                 the same with parts switched off (?off=)
+//                                                 the same with parts switched off (?off=);
+//                                                 join parts with + to switch several off at once
 //   node scripts/perf-audit.mjs --scan            slow frames over a full scroll at the
 //                                                 normal frame rate, in a fresh profile
 //
 // Options: --base=http://localhost:3210 --tier=high|mid|low --dpr=1|2
+//          --off=a+b    (with --scan) switch parts off for the scan
 //          --software   draw with Chrome's software renderer (SwiftShader):
 //                       far slower than any real GPU, a worst case
 // Needs Google Chrome installed (it is driven through playwright-core).
@@ -122,7 +124,7 @@ async function audit() {
   });
   const results = {};
   for (const variant of variants) {
-    results[variant] = await measureVariant(browser, variant === "base" ? "" : variant);
+    results[variant] = await measureVariant(browser, variant === "base" ? "" : variant.replaceAll("+", ","));
     process.stderr.write(`measured ${variant}\n`);
   }
   await browser.close();
@@ -153,7 +155,7 @@ async function scan() {
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DPR });
   const page = await context.newPage();
   const started = Date.now();
-  await page.goto(url("/", ""), { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.goto(url("/", (args.off ?? "").replaceAll("+", ",")), { waitUntil: "domcontentloaded", timeout: 120000 });
   await ready(page);
   const loader = Date.now() - started;
   await page.waitForTimeout(3000);

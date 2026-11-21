@@ -1,10 +1,24 @@
-// The final full-screen pass. It bends where each pixel samples the scene:
+// The final full-screen pass. It composes the frame from its layers: the
+// solids (sharp, or blurred where they are out of focus), the glow drawn
+// over them, the lit haze and the light shafts. It bends where each pixel
+// samples that frame:
 //   1. Portal: the frame swells like liquid out of the node that was entered.
 //   2. Black hole: gravitational lensing around the hole in the contact scene.
 //   3. Hyperspace: radial streaks for the easter egg.
 // and then finishes the image: bloom, vignette, film grain.
-// Prepended at build time with lib/noise.glsl.
-uniform sampler2D tScene;
+// Prepended at build time with <packing>, lib/noise.glsl and lib/focus.glsl.
+uniform sampler2D tScene;  // the solids (everything, when the glow is not drawn apart)
+uniform sampler2D tGlow;   // the glow layer
+uniform float uGlowOn;
+uniform sampler2D tDepth;
+uniform sampler2D tDof;    // the solids blurred by depth of field (reduced size)
+uniform float uDofOn;
+uniform float uMaxBlur;
+uniform vec2 uTexel;       // one full-size texel
+uniform sampler2D tHaze;   // lit air (reduced size)
+uniform float uHazeOn;
+uniform sampler2D tShafts; // light shafts (quarter size)
+uniform float uShafts;
 uniform float uAspect;
 uniform float uTime;
 uniform vec3 uBase;
@@ -29,16 +43,53 @@ uniform float uBloom;
 uniform float uVignette;
 uniform float uGrain;
 uniform float uGrainSeed; // changes every frame, unless motion is reduced
-uniform float uChroma;    // edge colour fringing, high tier only
 
 varying vec2 vUv;
 
 const float BEND = 0.75;
 
+// The glow layer stays sharp, except toward the frame's corners, where the
+// lens softens everything a little.
+vec3 glowAt(vec2 uv) {
+  vec3 glow = texture2D(tGlow, uv).rgb;
+  float edge = uDofOn * edgeAmount(uv, uAspect);
+  if (edge > 0.01) {
+    vec2 o = uTexel * (0.5 + edge);
+    vec3 soft = texture2D(tGlow, uv + vec2(o.x, o.y)).rgb + texture2D(tGlow, uv + vec2(-o.x, o.y)).rgb
+              + texture2D(tGlow, uv + vec2(o.x, -o.y)).rgb + texture2D(tGlow, uv + vec2(-o.x, -o.y)).rgb;
+    glow = mix(glow, soft * 0.25, edge);
+  }
+  return glow;
+}
+
+// One pixel of the composed frame, before any bending.
+vec3 layers(vec2 uv) {
+  vec3 color = texture2D(tScene, uv).rgb;
+  if (uDofOn > 0.5) {
+    // Behind the focus the pixel's own blur decides; in front of it, the blur
+    // pass says how far a near edge reaches over it.
+    float coc = focusCoc(texture2D(tDepth, uv).x, uv, uAspect) * uMaxBlur;
+    float far = smoothstep(uTexel.y * 2.0, uTexel.y * 4.0, coc);
+    vec4 dof = texture2D(tDof, uv);
+    color = mix(color, dof.rgb, far + dof.a - far * dof.a);
+  }
+  if (uGlowOn > 0.5) color += glowAt(uv);
+  if (uHazeOn > 0.5) color += texture2D(tHaze, uv).rgb;
+  return color;
+}
+
 vec3 sampleScene(vec2 uv) {
   // Outside the frame there is only darkness.
   vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
-  return mix(uBase, texture2D(tScene, clamp(uv, 0.0, 1.0)).rgb, inside.x * inside.y);
+  return mix(uBase, layers(clamp(uv, 0.0, 1.0)), inside.x * inside.y);
+}
+
+// The layers without blur or haze: for the hyperspace streaks, which smear
+// the frame anyway and would otherwise compose it twelve times over.
+vec3 sampleSharp(vec2 uv) {
+  vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+  vec2 c = clamp(uv, 0.0, 1.0);
+  return mix(uBase, texture2D(tScene, c).rgb + texture2D(tGlow, c).rgb * uGlowOn, inside.x * inside.y);
 }
 
 // Light passing the hole is deflected by an amount that falls off with
@@ -80,23 +131,21 @@ void main() {
     vec3 sum = vec3(0.0);
     for (int i = 0; i < 12; i++) {
       float f = 1.0 - uHyper * 0.42 * float(i) / 11.0;
-      sum += sampleScene(vec2(0.5) + (uv - 0.5) * f);
+      sum += sampleSharp(vec2(0.5) + (uv - 0.5) * f);
     }
-    color = sum / 12.0 * (1.0 + uHyper * 2.2);
+    // The composed frame hands over to the streaks as they begin.
+    color = mix(sampleScene(uv), sum / 12.0 * (1.0 + uHyper * 2.2), smoothstep(0.0, 0.15, uHyper));
   } else if (uWarp > 0.001) {
     // Each channel is pulled slightly differently: colour splits at the edges.
     color.r = sampleScene(warp(uv, uWarp)).r;
     color.g = sampleScene(warp(uv, uWarp * 1.05)).g;
     color.b = sampleScene(warp(uv, uWarp * 1.1)).b;
-  } else if (uChroma > 0.0) {
-    // A lens fringes colour toward its edges.
-    vec2 off = (uv - 0.5) * dot(uv - 0.5, uv - 0.5) * uChroma;
-    color = vec3(sampleScene(uv + off).r, sampleScene(uv).g, sampleScene(uv - off).b);
   } else {
     color = sampleScene(uv);
   }
 
   color += texture2D(tBloom, clamp(uv, 0.0, 1.0)).rgb * uBloom;
+  if (uShafts > 0.001) color += texture2D(tShafts, clamp(uv, 0.0, 1.0)).rgb * uShafts;
 
   if (uLens > 0.001) {
     // Photon ring: a thin bright line at the edge of the hole's shadow.

@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 2 done (2026-11-21) once this PR (`plan2-monuments`) is merged: the machined core (PR #17, merged) and now seven project monuments modelled in Blender by script. Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
+- **Phase:** Plan 3 done (2026-11-21) once this PR (`plan3-atmosphere`) is merged: lit haze, depth of field, light shafts and a softer lens, on the high and mid tiers. Plans 1 and 2 are merged (#16-#18); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog with volume, depth of field, light shafts), which depends on Plan 1's device numbers; Plan 5 (content) can run alongside and mostly needs Sanjay. Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the sound, the Vercel import. Models: `npm run models` (Blender 5.3); measure with `npm run perf` / `npm run perf:scan` on port 3210. No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. Next in `docs/plans/README.md`: Plan 4 (interaction and sound; needs Sanjay to listen) or Plan 5 (content; needs his projects, bio, contact, bug stories). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone, now more useful since Plan 3 adds per-pixel work), the four missing projects, bio/contact/resume, bug stories, the sound, the Vercel import. Models: `npm run models` (Blender 5.3); measure with `npm run perf` / `npm run perf:scan` on port 3210 (`--variants=dof+haze+shafts` for Plan 3's cost). No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -32,6 +32,7 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 - [~] Plan 1: performance. Merged (PR #16); device table pending (Sanjay)
 - [x] Plan 2: hand-made models. Machined core (PR #17) and seven project monuments; the plinths are the grounds
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
+- [x] Plan 3: air and lens. Glow drawn apart over shared depth, depth of field, lit haze, light shafts, soft corners
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -104,7 +105,12 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 | 2026-11-15 | Bloom is selective by construction: only deliberately hot things are written above 1.0 (dense particles, pulses, accent marks, the core), threshold 0.9 | "Selective bloom, never global" without a selection pass |
 | 2026-11-15 | Chromatic aberration is off everywhere except the portal's brief colour split | Even a trace fringed white particles violet: off-palette |
 | 2026-11-15 | Film grain is added in display colour space, after conversion | Added in linear space it clipped at black and lifted the shadows to grey |
-| 2026-11-15 | Depth of field not built | Scenes hold one subject on black; nothing for DOF to separate. Revisit only if asked |
+| 2026-11-15 | Depth of field not built (superseded 2026-11-21, below) | Scenes hold one subject on black; nothing for DOF to separate. Revisit only if asked |
+| 2026-11-21 | Depth of field built (Plan 3), on the solid layer only | Sanjay went on to Plan 3, whose main item it is. Drawing glow apart over the shared depth removes the smear that kept it out |
+| 2026-11-21 | Anything with additive blending is glow: moved to `GLOW_LAYER` by its material (`glowLayer.ts`), drawn over the solids, never blurred | No hand tagging; a new glowing thing joins without being told. Normal-blended transparent things stay solid |
+| 2026-11-21 | Haze is computed exactly along each ray around up to four light sources, not ray-marched | No banding, a few texture reads; light glow is cut by solids in front |
+| 2026-11-21 | Haze colour is warm white with little accent; the accent stays under 5% | Ember-coloured haze turned whole frames red |
+| 2026-11-21 | Solid and glow targets use R11G11B10F (4 bytes a pixel) where not multisampled | Halved the split's memory traffic; at retina the split went from +2 ms to under +1 |
 
 ## Art direction quick reference (fill in after approval)
 - Mood words: Quiet. Gravitational. Exact. (proposed)
@@ -134,6 +140,7 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 | Plan 1 | Frame cost on the M3 with Chrome's frame limit off (`npm run perf`): high at retina 3.4-4.7 ms per frame (inside a project 6.2, p95 at most 7.5); high at 1x 2.0-2.8; mid at 1.5x 2.2-3.6; low at 1x 1.4-2.3. Before: high at retina 10-15 ms, p95 up to 32 | not measured on a real integrated GPU. Chrome's software renderer (far slower than any GPU), low tier: 1.4-11 ms to the journey, 28-33 ms at the approach and hole | not measured on a device | 240 ms (loader text); loader ends 2.29 s throttled (9 Mbps, 60 ms, CPU 4x), was 2.16 | 224 KB (3D chunk 270) | 10-23 | First-visit scroll (`npm run perf:scan`): frames over 50 ms went from 11 (up to 396 ms) to 0-1, plus one 55-62 ms frame as the loader ends. M9-M13 rows above say "not valid": the cause was the MCP browsers' profiles capping at 30 fps, not the site |
 | Plan 2a | M3, frame limit off: hero 4.5 ms at retina on high (4.0 with the rock core), dive 4.3; low tier 2.0 / 1.9 | not measured | not measured on a device | not re-measured | unchanged (models load after the page) | 13 at the hero | Core: 6 x 11,880 triangles in one instanced draw. Models: core plate 198 KB + 56 KB AO, replacing the 438 KB rock core. First-visit scroll: 0 frames over 50 ms in three runs. |
 | Plan 2b | M3, frame limit off: a project at retina 3.9 ms on high (4.2 before), inside a project 6.9; low tier 1.4 | not measured | not measured on a device | not re-measured | unchanged | 19 at a project | Monuments: 3,400-9,600 triangles each, 71-204 KB meshes (830 KB) + 6-60 KB AO maps, lazy. First-visit scroll: 0 frames over 50 ms in two runs. |
+| Plan 3 | M3, frame limit off: high at retina 3.9-5.5 ms (2.8-4.9 with `off=dof,haze,shafts`), inside a project 6.7; high at 1x 2.5-3.4; mid at 1.5x 1.9-5.0 (noisy); portal fly-in 5.4-8.9 at retina (+0.5-1) | not measured | not measured on a device | not re-measured | unchanged | 15-27 (6 more full-screen passes) | Split + DOF first cost ~2 ms at retina; haze + shafts 0.1-0.4. Compact float targets brought the net cost of Plan 3 to ~0.4-0.8 ms. First-visit scan: a 60 ms frame at 0.314 in every run, on `main` too (not Plan 3). Low tier unchanged: 51 programs from the start. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -141,7 +148,8 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 | Headline distortion that follows the mouse | A WebGL plane mirroring the headline, distorted in a shader | Real HTML letters whose variable-font weight drops near the cursor | Letters thin out instead of warping; text stays crisp, selectable and accessible, and costs no draw call |
 | Bloom flash on the shatter | Post-processing bloom | Particles briefly brighten and grow (a uniform), plus one thin ring mesh | No light bleed beyond the particles; revisit when selective bloom lands in M7 |
 | Cursor trail that distorts the scene | Full-screen fluid distortion pass | In the hero, the cursor carves a hole in the orb and leaves an ember wake in the particles | Nothing distorts outside the orb yet; the screen-space pass is planned with the portal pass (M4) or M7 |
-| Depth of field (M11) | A depth-based blur pass | Left out; depth is carried by fog, dust that fades near the lens, and scale | The glowing parts (particles, node light, disk) do not write depth, so a blur pass would smear them against empty space. Needs a per-material depth or coverage buffer to do properly |
+| Depth of field (M11) | A depth-based blur pass | Built in Plan 3: glow drawn in its own target over the solids' depth, blur on the solids only, at half the CSS resolution | Glow never blurs; dust defocuses itself in its own shader |
+| Volumetric fog (Plan 3) | Ray-marched fog with 3D noise | Exact light integral along each ray, density from a 32³ noise texture sampled once per light | No shadows inside the haze (air behind the core is lit too); light shafts stand in for them at the core and the hole |
 
 ## Known issues / TODO
 - [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
@@ -212,7 +220,14 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 - [ ] CDC Mail Tracker has no screenshot in its repository, so its node has no panel.
 - [ ] Inside DevPulse the bed is a large dark shape at the bottom of the frame.
 
+- [ ] A ~60 ms frame at scroll 0.314 (second project) on a first visit, in every scan; `main` has it too, so it predates Plan 3 (Plan 2's scans had none). Probably that project's screenshot texture arriving.
+- [ ] At 1x the glow layer is not multisampled (only the solids are), so thin glow lines are slightly rougher at 1x than before Plan 3.
+- [ ] Particles behind a blurred near rock are cut at the rock's sharp outline, inside its soft edge.
+- [ ] R11G11B10F targets are untested off Apple GPUs; if a GPU cannot draw to them, `ScreenResources.compact` is the switch.
+- [ ] At the black hole on a tall screen the haze fills much of the frame; legible, but warmer than on a wide one.
+
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-11-21: said "next" after merging Plan 2, so Plan 3 was built.
 - 2026-11-21: skipped the Plan 1 device test for now and went to Plan 2. Chose the machined core, Homebrew-installed Blender, and Claude scripting the models.
 - 2026-11-16: asked what would make the portfolio much better, chose "make each node about the project", and approved using text, results and screenshots from his private repos on the public site.
 - 2026-11-16: wants clicking a project to move inside it "like igloo.inc", and dislikes any stretch of scroll with nothing on screen. Treat silence and black frames as defects, not as pacing.
@@ -227,3 +242,4 @@ Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog wit
 - 2026-11-21: M14 merged as PR #15. Wrote docs/plans (six plans to match and beat igloo.inc). Plan 1: found the 30 fps cap was the MCP browsers, not the site; added `FrameProbe` (?stats, slow-frame log, fence-checked guard), `?off=` switches, `scripts/perf-audit.mjs`; fixed compile-on-first-sight freezes, light-count and instance-colour recompiles; canvas MSAA off; culled and simplified rocks; half-res front pass. Screenshots in docs/shots/plan1/.
 - 2026-11-21: Plan 1 merged as PR #16. Plan 2 part A: installed Blender 5.3; `scripts/blender/machined_core.py` (plate: spherized-cube face, grooves, fastener holes via booleans, bevel, weighted normals, smart UV, AO bake, compact export) and `scripts/build-models.mjs`; `MachinedCore.tsx` (instanced plates, molten centre, gimbal rings, assemble and open animation); removed the rock core and shards. Screenshots in docs/shots/plan2/.
 - 2026-11-21: Plan 2 part A merged as PR #17. Part B/C: `scripts/blender/common.py` (shared helpers; the core's export is byte-identical through it), `scripts/blender/monuments.py` (plinths, engraved numbers, inlays, seven mounts, stand-ins for the bake), `components/models/useModel.ts`, `components/nodes/Monument.tsx` (lazy, compile-gated, inlay driven by NodeShell); removed the packet hosts and the pulse bed. Screenshots in docs/shots/plan2b/.
+- 2026-11-21: Plan 2 B/C merged as PR #18. Plan 3: glow layer by material over a shared depth texture (`glowLayer.ts`, `ScreenResources.ts`, `screenMaterials.ts`), depth of field (prefilter, gather, tent; `lib/focus.glsl`), exact-integral haze with a 32³ noise texture, shafts masked to their source, soft corners; dust defocuses itself; compact float targets; `perf-audit` variants joined with `+`. Screenshots in docs/shots/plan3/.
