@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
 import { AsteroidField } from "@/components/scenes/AsteroidField";
 import { AboutScene } from "@/components/scenes/AboutScene";
 import { ContactScene } from "@/components/scenes/ContactScene";
@@ -13,19 +12,20 @@ import { ParticleField } from "@/components/particles/ParticleField";
 import { ProjectsScene } from "@/components/scenes/ProjectsScene";
 import { SkillsScene } from "@/components/scenes/SkillsScene";
 import { useApp } from "@/lib/store";
-import { detectTier, DPR_CAP, lowerTier } from "@/lib/tier";
+import { isOff } from "@/lib/perf";
+import { detectTier, DPR_CAP } from "@/lib/tier";
 import { palette } from "@/lib/tokens";
 import { CameraRail } from "./CameraRail";
+import { CompileGate } from "./CompileGate";
 import { Dust } from "./Dust";
+import { FrameProbe } from "./FrameProbe";
 import { Lights } from "./Lights";
 import { ScreenPass } from "./ScreenPass";
 import { Surroundings } from "./Surroundings";
 
-/** Compiles every shader up front and reports it to the loader. */
-function CompileGate() {
+/** Debug access to the renderer, and the fallback when the GPU drops the context. */
+function ContextWatch() {
   const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
   useEffect(() => {
     // ?debug exposes the renderer so draw calls and memory can be read.
     if (new URLSearchParams(window.location.search).has("debug")) {
@@ -44,17 +44,6 @@ function CompileGate() {
     return () => canvas.removeEventListener("webglcontextlost", onLost);
   }, [gl]);
 
-  useEffect(() => {
-    let alive = true;
-    gl.compileAsync(scene, camera)
-      .catch(() => undefined)
-      .then(() => {
-        if (alive) useApp.getState().markLoaded("compile");
-      });
-    return () => {
-      alive = false;
-    };
-  }, [gl, scene, camera]);
   return null;
 }
 
@@ -72,17 +61,15 @@ export default function Universe() {
     };
   }, []);
 
-  const stepDown = () => {
-    const app = useApp.getState();
-    app.setTier(lowerTier(app.tier));
-  };
-
   return (
     <Canvas
       flat
       dpr={[1, DPR_CAP[tier]]}
       camera={{ fov: 45, near: 0.1, far: 220, position: [0, 0, 6.5] }}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+      // No canvas anti-aliasing: mid and high draw the scene into their own
+      // smoothed buffer (ScreenPass) and only a flat quad reaches the canvas,
+      // so it cost 2.5 to 3.7 ms a frame at retina resolution for nothing.
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       // The HTML layer sits above the canvas, so pointer events are read from
       // the page rather than from the canvas element.
       eventSource={document.body}
@@ -90,21 +77,22 @@ export default function Universe() {
     >
       <color attach="background" args={[palette.base]} />
       <fog attach="fog" args={[palette.base, 8, 34]} />
-      <PerformanceMonitor onDecline={stepDown} />
+      <FrameProbe />
       <Lights />
-      <Surroundings />
+      {!isOff("env") && <Surroundings />}
       <CameraRail />
-      <Dust />
+      {!isOff("dust") && <Dust />}
       <ParticleField />
       <AsteroidField />
       <LoaderScene />
       <HeroScene />
       <AboutScene />
-      <ProjectsScene />
+      {!isOff("nodes") && <ProjectsScene />}
       <SkillsScene />
       <JourneyScene />
       <ContactScene />
       <ScreenPass />
+      <ContextWatch />
       <CompileGate />
     </Canvas>
   );

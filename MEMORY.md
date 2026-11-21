@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** M14 done (2026-11-16), open as a PR from `m14-real-work`: three projects now carry real content from their own READMEs, real screenshots float inside two nodes, and DevPulse's front trace is Sanjay's real GitHub activity. Four projects are still `[ADD]`. **Not deployed**; frame rate unmeasured since M7.
+- **Phase:** Plan 1 (performance, `docs/plans/plan-1-performance.md`) done on this Mac (2026-11-21), open as a PR from `plan1-performance`: mid-scroll freezes removed, frame cost cut about 3x at retina resolution, a `?stats` read-out and a measuring script added, the quality guard rebuilt. Still needs Sanjay's own devices (see Next session). **Not deployed**; four projects still `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_transfer, NIDS and Power Splitter live (no repo found under those names), so they can get the same treatment as M14; (2) whether to make `credit-risk-engine`, `DEV-PULSE` and `CDC-Placement-mail-Tracker` public or drop their GitHub links (they are private, so the links 404 for visitors); (3) bio, email, LinkedIn, resume, hardest bug and "what I'd do differently" per project; (4) a scroll test for frame rate, a real phone, the sound, the Vercel import. Rule kept in M14: project text and numbers come only from the project's own README. No Claude attribution in commits or PR descriptions.
+Plan 1's last step needs Sanjay: open `/?stats` on his laptop and on a phone, scroll the whole page once, and report the FPS line, the slow-frames line and any "stepped down" line at the hero, a project, inside a project, the journey and the black hole. Fill the device table in `docs/plans/plan-1-performance.md` from that, then retune `lib/tier.ts` only if a device misses its target. After that, the next plan in `docs/plans/README.md` (Plan 2 needs Blender and a choice of hero object; Plan 5 can run alongside). Still waiting on Sanjay: where the four missing projects live, bio/contact/resume, the bug stories, the sound, the Vercel import. Measure with `npm run perf` and `npm run perf:scan` against a production build on port 3210; never trust frame rates from the MCP browsers (their profiles cap at 30 fps). No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -29,6 +29,7 @@ Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_tran
 - [x] M12: fly inside a project; no empty stretches of scroll
 - [x] M13: disk crossing the hole, rock breaking apart in the dive, asteroid depth
 - [x] M14: real content, screenshots and live data for three projects
+- [~] Plan 1: performance. Measured and fixed on this Mac; device table pending (Sanjay)
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 
 ## Decisions log (approved: don't change without asking)
@@ -73,6 +74,11 @@ Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_tran
 | 2026-11-16 | Project content may be taken from the project's own repository README (approved by Sanjay for his private repos). Nothing is paraphrased into new claims; fields the README does not cover stay `[ADD]` | His repos already hold measured results and screenshots; `docs/CONTENT.md` records the source of each field |
 | 2026-11-16 | No simulated demos. A node may only show real material: a real screenshot, measured numbers, or live data | A faked result would not survive a recruiter's follow-up question |
 | 2026-11-16 | The screenshot panel sits outside the node's scaled group, at a fixed world size between camera and node | Inside the group it grew with the node and was hidden inside solid nodes |
+| 2026-11-21 | Shaders are compiled for the buffer the scene is really drawn into (`CompileGate`: a stand-in half-float target), again whenever a model or screenshot arrives (`requestPrewarm`), and textures are decoded and uploaded on load | Compiling for the screen built the wrong variant, so every material compiled again on first sight: 11 freezes of 80-396 ms per first visit |
+| 2026-11-21 | The set of lights never changes (the disk's point light lives in `Lights.tsx` permanently, all lights also on `FRONT_LAYER`); instanced rocks have per-instance colour from mount | A light appearing, or colour added later, recompiled every lit material mid-scroll |
+| 2026-11-21 | No canvas anti-aliasing. The scene buffer is multisampled (2x) only below pixel ratio 1.5 and never on low; the black hole's front pass is half resolution | Canvas MSAA cost 2.5-3.7 ms a frame at retina for a flat quad; retina frames went from 10-15 ms to 3.4-4.7 ms on the M3 |
+| 2026-11-21 | Quality guard is `FrameProbe`, not drei's PerformanceMonitor: before stepping down it checks with a GPU fence whether the GPU finishes well inside the frame; if so the browser is capping the rate (energy saver) and quality stays. Below 20 fps it jumps straight to low | drei's monitor stepped down on any 30 fps cap, so capped browsers silently got the lowest quality. drei is now unused but kept in package.json (part of the approved stack) |
+| 2026-11-21 | The rock field draws only rocks inside the view and nearer than the fog's far edge; beyond 18 units, and for pebbles and dive shards, a simplified copy (about 15% of the triangles, built by `scripts/build-rocks.mjs` with meshoptimizer) | 1.21M triangles in the corridor became 41-76k |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -117,6 +123,7 @@ Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_tran
 | M12 | **not valid**: browsers still capped at 30 fps | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Empty-frame audit at 1440 (share of canvas pixels lit, per 1% of scroll): beat 0.0% -> 7-8%; journey 0.1% -> 2-6%; dark 0.0-0.2% -> 0.7-3%. Lowest point now 0.7% at scroll 0.87, with the hole in view. Audit not run at 390. Asteroid counts raised to 52 / 34 / 14 per variant. |
 | M13 | **not valid**: browsers still capped at 30 fps | Apple M3 only | not measured on a device | not re-measured | not re-measured | not re-read | Empty-frame audit at 1440 in 2% steps: lowest 1.3% lit, at scroll 0.88. 65 geometries / 26 textures live mid-page; 0 / 0 after switching to plain mode. One extra scene render (disk only) while the lens is active. Pebbles add 120 / 70 / 0 instances. |
 | M14 | not measured (no change to the scroll scene) | Apple M3 only | not measured on a device | not re-measured | not re-measured | unchanged | Two screenshots, 55 KB and 65 KB WebP, fetched only when their project is entered. 0 geometries / 0 textures after switching to plain mode. |
+| Plan 1 | Frame cost on the M3 with Chrome's frame limit off (`npm run perf`): high at retina 3.4-4.7 ms per frame (inside a project 6.2, p95 at most 7.5); high at 1x 2.0-2.8; mid at 1.5x 2.2-3.6; low at 1x 1.4-2.3. Before: high at retina 10-15 ms, p95 up to 32 | not measured on a real integrated GPU. Chrome's software renderer (far slower than any GPU), low tier: 1.4-11 ms to the journey, 28-33 ms at the approach and hole | not measured on a device | 240 ms (loader text); loader ends 2.29 s throttled (9 Mbps, 60 ms, CPU 4x), was 2.16 | 224 KB (3D chunk 270) | 10-23 | First-visit scroll (`npm run perf:scan`): frames over 50 ms went from 11 (up to 396 ms) to 0-1, plus one 55-62 ms frame as the loader ends. M9-M13 rows above say "not valid": the cause was the MCP browsers' profiles capping at 30 fps, not the site |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -157,7 +164,12 @@ Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_tran
 - [ ] `THREE.Clock` deprecation warning in the console (from three 0.187 via R3F); harmless, not ours to fix yet.
 - [ ] An unknown URL under `/projects/` shows the 404 over empty space, as intended, but returns through a normal link, not the portal.
 
-- [ ] M9 frame rate is unmeasured (30 fps browser cap that session). Re-measure before adding more geometry.
+- [x] M9-M14 frame rate was unmeasured (MCP browsers capped at 30 fps). Measured in Plan 1 with `scripts/perf-audit.mjs`.
+- [ ] Plan 1 device table is empty: needs Sanjay's laptop and phone with `/?stats`.
+- [ ] One frame of 55-62 ms as the loader ends (the whole page restyles when `data-loading` is removed, under the shatter flash). Left as is.
+- [ ] Do not use `EXT_disjoint_timer_query_webgl2` on Macs: ANGLE Metal reports GPU times larger than the whole frame. The guard uses a fence instead.
+- [ ] Textures are not KTX2-compressed: about 30 MB of GPU memory, not a frame-time cost; the transcoder would add about 200 KB. Revisit only if a phone runs short of memory.
+- [ ] The low tier has no anti-aliasing (canvas MSAA is off for everyone); edges on the glass shells are slightly rough at 1x.
 - [ ] Asteroids are mostly seen on their shadowed side and read dim; consider a rim light or moving the key in M11.
 - [ ] The hero headline still covers most of the rock core at 1440; recompose in M11.
 - [ ] A dust point very close to the camera draws as a grey square during the dive (seen at scroll 0.14). Older than M9; give Dust a round sprite or a near fade.
@@ -191,21 +203,8 @@ Nothing is scheduled. Waiting on Sanjay for: (1) where Smart Router, udp_ai_tran
 - 2026-11-14: The Claude icon must not appear in commits: no `Co-Authored-By: Claude` line.
 
 ## Session log (one line per session)
-- 2026-11-14: Kit created (PROMPT, CLAUDE, MEMORY, CONTENT). No code yet.
-- 2026-11-14: Session 1. Wrote docs/PLAN.md and docs/ART_DIRECTION.md. Palette A Ember and Clash Display + JetBrains Mono approved.
-- 2026-11-14: M1. Scaffold, tokens, content.ts, stages + plain mode, Lenis, camera rail, placeholder scenes, loader with real progress (name assembles from particles). Screenshots in docs/shots/m1/.
-- 2026-11-14: Private GitHub repo created; M1 merged as PR #1.
-- 2026-11-14: M2. GPGPU particle field (noise -> name -> shatter -> orb), cursor forces with ember wake, custom cursor, kinetic headline. Screenshots in docs/shots/m2/.
-- 2026-11-14: M2 merged as PR #2. M3: synapse filaments with travelling pulses, decode text, count-up stats, quiet-beat reveal, darkening behind about copy. Screenshots in docs/shots/m3/.
-- 2026-11-14: M3 merged as PR #3. M4 part 1: seven shader nodes (router, crystal, packets, radar, pulse, splitter, envelopes) and the hover HUD card. Screenshots in docs/shots/m4a/.
-- 2026-11-15: M4 part 1 merged as PR #4. Part 2: project pages with their own URLs and metadata, the portal transition, node click, keyboard link, Escape/back link/browser back, the ENTER cursor. Screenshots in docs/shots/m4b/.
-- 2026-11-15: M4 part 2 merged as PR #5. M5: draggable force-directed skills graph with HTML labels and selection, journey beam with igniting milestones, cursor bug fix. Screenshots in docs/shots/m5/.
-- 2026-11-15: M5 merged as PR #6. M6: black hole (lensing pass, accretion disk from the particle field, collapse), magnetic headline, orbiting links, copy-email, sound toggle with synthesised audio, hyperspace easter egg, site icon. Screenshots in docs/shots/m6/.
-- 2026-11-15: M6 merged as PR #7. M7: bloom/vignette/grain, first real draw-call, memory, disposal, Lighthouse and throttled-load measurements, reduced-motion fades, tilt parallax, context-loss fallback, seven known issues fixed. Screenshots in docs/shots/m7/.
-- 2026-11-15: M7 merged as PR #8. M8: metadata, canonical links, share image (next/og, Clash static OTFs in assets/fonts), sitemap, robots, JSON-LD Person, 404 ("lost in space", world frozen in the dark beat via a `lost` store flag), breathing favicon, away tab title, console greeting, signature slot (CSS mask), GitHub pulse (`lib/github.ts`, `use cache` + daily revalidate), README. Vercel deploy left for Sanjay. Screenshots in docs/shots/m8/.
-- 2026-11-15: M8 merged as PR #9. Sanjay asked for igloo.inc-level realism and chose the physical universe. M9: lights, scanned-rock orb core with molten veins that burns away in the dive, instanced asteroid field, rock build script. Screenshots in docs/shots/m9/.
-- 2026-11-15: M9 merged as PR #10. M10: code-built reflection environment, steel/glass materials, solid bodies for all seven nodes (router frame, crystal shell, packet hosts, radar dish, pulse bed, splitter prism, envelope gimbal), asteroid clearance widened. Screenshots in docs/shots/m10/ (sheet.jpg shows all seven).
-- 2026-11-15: M10 merged as PR #11. M11: three sheets of sheared gas under the particle disk, nine rocks in Kepler orbits lit by the disk, shared rock cache, hero camera moved so the rock sits clear of the headline, round fading dust, router and prism fixes. Depth of field left out on purpose. Screenshots in docs/shots/m11/.
+- 2026-11-14 to 2026-11-15 (summary): kit created; PLAN and ART_DIRECTION approved (Ember palette, Clash Display + JetBrains Mono); M1-M8 built and merged as PRs #1-#9 (foundation, particles, about, projects and portal, skills and journey, black hole, polish, SEO); Sanjay asked for igloo.inc-level realism and chose the physical universe; M9-M11 built (scanned rocks and lights, solid nodes, black-hole gas and orbiting rocks); M9-M10 merged as PRs #10-#11.
 - 2026-11-16: M11 merged as PR #12. Plan for M12/M13 approved in plan mode. M12: camera path into the node with FOV swell, node growth, directional dim, project page laid beside the node (above it on phones), next-project as a client navigation; empty-frame audit; asteroid field from the dive to the hole; approach replaces the dark; steel rail and rings for the journey; overlapped text cross-fades. Screenshots in docs/shots/m12/.
 - 2026-11-16: M12 merged as PR #13. M13: front-layer pass for the disk over the hole (particles and gas), `Shards.tsx` (42 instanced pieces of rock-c with cooling veins), per-instance rock tint, pebble swarm, cool rim light. Screenshots in docs/shots/m13/.
 - 2026-11-16: M13 merged as PR #14. M14: read Sanjay's GitHub; real content and headline numbers for Credit Risk Engine, DevPulse and CDC Mail Tracker from their READMEs; screenshots as framed panels inside the nodes (`ScreenPanel.tsx`); DevPulse front trace fed by `getPulse` through `PulseFeed`/`PulseBridge`; metrics strip on project pages. Screenshots in docs/shots/m14/.
+- 2026-11-21: M14 merged as PR #15. Wrote docs/plans (six plans to match and beat igloo.inc). Plan 1: found the 30 fps cap was the MCP browsers, not the site; added `FrameProbe` (?stats, slow-frame log, fence-checked guard), `?off=` switches, `scripts/perf-audit.mjs`; fixed compile-on-first-sight freezes, light-count and instance-colour recompiles; canvas MSAA off; culled and simplified rocks; half-res front pass. Screenshots in docs/shots/plan1/.

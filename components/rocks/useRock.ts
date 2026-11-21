@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { requestPrewarm } from "@/lib/prewarm";
 import { loadRock, type Rock, type RockName } from "./loadRock";
 
 /** Rocks are shared: two scenes asking for the same one get the same copy. */
@@ -30,7 +31,10 @@ export function useRock(name: RockName): Rock | null {
     let alive = true;
     acquire(name)
       .then((result) => {
-        if (alive) setRock(result);
+        if (!alive) return;
+        setRock(result);
+        // Compile its materials and upload its textures now, not when it first comes into view.
+        requestPrewarm();
       })
       // A missing model leaves the scene without it; nothing else depends on it.
       .catch(() => undefined);

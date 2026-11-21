@@ -65,7 +65,10 @@ function pieces(): Shard[] {
 export function Shards() {
   const rock = useRock("rock-c");
   const ref = useRef<InstancedMesh>(null);
-  const list = useDisposable(() => ({ items: pieces(), dispose: () => undefined }));
+  const list = useDisposable(() => ({
+    items: pieces(),
+    dispose: () => undefined,
+  }));
   const material = useMemo(() => (rock ? makeEmberMaterial(rock) : null), [rock]);
   useEffect(() => () => material?.dispose(), [material]);
 
@@ -103,7 +106,7 @@ export function Shards() {
   return (
     <instancedMesh
       ref={ref}
-      args={[rock.geometry, material, COUNT]}
+      args={[rock.low ?? rock.geometry, material, COUNT]}
       userData={{ items: list.items }}
       frustumCulled={false}
       visible={false}

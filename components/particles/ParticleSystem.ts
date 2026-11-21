@@ -84,6 +84,7 @@ export class ParticleSystem {
   private readonly disk: DataTexture;
   private name: DataTexture | null = null;
   private current = 0;
+  private pixelRatio = 1;
   private needsSnap = true;
 
   constructor(
@@ -197,6 +198,8 @@ export class ParticleSystem {
     this.points.onBeforeRender = (_renderer, _scene, camera) => {
       const front = camera.layers.mask === 1 << FRONT_LAYER;
       this.material.uniforms.uFrontOnly.value = front ? 1 : 0;
+      // The front pass draws at half resolution: points keep their size on screen.
+      this.material.uniforms.uPixelRatio.value = this.pixelRatio * (front ? 0.5 : 1);
       this.material.uniforms.uHoleViewZ.value = hole.set(...HOLE).applyMatrix4(camera.matrixWorldInverse).z;
     };
   }
@@ -255,6 +258,7 @@ export class ParticleSystem {
     m.uDiskMix.value = p.disk;
     m.uFade.value = p.fade;
     m.uPixelRatio.value = p.pixelRatio;
+    this.pixelRatio = p.pixelRatio;
   }
 
   dispose() {

@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3, type Points } from "three";
 import { identity } from "@/data/content";
 import { fxState } from "@/lib/effects";
+import { isOff } from "@/lib/perf";
 import { dampFactor, orb as orbMotion, shatter } from "@/lib/motion";
 import { rangeOf } from "@/lib/ranges";
 import { loaderState, pointerState, scrollState, useApp } from "@/lib/store";
@@ -97,7 +98,7 @@ export function ParticleField() {
     // It returns at the very end, when everything falls into the black hole.
     const disk = done ? diskMix(progress) : 0;
     const fade = Math.max(fieldFade(progress), smooth(DISK_FROM, DISK_FROM + 0.02, progress));
-    points.visible = fade > 0.001;
+    points.visible = fade > 0.001 && !(done && isOff("particles"));
     if (done && !points.visible) return;
 
     if (fxState.snapField) {

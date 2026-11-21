@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Vector3, type Group } from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
+import { isOff } from "@/lib/perf";
 import { orbitState, useApp } from "@/lib/store";
 import { HOLE, HOLE_RADIUS, LINK_ORBIT } from "@/lib/world";
 import { DiskGas, InfallingRocks } from "./Infall";
@@ -61,7 +62,7 @@ export function ContactScene() {
         <sphereGeometry args={[HOLE_RADIUS, 48, 48]} />
         <meshBasicMaterial color="#000000" fog={false} />
       </mesh>
-      <DiskGas />
+      {!isOff("gas") && <DiskGas />}
       <InfallingRocks />
     </group>
   );

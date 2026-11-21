@@ -25,7 +25,8 @@ void main() {
   float turn = angle + uTime * 0.9 * pow(uRange.x / radius, 1.5) + uLayer * 0.7;
   vec2 swirl = vec2(cos(turn), sin(turn));
   float streaks = snoise(vec3(swirl * radius * 1.3, radius * 2.6 + uLayer * 3.0));
-  float fine = snoise(vec3(swirl * radius * 4.5, radius * 9.0 - uLayer * 5.0));
+  // Fine detail on the middle sheet only: the outer two are faint, and noise is the costly part.
+  float fine = uLayer == 0.0 ? snoise(vec3(swirl * radius * 4.5, radius * 9.0 - uLayer * 5.0)) : 0.0;
   float gas = smoothstep(-0.35, 0.9, streaks * 0.7 + fine * 0.3);
 
   // Dense and white-hot at the inner edge, thin and ember-coloured outside.

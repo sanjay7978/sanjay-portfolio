@@ -8,6 +8,7 @@ import { synapseMix } from "@/components/particles/ParticleField";
 import { makeEmberMaterial, type EmberSet } from "@/components/rocks/emberMaterial";
 import { useRock } from "@/components/rocks/useRock";
 import { dampFactor, orb as orbMotion } from "@/lib/motion";
+import { isOff } from "@/lib/perf";
 import { scrollState, useApp } from "@/lib/store";
 import { CORE_RADIUS, ORB } from "@/lib/world";
 import { Shards } from "./Shards";
@@ -57,8 +58,8 @@ export function HeroScene() {
 
   return (
     <group ref={group} position={ORB}>
-      <Shards />
-      {rock && ember && (
+      {!isOff("core") && <Shards />}
+      {rock && ember && !isOff("core") && (
         <mesh ref={core} geometry={rock.geometry} material={ember} scale={CORE_RADIUS} />
       )}
     </group>

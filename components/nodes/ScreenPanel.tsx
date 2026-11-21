@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { type Group, type MeshBasicMaterial, SRGBColorSpace, type Texture, TextureLoader } from "three";
+import { DataTexture, type Group, type MeshBasicMaterial, SRGBColorSpace, type Texture, TextureLoader } from "three";
 import { projects } from "@/data/content";
 import { useDisposable } from "@/lib/dispose";
 import { portalState } from "@/lib/portal";
+import { requestPrewarm } from "@/lib/prewarm";
+import { decoded } from "@/components/rocks/loadRock";
 import { useApp } from "@/lib/store";
 import { makeSteel } from "@/materials/solid";
 import { nodePosition } from "@/lib/world";
@@ -33,16 +35,25 @@ export function ScreenPanel({ index }: { index: number }) {
   const [wanted, setWanted] = useState(false);
   const [texture, setTexture] = useState<Texture | null>(null);
   const steel = useDisposable(() => makeSteel(0.35));
+  // Stands in until the screenshot arrives. Same shader as the real image,
+  // so the panel is compiled with everything else, not when it first shows.
+  const blank = useDisposable(() => {
+    const texture = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+    texture.colorSpace = SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  });
   const portal = useApp((s) => s.portal);
+  const hovered = useApp((s) => s.hoveredProject === projects[index].slug);
   const side = Math.sign(nodePosition(index)[0]) || 1;
 
-  // Ask for the image once this project is being entered.
+  // Fetch the image as soon as the visitor shows interest: hovering the node, or entering it.
   useEffect(() => {
-    if (has && portal !== "idle" && portalState.nodeIndex === index) {
+    if (has && (hovered || (portal !== "idle" && portalState.nodeIndex === index))) {
       const id = window.setTimeout(() => setWanted(true), 0);
       return () => window.clearTimeout(id);
     }
-  }, [has, portal, index]);
+  }, [has, hovered, portal, index]);
 
   useEffect(() => {
     if (!wanted) return;
@@ -50,12 +61,18 @@ export function ScreenPanel({ index }: { index: number }) {
     let loaded: Texture | null = null;
     new TextureLoader()
       .loadAsync(media)
-      .then((result) => {
+      .then(async (result) => {
+        await decoded(result);
         loaded = result;
         result.colorSpace = SRGBColorSpace;
         result.anisotropy = 8;
-        if (alive) setTexture(result);
-        else result.dispose();
+        if (!alive) {
+          result.dispose();
+          return;
+        }
+        setTexture(result);
+        // Upload it now, while the camera is still flying in.
+        requestPrewarm();
       })
       .catch(() => undefined);
     return () => {
@@ -69,7 +86,9 @@ export function ScreenPanel({ index }: { index: number }) {
     if (!panel) return;
     const inside = portalState.nodeIndex === index ? smooth(0.6, 1, portalState.t) : 0;
     // A tall screen has no room beside the node: the page shows the image instead.
-    panel.visible = inside > 0.01 && frame.size.width >= frame.size.height;
+    // Not shown until the real image is in: the stand-in is only for compiling.
+    const ready = screen.current?.map !== blank;
+    panel.visible = ready && inside > 0.01 && frame.size.width >= frame.size.height;
     if (!panel.visible) return;
     panel.scale.setScalar(0.85 + 0.15 * inside);
     if (screen.current) screen.current.opacity = inside;
@@ -77,7 +96,7 @@ export function ScreenPanel({ index }: { index: number }) {
     panel.position.y = REST_Y + 0.005 * Math.sin(t * 0.6);
   });
 
-  if (!has || !texture) return null;
+  if (!has) return null;
   return (
     <group ref={group} position={[-side * 0.36, REST_Y, 1.38]} rotation={[0.02, side * 0.1, 0]} visible={false}>
       <mesh material={steel} position={[0, 0, -0.006]}>
@@ -86,7 +105,7 @@ export function ScreenPanel({ index }: { index: number }) {
       <mesh>
         <planeGeometry args={[WIDTH, HEIGHT]} />
         {/* Unlit, so the screenshot reads as a screen; kept under the bloom threshold. */}
-        <meshBasicMaterial ref={screen} map={texture} color="#e2e2e2" transparent opacity={0} fog={false} />
+        <meshBasicMaterial ref={screen} map={texture ?? blank} color="#e2e2e2" transparent opacity={0} fog={false} />
       </mesh>
     </group>
   );
