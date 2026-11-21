@@ -15,10 +15,12 @@ import {
 } from "three";
 import type { RockName } from "@/components/rocks/loadRock";
 import { useRock } from "@/components/rocks/useRock";
+import { dampFactor, touch } from "@/lib/motion";
 import { isOff } from "@/lib/perf";
 import { portalState } from "@/lib/portal";
 import { rangeOf } from "@/lib/ranges";
-import { scrollState, useApp, type Tier } from "@/lib/store";
+import { pointerState, scrollState, useApp, type Tier } from "@/lib/store";
+import { stepRock, touchFrame } from "./rockTouch";
 
 /** Pebbles: small, many, close to the camera's path, so near things pass faster than far ones. */
 const PEBBLES: Record<Tier, number> = { high: 120, mid: 70, low: 0 };
@@ -92,6 +94,7 @@ const frustum = new Frustum();
 const sphere = new Sphere();
 const forward = new Vector3();
 const offset = new Vector3();
+const shown = new Vector3();
 
 /** Hands the slots actually written this frame to the GPU, and hides the mesh when there are none. */
 function commit(mesh: InstancedMesh, count: number) {
@@ -120,6 +123,8 @@ function Swarm({ name, seed, pebbles = false }: { name: RockName; seed: number; 
   const near = useRef<InstancedMesh>(null);
   const far = useRef<InstancedMesh>(null);
   const count = (pebbles ? PEBBLES : COUNT)[tier];
+  const offsets = useRef(new Float32Array(0));
+  const prevZ = useRef(new Float32Array(0));
   const bodies = useMemo(() => layout(count, seed, pebbles), [count, seed, pebbles]);
   // Present from the start, so shaders are compiled with per-rock colour.
   const colors = useMemo(() => [new Float32Array(count * 3).fill(1), new Float32Array(count * 3).fill(1)], [count]);
@@ -145,6 +150,7 @@ function Swarm({ name, seed, pebbles = false }: { name: RockName; seed: number; 
     const p = scrollState.progress;
     const active = app.loader.done && p > VISIBLE_FROM && p < VISIBLE_TO;
     if (!active) {
+      prevZ.current.fill(Number.NaN);
       for (const mesh of meshes) if (mesh) mesh.visible = false;
       return;
     }
@@ -158,20 +164,40 @@ function Swarm({ name, seed, pebbles = false }: { name: RockName; seed: number; 
     camera.getWorldDirection(forward);
     const fogFar = (frame.scene.fog as Fog | null)?.far ?? Infinity;
 
+    // Pointer push and pass-by sound: the per-instance state lives in refs.
+    if (offsets.current.length !== count * 3) {
+      offsets.current = new Float32Array(count * 3);
+      prevZ.current = new Float32Array(count).fill(Number.NaN);
+    }
+    const tf = touchFrame;
+    tf.view.copy(camera.matrixWorldInverse);
+    tf.right.setFromMatrixColumn(camera.matrixWorld, 0);
+    tf.up.setFromMatrixColumn(camera.matrixWorld, 1);
+    tf.fx = camera.projectionMatrix.elements[0];
+    tf.fy = camera.projectionMatrix.elements[5];
+    tf.width = frame.size.width;
+    tf.height = frame.size.height;
+    tf.mx = pointerState.px;
+    tf.my = pointerState.py;
+    tf.push = pointerState.active && pointerState.fine && !app.reducedMotion && !isOff("touch");
+    tf.k = dampFactor(touch.rockReturn, Math.min(delta, 1 / 30));
+
     const filled = [0, 0];
     // Read through the mesh, so the per-frame turning is not a change to React state.
     const list = (far.current?.userData.bodies ?? []) as Body[];
-    for (const body of list) {
+    for (let i = 0; i < list.length; i++) {
+      const body = list[i];
       body.angle += body.spin * dt;
+      stepRock(i, body.position, body.scale, offsets.current, prevZ.current, shown);
       const reach = body.scale * fade;
-      const depth = offset.subVectors(body.position, camera.position).dot(forward);
+      const depth = offset.subVectors(shown, camera.position).dot(forward);
       if (reach <= 0.0001 || depth < -reach || depth - reach > fogFar) continue;
-      if (!frustum.intersectsSphere(sphere.set(body.position, reach))) continue;
+      if (!frustum.intersectsSphere(sphere.set(shown, reach))) continue;
       const which = pebbles || depth > LOD_DEPTH ? 1 : 0;
       const mesh = meshes[which];
       if (!mesh) continue;
       quaternion.setFromAxisAngle(UP, body.angle).premultiply(body.facing);
-      matrix.compose(body.position, quaternion, scaleVector.setScalar(reach));
+      matrix.compose(shown, quaternion, scaleVector.setScalar(reach));
       mesh.setMatrixAt(filled[which], matrix);
       mesh.setColorAt(filled[which], body.color);
       filled[which]++;

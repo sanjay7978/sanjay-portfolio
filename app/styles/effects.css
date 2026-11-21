@@ -248,3 +248,39 @@ html[data-portal-cover] {
 [data-cursor-enter] .cursor-dot span {
   opacity: 0;
 }
+
+/* Over the hero core: the ring opens and says it can be turned. Held, it
+   closes in like a grip. */
+[data-cursor-drag] .cursor-ring span {
+  width: 72px;
+  height: 72px;
+  border-color: var(--c-text);
+}
+[data-cursor-drag] .cursor-label {
+  opacity: 1;
+}
+[data-cursor-drag] .cursor-dot span,
+[data-cursor-dragging] .cursor-dot span {
+  opacity: 0;
+}
+[data-cursor-dragging] .cursor-ring span {
+  width: 44px;
+  height: 44px;
+  border-color: var(--c-accent);
+}
+html[data-grabbing],
+html[data-grabbing] * {
+  user-select: none;
+}
+
+/* Over a project page's text: the ring narrows to a caret, out of the way. */
+[data-cursor-read] .cursor-ring span {
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  border-color: transparent;
+  background: var(--c-muted);
+}
+[data-cursor-read] .cursor-dot span {
+  opacity: 0;
+}

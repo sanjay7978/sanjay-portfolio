@@ -269,6 +269,9 @@ export const ui = {
     next: "Next project",
     enter: "Enter",
   },
+  cursor: {
+    drag: "Drag",
+  },
   contactLabels: {
     github: "GitHub",
     linkedin: "LinkedIn",

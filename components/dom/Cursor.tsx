@@ -13,7 +13,8 @@ const INTERACTIVE = "a, button, [data-cursor-target]";
 /**
  * Custom cursor for mouse users in universe mode: a dot that sits exactly
  * on the pointer and a ring that follows on a spring. States: default and
- * link, and "ENTER" over a project node. The drag state arrives with skills.
+ * link; "ENTER" over a project node; "DRAG" over the hero core, closing in
+ * while it is held; and a thin caret over a project page's text.
  */
 export function Cursor() {
   const mode = useApp((s) => s.mode);
@@ -22,10 +23,14 @@ export function Cursor() {
   const ring = useRef<HTMLDivElement>(null);
   const enabled = mode === "universe" && !reducedMotion;
   const overProject = useApp((s) => s.hoveredProject !== null);
+  const hint = useApp((s) => s.cursorHint);
 
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-cursor-enter", enabled && overProject);
-  }, [enabled, overProject]);
+    const root = document.documentElement;
+    root.toggleAttribute("data-cursor-enter", enabled && overProject);
+    root.toggleAttribute("data-cursor-drag", enabled && hint === "drag");
+    root.toggleAttribute("data-cursor-dragging", enabled && hint === "dragging");
+  }, [enabled, overProject, hint]);
 
   useEffect(() => {
     if (!enabled || !window.matchMedia("(pointer: fine)").matches) return;
@@ -57,7 +62,9 @@ export function Cursor() {
 
     const onOver = (event: PointerEvent) => {
       const target = event.target as Element | null;
-      root.toggleAttribute("data-cursor-link", Boolean(target?.closest(INTERACTIVE)));
+      const link = Boolean(target?.closest(INTERACTIVE));
+      root.toggleAttribute("data-cursor-link", link);
+      root.toggleAttribute("data-cursor-read", !link && Boolean(target?.closest("[data-read]")));
     };
 
     gsap.ticker.add(tick);
@@ -67,6 +74,7 @@ export function Cursor() {
       document.removeEventListener("pointerover", onOver);
       root.removeAttribute("data-cursor");
       root.removeAttribute("data-cursor-link");
+      root.removeAttribute("data-cursor-read");
     };
   }, [enabled]);
 
@@ -75,7 +83,7 @@ export function Cursor() {
     <div className="cursor" aria-hidden="true">
       <div ref={ring} className="cursor-ring">
         <span />
-        <em className="label cursor-label">{ui.project.enter}</em>
+        <em className="label cursor-label">{hint ? ui.cursor.drag : ui.project.enter}</em>
       </div>
       <div ref={dot} className="cursor-dot">
         <span />

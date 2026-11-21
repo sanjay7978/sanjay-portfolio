@@ -66,7 +66,7 @@ All outputs are committed, so these only need re-running to change a model.
 
 ## Measuring performance
 
-Add `?stats` to any URL to see frames per second, frame time, draw calls, triangles, slow frames and the quality tier in the corner. Add `?off=` with a comma-separated list (`asteroids`, `pebbles`, `env`, `post`, `bloom`, `front`, `particles`, `dust`, `core`, `nodes`, `gas`, `dof`, `haze`, `shafts`) to switch parts of the world off and see what each costs.
+Add `?stats` to any URL to see frames per second, frame time, draw calls, triangles, slow frames and the quality tier in the corner. Add `?off=` with a comma-separated list (`asteroids`, `pebbles`, `env`, `post`, `bloom`, `front`, `particles`, `dust`, `core`, `nodes`, `gas`, `dof`, `haze`, `shafts`, `touch`) to switch parts of the world off and see what each costs.
 
 With a production build running on port 3210 (`npm run build && npx next start -p 3210`) and Google Chrome installed:
 
@@ -79,6 +79,15 @@ npm run perf:scan                              # frames over 50 ms in a first-vi
 ```
 
 The site picks a quality tier from the GPU, then a guard steps it down if frames stay slow for two seconds. Before stepping down it checks whether the GPU itself is busy; if not, the browser is holding the frame rate down (an energy saver) and the quality stays.
+
+## Sound
+
+Off until the visitor turns it on; then the sound code loads, and everything is synthesised with Web Audio (no audio files). Each scene has its own bed, near things are heard from their side, and the fly-in has its own rise and close. To check it without listening, with `npm run dev` running:
+
+```bash
+node scripts/sound-check.mjs          # loudness and spectrum per scene; writes .cache/sound-tour.wav
+node scripts/sound-check.mjs air      # one layer alone: drone, air, pressure or shimmer
+```
 
 ## Deploying (Vercel, free tier)
 

@@ -4,10 +4,10 @@ import { useRef, type ReactNode } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { Vector3, type Group, type IUniform, type Object3D } from "three";
 import { projects } from "@/data/content";
-import { dampFactor, enter as enterMotion } from "@/lib/motion";
+import { dampFactor, enter as enterMotion, touch } from "@/lib/motion";
 import { portalState } from "@/lib/portal";
 import { projectRange } from "@/lib/ranges";
-import { hudState, scrollState, useApp } from "@/lib/store";
+import { hudState, pointerState, scrollState, useApp } from "@/lib/store";
 import { nodePosition } from "@/lib/world";
 import { Monument } from "./Monument";
 import { ScreenPanel } from "./ScreenPanel";
@@ -42,7 +42,7 @@ export function NodeShell({
 }) {
   const shell = useRef<Group>(null);
   const inner = useRef<Group>(null);
-  const state = useRef({ active: 0, time: 0 });
+  const state = useRef({ active: 0, time: 0, tiltX: 0, tiltY: 0 });
   const slug = projects[index].slug;
   const range = projectRange(index, projects.length);
 
@@ -78,6 +78,19 @@ export function NodeShell({
       presence * (entered ? 1 + (enterMotion.nodeScale - 1) * t : 1),
     );
     inner.current.rotation.y += dt * spin;
+    // Inside the project the monument turns a few degrees toward the
+    // pointer (or the phone's tilt), as if it noticed the visitor.
+    const app = useApp.getState();
+    const follow = entered && !app.reducedMotion ? t : 0;
+    const [lookX, lookY] = pointerState.fine
+      ? [pointerState.x, pointerState.y]
+      : pointerState.tilt
+        ? [pointerState.tiltX, pointerState.tiltY]
+        : [0, 0];
+    const tk = dampFactor(touch.monumentRate, dt);
+    s.tiltY += (lookX * touch.monumentYaw * follow - s.tiltY) * tk;
+    s.tiltX += (-lookY * touch.monumentPitch * follow - s.tiltX) * tk;
+    group.rotation.set(s.tiltX, s.tiltY, 0);
 
     const px = frame.gl.getPixelRatio();
     inner.current.traverse((object: WithUniforms) => {
@@ -91,7 +104,7 @@ export function NodeShell({
     });
 
     // While hovered, tell the HUD card where this node is on screen.
-    if (useApp.getState().hoveredProject === slug) {
+    if (app.hoveredProject === slug) {
       group.getWorldPosition(centre);
       edge
         .copy(centre)

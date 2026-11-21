@@ -16,6 +16,8 @@ export const fxState = {
   aperture: 1,
   /** Share of the focus distance kept sharp either side of it. Written by CameraRail. */
   band: 0.3,
+  /** The camera's velocity in world units per second. Written by CameraRail. */
+  velocity: { x: 0, y: 0, z: 0 },
 };
 
 const smooth = (from: number, to: number, value: number) => {

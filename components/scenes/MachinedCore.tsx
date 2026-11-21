@@ -13,6 +13,7 @@ import {
   Vector3,
 } from "three";
 import { useModel } from "@/components/models/useModel";
+import { useCoreDrag } from "@/components/scenes/coreDrag";
 import { synapseMix } from "@/components/particles/ParticleField";
 import { useDisposable } from "@/lib/dispose";
 import { requestPrewarm } from "@/lib/prewarm";
@@ -49,7 +50,10 @@ const DELAYS = (() => {
   );
 })();
 
+/** The core can be taken hold of in the hero only, before the dive opens it. */
+const GRAB_UNTIL = 0.06;
 const toCamera = new Vector3();
+const held = new Quaternion();
 const align = new Quaternion();
 const spin = new Quaternion();
 const swing = new Quaternion();
@@ -88,6 +92,10 @@ export function MachinedCore() {
   }, [material]);
   const molten = useDisposable(makeMoltenMaterial);
   const steel = useDisposable(() => makeSteel(0.3));
+  const drag = useCoreDrag(() => {
+    const app = useApp.getState();
+    return ready && app.loader.done && !app.reducedMotion && app.portal === "idle" && scrollState.progress < GRAB_UNTIL;
+  });
 
   useFrame((frame, delta) => {
     const group = root.current;
@@ -117,7 +125,10 @@ export function MachinedCore() {
       .normalize();
     align.setFromUnitVectors(CORNER, toCamera);
     spin.setFromAxisAngle(toCamera, reduced ? 0 : time * coreMotion.spin);
-    group.quaternion.copy(spin).multiply(align);
+    // Turned by the visitor's drag, on top of its own slow turn.
+    drag.step(frame.camera, dt, reduced, held);
+    group.quaternion.copy(held).multiply(spin).multiply(align);
+    if (scrollState.progress >= GRAB_UNTIL && app.cursorHint === "drag") app.setCursorHint(null);
 
     const mesh = plates.current;
     if (mesh) {
@@ -180,6 +191,10 @@ export function MachinedCore() {
       {plate && material && (
         <instancedMesh ref={plates} args={[plate.geometry, material, FACES.length]} frustumCulled={false} />
       )}
+      {/* What the pointer takes hold of. Hidden: it is hit-tested, never drawn. */}
+      <mesh visible={false} {...drag.handlers}>
+        <sphereGeometry args={[1.05, 16, 12]} />
+      </mesh>
     </group>
   );
 }

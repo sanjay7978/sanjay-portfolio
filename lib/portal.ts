@@ -65,6 +65,8 @@ export function openPortal(slug: string, navigate: () => void) {
   portalState.nodeIndex = index;
   portalState.returnTo = scrollState.progress;
   app.setHoveredProject(null);
+  // A short tick on phones that can (iPhones cannot: Safari has no vibration).
+  if (typeof navigator.vibrate === "function" && window.matchMedia("(pointer: coarse)").matches) navigator.vibrate(12);
   run(1, 0, navigate, app.reducedMotion);
 }
 
