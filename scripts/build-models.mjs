@@ -1,40 +1,55 @@
 // Builds the hand-made models with Blender and converts their baked maps.
 //
-//   node scripts/build-models.mjs              writes public/models/core-plate.*
-//   node scripts/build-models.mjs --preview    also renders .cache/models/core-preview.png
+//   npm run models                         the machined core and the seven monuments
+//   npm run models -- --only=core          one of them (core | monuments)
+//   npm run models -- --preview            also renders previews into .cache/models/
 //
 // Needs Blender (brew install --cask blender), or BLENDER=/path/to/blender.
 // The models themselves are written in Python in scripts/blender/.
 
 import { execFileSync } from "node:child_process";
-import { copyFile, mkdir, stat } from "node:fs/promises";
+import { copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import sharp from "sharp";
 
 const BLENDER = process.env.BLENDER ?? "/Applications/Blender.app/Contents/MacOS/Blender";
 const CACHE = ".cache/models";
 const OUT = "public/models";
 const preview = process.argv.includes("--preview");
+const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7);
+
+const SCRIPTS = { core: "machined_core.py", monuments: "monuments.py" };
 
 await mkdir(CACHE, { recursive: true });
-execFileSync(
-  BLENDER,
-  [
-    "--background",
-    "--factory-startup",
-    "--python-exit-code",
-    "1",
-    "--python",
-    "scripts/blender/machined_core.py",
-    "--",
-    CACHE,
-    ...(preview ? ["--preview"] : []),
-  ],
-  { stdio: "inherit" },
-);
+for (const [name, script] of Object.entries(SCRIPTS)) {
+  if (only && only !== name) continue;
+  execFileSync(
+    BLENDER,
+    [
+      "--background",
+      "--factory-startup",
+      "--python-exit-code",
+      "1",
+      "--python",
+      `scripts/blender/${script}`,
+      "--",
+      CACHE,
+      ...(preview ? ["--preview"] : []),
+    ],
+    { stdio: "inherit" },
+  );
+}
 
-await copyFile(`${CACHE}/core-plate.bin`, `${OUT}/core-plate.bin`);
-// Ambient occlusion is one channel; the site reads it from red.
-await sharp(`${CACHE}/core-plate-ao.png`).greyscale().webp({ quality: 88 }).toFile(`${OUT}/core-plate-ao.webp`);
-for (const file of ["core-plate.bin", "core-plate-ao.webp"]) {
-  console.log(`${file}: ${Math.round((await stat(`${OUT}/${file}`)).size / 1024)} KB`);
+// Every mesh is copied; every baked occlusion map becomes a one-channel WebP
+// (the site reads ambient occlusion from red).
+for (const file of await readdir(CACHE)) {
+  if (file.endsWith(".bin")) {
+    await copyFile(`${CACHE}/${file}`, `${OUT}/${file}`);
+  } else if (file.endsWith("-ao.png")) {
+    const target = `${OUT}/${file.replace(/\.png$/, ".webp")}`;
+    await sharp(`${CACHE}/${file}`).greyscale().webp({ quality: 88 }).toFile(target);
+  } else {
+    continue;
+  }
+  const out = file.endsWith(".png") ? file.replace(/\.png$/, ".webp") : file;
+  console.log(`${out}: ${Math.round((await stat(`${OUT}/${out}`)).size / 1024)} KB`);
 }

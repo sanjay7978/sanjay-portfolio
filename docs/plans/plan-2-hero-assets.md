@@ -44,6 +44,10 @@ Sanjay chose the **machined core**, scripted in Blender by Claude.
 - **Cost on the M3:** hero 4.5 ms per frame at retina on high (was 4.0 with the rock), 2.0 ms on low. First-visit scroll: no frames over 50 ms in three runs (the core stays hidden until its shaders are compiled).
 - Preview render: `docs/shots/plan2/blender-preview.jpg`; site frames in `docs/shots/plan2/`.
 
-### Still to do
-- **Part B, the seven monuments:** one plinth-and-frame family with a centrepiece per project, built the same way.
-- **Part C, grounds:** a small baked platform under each monument for contact shadows.
+## Status (2026-11-21): parts B and C done
+
+- **Monuments** (`scripts/blender/monuments.py`, `components/nodes/Monument.tsx`): one family of machined plinths (slab or drum, engraved number, ember inlay that brightens at the active project) with a mount fitted to each project's piece. They replace the packet hosts and the heartbeat's bed.
+- **Grounds:** the plinths are the grounds. Each is baked with stand-ins for its piece, so it carries a soft contact shadow; a separate platform would only repeat it.
+- **Weight:** seven meshes of 3,400-9,600 triangles, 71-204 KB each (830 KB in all) plus 6-60 KB occlusion maps, fetched one after another once the hero has settled.
+- **Cost on the M3:** a project at retina 3.9 ms per frame on high, 1.4 ms on low; first-visit scroll: no frames over 50 ms.
+- Previews: `docs/shots/plan2b/blender-previews.jpg`; site frames in `docs/shots/plan2b/`.

@@ -3,21 +3,23 @@ import { type BufferGeometry, type Texture, TextureLoader } from "three";
 import { decoded, parseGeometry } from "@/components/rocks/loadRock";
 import { requestPrewarm } from "@/lib/prewarm";
 
-/** One plate of the machined core (scripts/blender/machined_core.py), drawn six times. */
-export interface CorePlate {
+/**
+ * A model built in Blender by scripts/blender/*.py: a mesh in the site's
+ * compact format (with the seam mask) and its baked ambient occlusion.
+ */
+export interface Model {
   geometry: BufferGeometry;
-  /** Ambient occlusion baked in Blender with the other five plates in place. */
   ao: Texture;
   dispose: () => void;
 }
 
-async function loadCorePlate(): Promise<CorePlate> {
+async function loadModel(name: string): Promise<Model> {
   const [buffer, ao] = await Promise.all([
-    fetch("/models/core-plate.bin").then((response) => {
-      if (!response.ok) throw new Error(`core plate: ${response.status}`);
+    fetch(`/models/${name}.bin`).then((response) => {
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
       return response.arrayBuffer();
     }),
-    new TextureLoader().loadAsync("/models/core-plate-ao.webp"),
+    new TextureLoader().loadAsync(`/models/${name}-ao.webp`),
   ]);
   await decoded(ao);
   // The export flips v, as glTF does.
@@ -33,28 +35,29 @@ async function loadCorePlate(): Promise<CorePlate> {
   };
 }
 
-/** Loads the plate once and frees it on unmount. Null until it has arrived. */
-export function useCorePlate(): CorePlate | null {
-  const [plate, setPlate] = useState<CorePlate | null>(null);
+/** Loads a model once `enabled`, and frees it on unmount. Null until it has arrived. */
+export function useModel(name: string, enabled = true): Model | null {
+  const [model, setModel] = useState<Model | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
-    let loaded: CorePlate | null = null;
-    loadCorePlate()
+    let loaded: Model | null = null;
+    loadModel(name)
       .then((result) => {
         loaded = result;
         if (!alive) {
           result.dispose();
           return;
         }
-        setPlate(result);
+        setModel(result);
         requestPrewarm();
       })
-      // Without the model the hero is the particle orb alone; nothing else depends on it.
+      // Without the model the scene simply goes without it; nothing depends on it.
       .catch(() => undefined);
     return () => {
       alive = false;
       loaded?.dispose();
     };
-  }, []);
-  return plate;
+  }, [name, enabled]);
+  return model;
 }

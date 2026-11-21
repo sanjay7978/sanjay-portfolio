@@ -12,14 +12,14 @@ import {
   type ShaderMaterial,
   Vector3,
 } from "three";
-import { useCorePlate } from "@/components/core/useCorePlate";
+import { useModel } from "@/components/models/useModel";
 import { synapseMix } from "@/components/particles/ParticleField";
 import { useDisposable } from "@/lib/dispose";
 import { requestPrewarm } from "@/lib/prewarm";
 import { coreMotion, dampFactor, orb as orbMotion } from "@/lib/motion";
 import { scrollState, useApp } from "@/lib/store";
 import { HERO_DISTANCE, HERO_OFFSET_X, HERO_OFFSET_Y, HERO_OFFSET_Y_PORTRAIT } from "@/lib/world";
-import { makeMoltenMaterial, makePlateMaterial, type MoltenSet, type PlateSet } from "@/materials/machined";
+import { makeMachinedMaterial, makeMoltenMaterial, type MachinedSet, type MoltenSet } from "@/materials/machined";
 import { makeSteel } from "@/materials/solid";
 
 const smooth = (from: number, to: number, value: number) => {
@@ -66,13 +66,13 @@ const matrix = new Matrix4();
  * Drawn at radius 1; HeroScene scales it.
  */
 export function MachinedCore() {
-  const plate = useCorePlate();
+  const plate = useModel("core-plate");
   const root = useRef<Group>(null);
   const plates = useRef<InstancedMesh>(null);
   const heart = useRef<Mesh>(null);
   const rings = useRef<Group>(null);
   const clock = useRef({ sinceDone: 0, heat: 0 });
-  const material = useMemo(() => (plate ? makePlateMaterial(plate.ao) : null), [plate]);
+  const material = useMemo(() => (plate ? makeMachinedMaterial(plate.ao) : null), [plate]);
   useEffect(() => () => material?.dispose(), [material]);
   // Shown only once its shaders are compiled: drawing it earlier would stall the frame.
   const [ready, setReady] = useState(false);
@@ -135,7 +135,7 @@ export function MachinedCore() {
       }
       mesh.instanceMatrix.needsUpdate = true;
       mesh.visible = eased > 0.001 && dive < 0.98;
-      const setPlate = (mesh.material as MeshStandardMaterial).userData.set as PlateSet;
+      const setPlate = (mesh.material as MeshStandardMaterial).userData.set as MachinedSet;
       // The seams glow while the shell is closed; once a plate moves off, nothing leaks there.
       setPlate(c.heat * (0.75 + 0.25 * Math.sin(time * 1.3)) * (1 - smooth(0, 0.22, dive)));
     }

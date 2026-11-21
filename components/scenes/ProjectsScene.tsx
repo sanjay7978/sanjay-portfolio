@@ -17,7 +17,7 @@ import { rangeOf } from "@/lib/ranges";
 /** Each project's node, and how fast it turns (flat ones barely turn). */
 const NODES: Record<string, { Node: ComponentType; spin: number }> = {
   "smart-router": { Node: RouterNode, spin: 0.1 },
-  "credit-risk-engine": { Node: CrystalNode, spin: 0.22 },
+  "credit-risk-engine": { Node: CrystalNode, spin: 0.12 },
   "udp-ai-transfer": { Node: PacketNode, spin: 0.08 },
   nids: { Node: RadarNode, spin: 0.03 },
   devpulse: { Node: PulseNode, spin: 0 },

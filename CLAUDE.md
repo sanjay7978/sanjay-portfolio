@@ -18,7 +18,7 @@ Next.js App Router + TypeScript (strict) · Three.js + R3F + drei + @react-three
 - lint/typecheck: `npm run lint && npx tsc --noEmit`
 - Force a mode while testing: `/?mode=universe` or `/?mode=plain`
 - Performance: `/?stats` shows frame time, draw calls and slow frames; `/?off=asteroids,pebbles,env,post,bloom,front,particles,dust,core,nodes,gas` switches parts off. Against a production build on port 3210: `npm run perf` (cost per scene with Chrome's frame limit off; `--tier=`, `--dpr=`, `--variants=`, `--software`) and `npm run perf:scan` (slow frames over a first-visit scroll). Do not read frame rates from the MCP browsers: they cap at 30 fps.
-- Hand-made models: `npm run models` (add `-- --preview` for a render in `.cache/models/`) rebuilds `public/models/core-plate.*` from `scripts/blender/*.py`. Needs Blender (`brew install --cask blender`).
+- Hand-made models: `npm run models` rebuilds the machined core and the seven project monuments (`public/models/core-plate.*`, `monument-*`) from `scripts/blender/*.py`; `-- --only=core|monuments` for one, `-- --preview` for renders in `.cache/models/`. Needs Blender (`brew install --cask blender`).
 - Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` before using an unfamiliar API (see AGENTS.md).
 
 ## Architecture rules

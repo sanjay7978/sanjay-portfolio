@@ -12,9 +12,11 @@ import bmesh
 import bpy
 import math
 import os
-import struct
 import sys
 from mathutils import Matrix, Vector
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from common import apply_modifier, bake_ao, export_mesh, finish, setup_cycles, unwrap  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[0] if argv else "core-out")
@@ -110,11 +112,6 @@ def build_plate():
     return obj
 
 
-def apply_modifier(obj, mod):
-    with bpy.context.temp_override(object=obj, active_object=obj, selected_objects=[obj]):
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-
-
 def drill_holes(plate):
     """Four blind fastener holes on the plate's diagonals. Their rims are crisp."""
     for sx in (-1, 1):
@@ -132,44 +129,6 @@ def drill_holes(plate):
             bpy.data.objects.remove(cutter, do_unlink=True)
 
 
-def mark_sharp(plate):
-    bm = bmesh.new()
-    bm.from_mesh(plate.data)
-    for face in bm.faces:
-        face.smooth = True
-    for edge in bm.edges:
-        edge.smooth = not (edge.is_manifold and edge.calc_face_angle(0.0) > math.radians(30))
-    bm.to_mesh(plate.data)
-    bm.free()
-
-
-def finish(plate):
-    mark_sharp(plate)
-    bevel = plate.modifiers.new("bevel", "BEVEL")
-    bevel.width = BEVEL
-    bevel.segments = 3
-    bevel.limit_method = "ANGLE"
-    bevel.angle_limit = math.radians(35)
-    bevel.harden_normals = True
-    apply_modifier(plate, bevel)
-    weighted = plate.modifiers.new("normals", "WEIGHTED_NORMAL")
-    weighted.keep_sharp = True
-    weighted.weight = 50
-    apply_modifier(plate, weighted)
-    tri = plate.modifiers.new("tri", "TRIANGULATE")
-    tri.keep_custom_normals = True
-    apply_modifier(plate, tri)
-
-
-def unwrap(plate):
-    bpy.context.view_layer.objects.active = plate
-    plate.select_set(True)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
-    bpy.ops.object.mode_set(mode="OBJECT")
-
-
 # The six orientations of the plate: +Z turned onto each face of the cube.
 FACES = [
     Matrix.Identity(4),
@@ -181,102 +140,32 @@ FACES = [
 ]
 
 
-def setup_cycles():
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    try:
-        prefs.compute_device_type = "METAL"
-        prefs.get_devices()
-        for device in prefs.devices:
-            device.use = True
-        scene.cycles.device = "GPU"
-    except Exception:
-        scene.cycles.device = "CPU"
-    if scene.world is None:
-        scene.world = bpy.data.worlds.new("world")
-    return scene
+def plate_seam(co, n, material):
+    """How much a vertex belongs to the plate's side walls, where the core's light leaks out."""
+    radial = co.normalized()
+    tangential = 1 - abs(n.dot(radial))
+    cube = co / max(abs(co.x), abs(co.y), abs(co.z))
+    border = max(abs(cube.x), abs(cube.y))
+    return tangential * min(1.0, max(0.0, (border - 0.93) / 0.05))
 
 
-def bake_ao(plate):
+def bake(plate):
     """Ambient occlusion for one plate, with its five neighbours in place."""
-    scene = setup_cycles()
-    scene.cycles.samples = 256
-    scene.world.light_settings.distance = 0.25
-    image = bpy.data.images.new("plate-ao", AO_SIZE, AO_SIZE, alpha=False)
-    material = bpy.data.materials.new("plate-bake")
+    material = bpy.data.materials.new("plate")
     material.use_nodes = True
-    node = material.node_tree.nodes.new("ShaderNodeTexImage")
-    node.image = image
-    material.node_tree.nodes.active = node
     plate.data.materials.clear()
     plate.data.materials.append(material)
     neighbours = []
     for face in FACES[1:]:
         other = plate.copy()  # linked duplicate: same mesh
         other.matrix_world = face
-        scene.collection.objects.link(other)
+        bpy.context.scene.collection.objects.link(other)
         neighbours.append(other)
-    bpy.ops.object.select_all(action="DESELECT")
-    plate.select_set(True)
-    bpy.context.view_layer.objects.active = plate
-    bpy.ops.object.bake(type="AO", margin=8, use_clear=True)
-    image.filepath_raw = os.path.join(OUT, "core-plate-ao.png")
-    image.file_format = "PNG"
-    image.save()
-    return neighbours
+    image = bake_ao(plate, os.path.join(OUT, "core-plate-ao.png"), AO_SIZE, 0.25)
+    return neighbours, image
 
 
-def export(plate):
-    """Writes the site's compact format (see components/rocks/loadRock.ts).
-
-    The fourth byte of each normal carries the seam mask: how much a vertex
-    belongs to the plate's side walls, where the core's light leaks out.
-    """
-    mesh = plate.data
-    mesh.calc_loop_triangles()
-    uv_layer = mesh.uv_layers.active.data
-    normals = mesh.corner_normals
-    verts = []
-    lookup = {}
-    indices = []
-    for tri in mesh.loop_triangles:
-        for loop in tri.loops:
-            vi = mesh.loops[loop].vertex_index
-            n = normals[loop].vector
-            uv = uv_layer[loop].uv
-            # Keyed on the stored precision, so float noise does not split vertices.
-            key = (vi, round(n.x * 127), round(n.y * 127), round(n.z * 127), round(uv.x * 65535), round(uv.y * 65535))
-            slot = lookup.get(key)
-            if slot is None:
-                slot = len(verts)
-                lookup[key] = slot
-                verts.append((mesh.vertices[vi].co.copy(), n.copy(), (uv.x, 1.0 - uv.y)))
-            indices.append(slot)
-    if len(verts) > 65535:
-        raise SystemExit(f"plate has {len(verts)} vertices: too many for 16-bit indices")
-    out = bytearray(struct.pack("<II", len(verts), len(indices)))
-    for co, _, _ in verts:
-        out += struct.pack("<hhh", *(max(-32767, min(32767, round(c * 32767))) for c in co))
-    while len(out) % 4:
-        out += b"\0"
-    for co, n, _ in verts:
-        radial = co.normalized()
-        tangential = 1 - abs(n.dot(radial))
-        cube = co / max(abs(co.x), abs(co.y), abs(co.z))
-        border = max(abs(cube.x), abs(cube.y))
-        near_edge = min(1.0, max(0.0, (border - 0.93) / 0.05))
-        seam = tangential * near_edge
-        out += struct.pack("<bbbb", *(round(c * 127) for c in n), round(seam * 127))
-    for _, _, uv in verts:
-        out += struct.pack("<HH", *(round(min(1, max(0, c)) * 65535) for c in uv))
-    out += struct.pack(f"<{len(indices)}H", *indices)
-    with open(os.path.join(OUT, "core-plate.bin"), "wb") as f:
-        f.write(out)
-    print(f"plate: {len(verts)} vertices, {len(indices) // 3} triangles, {len(out) // 1024} KB")
-
-
-def preview(plate, neighbours):
+def preview(plate, neighbours, ao_image):
     """A render of the assembled core, to judge the design before the site sees it."""
     scene = setup_cycles()
     scene.cycles.samples = 96
@@ -290,7 +179,7 @@ def preview(plate, neighbours):
     bsdf.inputs["Metallic"].default_value = 1.0
     bsdf.inputs["Roughness"].default_value = 0.32
     ao = nodes.new("ShaderNodeTexImage")
-    ao.image = bpy.data.images["plate-ao"]
+    ao.image = ao_image
     mix = nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.blend_type = "MULTIPLY"
@@ -345,10 +234,10 @@ def preview(plate, neighbours):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 plate = build_plate()
 drill_holes(plate)
-finish(plate)
+finish(plate, BEVEL)
 unwrap(plate)
-neighbours = bake_ao(plate)
-export(plate)
+neighbours, ao_image = bake(plate)
+export_mesh(plate, os.path.join(OUT, "core-plate.bin"), 1.0, plate_seam)
 if PREVIEW:
-    preview(plate, neighbours)
+    preview(plate, neighbours, ao_image)
 print("done", OUT)

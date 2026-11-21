@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 2 part A done (2026-11-21), open as a PR from `plan2-machined-core`: the hero's scanned rock is replaced by a machined core modelled in Blender by script (six gunmetal plates around a molten centre; they lock together after the shatter and part in the dive). Plan 1 merged as PR #16; its device test is still pending. **Not deployed**; four projects still `[ADD]`.
+- **Phase:** Plan 2 done (2026-11-21) once this PR (`plan2-monuments`) is merged: the machined core (PR #17, merged) and now seven project monuments modelled in Blender by script. Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Plan 2 part B (only after Sanjay merges part A and says "next"): the seven project monuments, one plinth-and-frame family with a centrepiece per project, built like the core (`scripts/blender/*.py`, `npm run models`, baked AO, the site's compact format, instanced where possible), keeping each node's animated light on top. Then part C (a small baked platform under each monument). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the sound, the Vercel import. Measure with `npm run perf` / `npm run perf:scan` on port 3210. No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. The next plan in `docs/plans/README.md` is Plan 3 (fog with volume, depth of field, light shafts), which depends on Plan 1's device numbers; Plan 5 (content) can run alongside and mostly needs Sanjay. Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the sound, the Vercel import. Models: `npm run models` (Blender 5.3); measure with `npm run perf` / `npm run perf:scan` on port 3210. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -30,7 +30,7 @@ Plan 2 part B (only after Sanjay merges part A and says "next"): the seven proje
 - [x] M13: disk crossing the hole, rock breaking apart in the dive, asteroid depth
 - [x] M14: real content, screenshots and live data for three projects
 - [~] Plan 1: performance. Merged (PR #16); device table pending (Sanjay)
-- [~] Plan 2: hand-made models. Part A (Blender pipeline, machined core) done; part B monuments and part C grounds to come
+- [x] Plan 2: hand-made models. Machined core (PR #17) and seven project monuments; the plinths are the grounds
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 
 ## Decisions log (approved: don't change without asking)
@@ -84,6 +84,9 @@ Plan 2 part B (only after Sanjay merges part A and says "next"): the seven proje
 | 2026-11-21 | Models are written as Blender Python scripts (`scripts/blender/`), run headless by `npm run models`, and exported to the site's compact format (no glTF loader). Sanjay chose scripted modelling over modelling himself or a free base model | Reproducible, reviewable, adjustable by editing numbers; Blender 5.3 installed with Homebrew |
 | 2026-11-21 | One plate is built and baked (AO with the five neighbours in place) and drawn six times as one instanced mesh; the seam glow is a per-vertex mask packed in the normal's fourth byte | The plates are identical by symmetry, so one bake serves all six |
 | 2026-11-21 | `requestPrewarm()` returns a promise; things that would compile on sight (the core) stay hidden until it settles. A permanent ember point light at the orb lights the plates' insides (constant light set) | Drawing the core before its shader finished cost 53-69 ms frames |
+| 2026-11-21 | Each project stands on a **monument**: a machined plinth (slab for wide pieces, drum for compact ones) with its number engraved in Clash Display and an ember inlay that brightens at the active project, plus a mount fitted to the piece. The animated pieces stay in code; the monuments replace the packet hosts and the heartbeat's bed | Plan 2 part B; one family in the core's language |
+| 2026-11-21 | The plinths are Plan 2's "grounds": baked with stand-ins for each piece (`monuments.py`), so they carry soft contact shadows | A separate platform would repeat them |
+| 2026-11-21 | Monuments load one after another starting 1.2 s after the loader, and show only once compiled. Exported at half scale (positions / 2) to fit the int16 format | 830 KB of meshes should not compete with the first view |
 | 2026-11-15 | Portal `t` runs 0 -> 1; the route changes at t = 0.5, under the peak of the warp. The frame swells out of the node (magnify), with a colour split | Reads as falling in; hides the page swap |
 | 2026-11-15 | On a project page the world freezes at that project's scroll progress and the page scrolls on top; home scroll position is restored on return | One continuous world across routes |
 | 2026-11-15 | Direct visits to a project URL skip the loader and the portal | Shared links must open instantly |
@@ -130,6 +133,7 @@ Plan 2 part B (only after Sanjay merges part A and says "next"): the seven proje
 | M14 | not measured (no change to the scroll scene) | Apple M3 only | not measured on a device | not re-measured | not re-measured | unchanged | Two screenshots, 55 KB and 65 KB WebP, fetched only when their project is entered. 0 geometries / 0 textures after switching to plain mode. |
 | Plan 1 | Frame cost on the M3 with Chrome's frame limit off (`npm run perf`): high at retina 3.4-4.7 ms per frame (inside a project 6.2, p95 at most 7.5); high at 1x 2.0-2.8; mid at 1.5x 2.2-3.6; low at 1x 1.4-2.3. Before: high at retina 10-15 ms, p95 up to 32 | not measured on a real integrated GPU. Chrome's software renderer (far slower than any GPU), low tier: 1.4-11 ms to the journey, 28-33 ms at the approach and hole | not measured on a device | 240 ms (loader text); loader ends 2.29 s throttled (9 Mbps, 60 ms, CPU 4x), was 2.16 | 224 KB (3D chunk 270) | 10-23 | First-visit scroll (`npm run perf:scan`): frames over 50 ms went from 11 (up to 396 ms) to 0-1, plus one 55-62 ms frame as the loader ends. M9-M13 rows above say "not valid": the cause was the MCP browsers' profiles capping at 30 fps, not the site |
 | Plan 2a | M3, frame limit off: hero 4.5 ms at retina on high (4.0 with the rock core), dive 4.3; low tier 2.0 / 1.9 | not measured | not measured on a device | not re-measured | unchanged (models load after the page) | 13 at the hero | Core: 6 x 11,880 triangles in one instanced draw. Models: core plate 198 KB + 56 KB AO, replacing the 438 KB rock core. First-visit scroll: 0 frames over 50 ms in three runs. |
+| Plan 2b | M3, frame limit off: a project at retina 3.9 ms on high (4.2 before), inside a project 6.9; low tier 1.4 | not measured | not measured on a device | not re-measured | unchanged | 19 at a project | Monuments: 3,400-9,600 triangles each, 71-204 KB meshes (830 KB) + 6-60 KB AO maps, lazy. First-visit scroll: 0 frames over 50 ms in two runs. |
 
 ## Cheaper-technique trade-offs (an effect was kept but done more cheaply)
 | Effect | Original approach | Cheaper approach used | Visual difference |
@@ -178,7 +182,10 @@ Plan 2 part B (only after Sanjay merges part A and says "next"): the seven proje
 - [ ] The low tier has no anti-aliasing (canvas MSAA is off for everyone); edges on the glass shells are slightly rough at 1x.
 - [ ] The machined core's plate is 198 KB; a coarser inner face (it is rarely seen) could halve it.
 - [ ] The hero headline still overlaps the lower left of the core at 1440 (as it did the rock); deliberate layering, not a defect, unless Sanjay dislikes it.
-- [ ] Blender prints deprecation warnings for `use_nodes` (removed in Blender 6); update `scripts/blender/machined_core.py` when moving to Blender 6.
+- [ ] Blender prints deprecation warnings for `use_nodes` (removed in Blender 6); update `scripts/blender/*.py` when moving to Blender 6.
+- [ ] The monument meshes total 830 KB (the transfer's is 204 KB); a normal-map bake from a high-detail copy onto a simpler mesh would cut that, at the cost of a texture per monument.
+- [ ] The router monument has no stand-in in its bake (its rods are thin), so it casts no contact shadow on its slab.
+- [ ] Big asteroids sometimes drift close behind a monument at its hold view; the field's clearance around nodes could widen.
 - [ ] Asteroids are mostly seen on their shadowed side and read dim; consider a rim light or moving the key in M11.
 - [ ] The hero headline still covers most of the rock core at 1440; recompose in M11.
 - [ ] A dust point very close to the camera draws as a grey square during the dive (seen at scroll 0.14). Older than M9; give Dust a round sprite or a near fade.
@@ -219,3 +226,4 @@ Plan 2 part B (only after Sanjay merges part A and says "next"): the seven proje
 - 2026-11-16: M13 merged as PR #14. M14: read Sanjay's GitHub; real content and headline numbers for Credit Risk Engine, DevPulse and CDC Mail Tracker from their READMEs; screenshots as framed panels inside the nodes (`ScreenPanel.tsx`); DevPulse front trace fed by `getPulse` through `PulseFeed`/`PulseBridge`; metrics strip on project pages. Screenshots in docs/shots/m14/.
 - 2026-11-21: M14 merged as PR #15. Wrote docs/plans (six plans to match and beat igloo.inc). Plan 1: found the 30 fps cap was the MCP browsers, not the site; added `FrameProbe` (?stats, slow-frame log, fence-checked guard), `?off=` switches, `scripts/perf-audit.mjs`; fixed compile-on-first-sight freezes, light-count and instance-colour recompiles; canvas MSAA off; culled and simplified rocks; half-res front pass. Screenshots in docs/shots/plan1/.
 - 2026-11-21: Plan 1 merged as PR #16. Plan 2 part A: installed Blender 5.3; `scripts/blender/machined_core.py` (plate: spherized-cube face, grooves, fastener holes via booleans, bevel, weighted normals, smart UV, AO bake, compact export) and `scripts/build-models.mjs`; `MachinedCore.tsx` (instanced plates, molten centre, gimbal rings, assemble and open animation); removed the rock core and shards. Screenshots in docs/shots/plan2/.
+- 2026-11-21: Plan 2 part A merged as PR #17. Part B/C: `scripts/blender/common.py` (shared helpers; the core's export is byte-identical through it), `scripts/blender/monuments.py` (plinths, engraved numbers, inlays, seven mounts, stand-ins for the bake), `components/models/useModel.ts`, `components/nodes/Monument.tsx` (lazy, compile-gated, inlay driven by NodeShell); removed the packet hosts and the pulse bed. Screenshots in docs/shots/plan2b/.

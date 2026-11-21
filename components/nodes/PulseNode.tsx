@@ -6,7 +6,6 @@ import { BufferAttribute, BufferGeometry, type LineSegments, type ShaderMaterial
 import { useDisposable } from "@/lib/dispose";
 import { pulseState } from "@/lib/store";
 import { additive, nodeUniforms } from "@/materials/nodeMaterial";
-import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
 import vertexShader from "@/shaders/nodes/pulse.vert.glsl";
 
@@ -63,28 +62,10 @@ export function PulseNode() {
     u.uLastDay.value = last;
     u.uHasDays.value = 1;
   });
-  const steel = useDisposable(() => {
-    // Near-black: from inside the project the bed is close to the lens.
-    const material = makeSteel(0.6);
-    material.color.setScalar(0.014);
-    material.metalness = 0.6;
-    material.envMapIntensity = 0.5;
-    return material;
-  });
+  // The bed and the graticule plates are the project's monument (Monument.tsx).
   return (
-    <>
-      {/* The instrument's bed: the traces run above a polished bar. */}
-      <mesh material={steel} position={[0, -0.62, 0]}>
-        <boxGeometry args={[HALF * 2, 0.05, 1.15]} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} material={steel} position={[side * HALF, -0.3, 0]}>
-          <boxGeometry args={[0.035, 0.68, 1.15]} />
-        </mesh>
-      ))}
-      <lineSegments ref={trace} geometry={geometry} frustumCulled={false}>
-        <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
-      </lineSegments>
-    </>
+    <lineSegments ref={trace} geometry={geometry} frustumCulled={false}>
+      <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
+    </lineSegments>
   );
 }
