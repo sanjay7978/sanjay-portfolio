@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "perf": "node scripts/perf-audit.mjs",
-    "perf:scan": "node scripts/perf-audit.mjs --scan"
+    "perf:scan": "node scripts/perf-audit.mjs --scan",
+    "models": "node scripts/build-models.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

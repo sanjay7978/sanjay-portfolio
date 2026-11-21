@@ -8,12 +8,12 @@ import {
   type Texture,
 } from "three";
 
-export type RockName = "core" | "rock-a" | "rock-b" | "rock-c";
+export type RockName = "rock-a" | "rock-b" | "rock-c";
 
 /** A scanned rock: geometry scaled to radius 1, plus its three texture maps. */
 export interface Rock {
   geometry: BufferGeometry;
-  /** About 15% of the triangles, same placement: for rocks deep in the fog and for pebbles. Null for the core. */
+  /** About 15% of the triangles, same placement: for rocks deep in the fog and for pebbles. Null if it failed to load. */
   low: BufferGeometry | null;
   map: Texture;
   normalMap: Texture;
@@ -22,8 +22,12 @@ export interface Rock {
   dispose: () => void;
 }
 
-/** Reads the layout written by scripts/build-rocks.mjs. */
-function parseGeometry(buffer: ArrayBuffer): BufferGeometry {
+/**
+ * Reads the layout written by scripts/build-rocks.mjs (and by
+ * scripts/blender/machined_core.py). With `withSeam`, the fourth byte of each
+ * normal becomes a `seam` attribute.
+ */
+export function parseGeometry(buffer: ArrayBuffer, withSeam = false): BufferGeometry {
   const [vertices, indices] = new Uint32Array(buffer, 0, 2);
   let offset = 8;
   const position = new Int16Array(buffer, offset, vertices * 3);
@@ -42,6 +46,11 @@ function parseGeometry(buffer: ArrayBuffer): BufferGeometry {
   geometry.setAttribute("normal", new BufferAttribute(normal, 3, true));
   geometry.setAttribute("uv", new BufferAttribute(uv, 2, true));
   geometry.setIndex(new BufferAttribute(index, 1));
+  if (withSeam) {
+    const seam = new Int8Array(vertices);
+    for (let i = 0; i < vertices; i++) seam[i] = packed[i * 4 + 3];
+    geometry.setAttribute("seam", new BufferAttribute(seam, 1, true));
+  }
   geometry.boundingSphere = new Sphere(new Vector3(), 1);
   return geometry;
 }
@@ -72,7 +81,7 @@ export async function loadRock(name: RockName): Promise<Rock> {
     });
   const [buffer, lowBuffer, map, normalMap, armMap] = await Promise.all([
     bin(name),
-    name === "core" ? null : bin(`${name}-lo`).catch(() => null),
+    bin(`${name}-lo`).catch(() => null),
     texture("diff", true),
     texture("nor"),
     texture("arm"),

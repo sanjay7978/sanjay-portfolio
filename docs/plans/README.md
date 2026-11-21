@@ -5,7 +5,7 @@ Six plans, in the order they should be done. Each one is a separate milestone wi
 | Plan | What it does | Needs Sanjay | Size |
 |---|---|---|---|
 | [Plan 1](plan-1-performance.md) | Measure frame rate and make every device smooth. **Done on the M3; device test pending** | A scroll test on his laptop and phone | Small |
-| [Plan 2](plan-2-hero-assets.md) | Hand-made hero objects with baked lighting | Blender installed; a choice of hero object | Large |
+| [Plan 2](plan-2-hero-assets.md) | Hand-made hero objects with baked lighting. **Part A (pipeline and hero core) done; monuments and grounds to come** | Blender installed; a choice of hero object | Large |
 | [Plan 3](plan-3-atmosphere-and-lens.md) | Fog with volume, depth of field, light shafts | Nothing, but depends on Plan 1 | Medium |
 | [Plan 4](plan-4-interaction-and-sound.md) | Things that respond to the visitor; real sound design | Listening to the sound | Medium |
 | [Plan 5](plan-5-content-and-case-studies.md) | The part igloo does not have: real work, shown deeply | The four missing projects, bio, contact, bug stories | Medium |

@@ -2,7 +2,7 @@
 
 import type { Light } from "three";
 import { palette } from "@/lib/tokens";
-import { FRONT_LAYER, HOLE } from "@/lib/world";
+import { FRONT_LAYER, HOLE, ORB } from "@/lib/world";
 
 /**
  * Every light is also on the layer of the black hole's second pass, so both
@@ -28,6 +28,8 @@ export function Lights() {
       {/* A weak cool light from behind, so rocks seen on their shadow side keep an edge. */}
       <directionalLight ref={onBothLayers} position={[-6, 2, -8]} intensity={2.2} color={palette.muted} />
       <hemisphereLight ref={onBothLayers} args={[palette.muted, palette.base, 0.55]} />
+      {/* The machined core's molten centre, lighting the inside of its plates as they part. It reaches 3.2 units. */}
+      <pointLight ref={onBothLayers} position={ORB} color={palette.accent} intensity={3} distance={3.2} decay={2} />
       {/* The accretion disk's light on the rocks orbiting it. It reaches 16 units, so nothing else is lit by it. */}
       <pointLight ref={onBothLayers} position={HOLE} color={palette.accent} intensity={26} distance={16} decay={1.6} />
     </>
