@@ -9,6 +9,7 @@ import { portalState } from "@/lib/portal";
 import { projectRange } from "@/lib/ranges";
 import { hudState, scrollState, useApp } from "@/lib/store";
 import { nodePosition } from "@/lib/world";
+import { Monument } from "./Monument";
 import { ScreenPanel } from "./ScreenPanel";
 
 const HIT_RADIUS = 1.3;
@@ -80,6 +81,8 @@ export function NodeShell({
 
     const px = frame.gl.getPixelRatio();
     inner.current.traverse((object: WithUniforms) => {
+      const setActive = object.userData.setActive as ((active: number) => void) | undefined;
+      if (setActive) setActive(s.active);
       const uniforms = object.material?.uniforms;
       if (!uniforms?.uTime) return;
       uniforms.uTime.value = s.time;
@@ -126,7 +129,10 @@ export function NodeShell({
         <ScreenPanel index={index} />
       </group>
       <group ref={shell} position={nodePosition(index)} visible={false}>
-        <group ref={inner}>{children}</group>
+        <group ref={inner}>
+          <Monument slug={slug} index={index} />
+          {children}
+        </group>
         <mesh
           onPointerOver={enter}
           onPointerMove={enter}

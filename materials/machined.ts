@@ -5,15 +5,16 @@ import moltenFragment from "@/shaders/molten.frag.glsl";
 import moltenVertex from "@/shaders/molten.vert.glsl";
 
 /** Per-frame setters, stored on `material.userData.set` so React state is never mutated. */
-export type PlateSet = (seamHeat: number) => void;
+export type MachinedSet = (seamHeat: number) => void;
 export type MoltenSet = (time: number, heat: number) => void;
 
 /**
- * Dark machined gunmetal for the core's plates. Its look comes from what it
- * reflects and from the occlusion baked in Blender; its side walls glow where
- * the core's light leaks through the seams.
+ * Dark machined gunmetal, for the core's plates and the project monuments.
+ * Its look comes from what it reflects and from the occlusion baked in
+ * Blender. Where the model's seam mask is set (the core's seams, a
+ * monument's inlay) it glows ember.
  */
-export function makePlateMaterial(ao: Texture): MeshStandardMaterial {
+export function makeMachinedMaterial(ao: Texture): MeshStandardMaterial {
   const uniforms = {
     uSeamHeat: { value: 0 },
     uEmber: { value: new Color(palette.accent) },
@@ -39,12 +40,12 @@ export function makePlateMaterial(ao: Texture): MeshStandardMaterial {
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-// Light from the molten centre leaking through the seams; above 1.0, so it blooms.
+// Ember light in the seams and inlays; above 1.0, so it blooms.
 totalEmissiveRadiance += mix(uEmber, uGlow, 0.35) * vSeam * uSeamHeat * 2.4;`,
       );
   };
-  material.customProgramCacheKey = () => "machined-plate";
-  const set: PlateSet = (seamHeat) => {
+  material.customProgramCacheKey = () => "machined";
+  const set: MachinedSet = (seamHeat) => {
     uniforms.uSeamHeat.value = seamHeat;
   };
   material.userData.set = set;

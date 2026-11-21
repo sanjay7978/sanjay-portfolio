@@ -4,12 +4,12 @@ import { useMemo } from "react";
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import { useDisposable } from "@/lib/dispose";
 import { additive, nodeUniforms, seedAttributes } from "@/materials/nodeMaterial";
-import { makeSteel } from "@/materials/solid";
 import fragmentShader from "@/shaders/nodes/glow.frag.glsl";
 import vertexShader from "@/shaders/nodes/packet.vert.glsl";
 
-const A: [number, number, number] = [-1.25, 0, 0];
-const B: [number, number, number] = [1.25, 0, 0];
+// The ports of the two transceivers on the monument (scripts/blender/monuments.py).
+const A: [number, number, number] = [-1.12, 0, 0];
+const B: [number, number, number] = [1.12, 0, 0];
 const PACKETS = 70;
 
 /** udp_ai_transfer: packets between twin hosts, some lost and resent. */
@@ -31,21 +31,10 @@ export function PacketNode() {
       }),
     [],
   );
-  const steel = useDisposable(() => {
-    const material = makeSteel(0.28);
-    material.flatShading = true;
-    return material;
-  });
+  // The two hosts are the transceivers on the project's monument (Monument.tsx).
   return (
-    <>
-      {[A, B].map((host, i) => (
-        <mesh key={i} position={host} material={steel} rotation={[0.4, i * 1.1, 0.2]}>
-          <icosahedronGeometry args={[0.3, 1]} />
-        </mesh>
-      ))}
-      <points geometry={geometry} frustumCulled={false}>
-        <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
-      </points>
-    </>
+    <points geometry={geometry} frustumCulled={false}>
+      <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} {...additive} />
+    </points>
   );
 }

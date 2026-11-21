@@ -46,3 +46,6 @@ next-env.d.ts
 # local preview config
 .claude/
 .cache
+
+# Python bytecode from the Blender scripts
+__pycache__/

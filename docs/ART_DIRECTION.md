@@ -160,3 +160,12 @@ Chosen by Sanjay for Plan 2. The hero's heart is no longer a scanned rock.
 - **Light:** ember light leaks through the seams from a white-hot centre. The centre is warm white, cooling to ember only at its rim, so the accent stays a thin line.
 - **Motion:** the plates lock together after the name shatters into the orb. Scrolling into About, they part like a precision instrument opening (front three first, tilting away from the camera's path); the centre shrinks to the point where the synapse filaments begin. Values in `coreMotion` (`lib/motion.ts`).
 - **Not copied from igloo.inc:** no ice blocks, no exploding pieces; one instrument opening along its seams.
+
+## Addendum (2026-11-21): the project monuments
+
+Each project's piece now stands on a monument in the same language as the core: dark machined gunmetal, small chamfers that catch the key light, an ember line.
+
+- **Plinth:** a slab under the wide pieces (router, transfer, pulse, splitter), a drum under the compact ones (crystal, radar, mail tracker). An ember inlay runs right round it just below the top edge; it brightens while the visitor is at that project. The project's number is engraved in Clash Display on the front.
+- **Mounts:** a post at the router's root; a four-prong setting for the crystal; two transceivers with ember-ringed ports for the packets; a yoke behind the radar dish; graticule plates at the ends of the heartbeat trace; a saddle post under the prism; a spindle through the mail tracker's rings, like an armillary sphere.
+- **Grounding:** each plinth carries a baked contact shadow from its piece, so the pieces read as standing on something.
+- The animated light (paths, fractures, packets, sweep, trace, streams, envelopes) stays in code, on top.
