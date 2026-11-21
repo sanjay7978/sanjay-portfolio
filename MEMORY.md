@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 4 built (2026-11-21) once this PR (`plan4-interaction`) is merged: sound designed per scene (measured, not yet heard), the core turns by hand, rocks drift from the pointer, monuments notice the visitor, scroll with weight, dust streaks, cursor states, a vibration tick on phones. Plans 1-3 are merged (#16-#19); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
+- **Phase:** Plan 4 done (2026-11-21) once this PR (`plan4-interaction`) is merged: sound designed per scene (kept by Sanjay after the offline tour), the core turns by hand, rocks drift from the pointer, monuments notice the visitor, scroll with weight, dust streaks, cursor states, a vibration tick on phones. Plans 1-3 are merged (#16-#19); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Sanjay listens to `.cache/sound-tour.wav` (or turns sound on and scrolls): keep, fix or drop each layer; if it is not clearly good, ship silent (the plan's rule). Then Plan 5 (content; needs his projects, bio, contact, bug stories) or Plan 6 (ship). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the Vercel import. Measure with `npm run perf` / `npm run perf:scan` on port 3210; sound with `node scripts/sound-check.mjs`. No Claude attribution in commits or PR descriptions.
+Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his projects, bio, contact, bug stories) or Plan 6 (ship). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the Vercel import. Measure with `npm run perf` / `npm run perf:scan` on port 3210; sound with `node scripts/sound-check.mjs`. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -33,7 +33,7 @@ Sanjay listens to `.cache/sound-tour.wav` (or turns sound on and scrolls): keep,
 - [x] Plan 2: hand-made models. Machined core (PR #17) and seven project monuments; the plinths are the grounds
 - [x] M11: physical universe 3/3: black hole volume, hero composition, polish (depth of field left out, see trade-offs)
 - [x] Plan 3: air and lens. Glow drawn apart over shared depth, depth of field, lit haze, light shafts, soft corners
-- [~] Plan 4: interaction and sound. Built; the sound is measured but Sanjay has not listened yet
+- [x] Plan 4: interaction and sound. Sanjay kept the sound after the offline tour (2026-11-21)
 
 ## Decisions log (approved: don't change without asking)
 | Date | Decision | Why |
@@ -112,7 +112,7 @@ Sanjay listens to `.cache/sound-tour.wav` (or turns sound on and scrolls): keep,
 | 2026-11-21 | Haze is computed exactly along each ray around up to four light sources, not ray-marched | No banding, a few texture reads; light glow is cut by solids in front |
 | 2026-11-21 | Haze colour is warm white with little accent; the accent stays under 5% | Ember-coloured haze turned whole frames red |
 | 2026-11-21 | Solid and glow targets use R11G11B10F (4 bytes a pixel) where not multisampled | Halved the split's memory traffic; at retina the split went from +2 ms to under +1 |
-| 2026-11-21 | Sound beds per scene (drone, air, pressure, shimmer), set from offline measurements, root at A2 | A1 put the whole drone below 150 Hz, which laptop speakers cannot play. The sound module loads only when sound is turned on |
+| 2026-11-21 | Sound beds per scene (drone, air, pressure, shimmer), set from offline measurements, root at A2; kept by Sanjay | A1 put the whole drone below 150 Hz, which laptop speakers cannot play. The sound module loads only when sound is turned on |
 | 2026-11-21 | The camera follows the rail on a spring (damping ratio ~0.6) instead of easing | Scroll with weight: a small run past each stop and a settle. Jumps over 8 units still ease |
 | 2026-11-21 | Core drag is mouse only; rocks react to fine pointers only; the monument also follows phone tilt | A finger on the core or the field must still scroll the page |
 
@@ -169,7 +169,7 @@ Sanjay listens to `.cache/sound-tour.wav` (or turns sound on and scrolls): keep,
 - [ ] Phone tilt parallax (with the iOS permission prompt on first touch) is written but has never run on a device.
 - [ ] WebGL context-loss fallback (switch to plain mode) is written but untested: could not trigger a real loss.
 - [ ] Measurements come from a renderer debug hook (`?debug`) read through Playwright, not the three.js devtools extension. `?tier=low|mid|high` forces a tier.
-- [ ] SOUND IS STILL UNHEARD: redesigned in Plan 4 and measured offline (`scripts/sound-check.mjs`), but no person has listened. Levels, character and the one-shot cues need Sanjay's ear; `.cache/sound-tour.wav` is a 27-second tour of the beds.
+- [ ] Sound: Sanjay chose to keep it after the offline tour of the beds (`.cache/sound-tour.wav`, 2026-11-21). The one-shot cues (rock passes, monument notes, the fly-in and its chord) are not in that tour and have not been heard in the running site.
 - [ ] Copy-email and the mailto headline are untested with a real address: email is `[ADD]`, so both render as placeholders.
 - [ ] The lensed disk does not arc over the top of the hole (the film look); it reads as a flat band crossing a black disc with a ring.
 - [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
@@ -231,7 +231,7 @@ Sanjay listens to `.cache/sound-tour.wav` (or turns sound on and scrolls): keep,
 - [ ] Particles orbiting the core do not follow it when it is turned by hand.
 
 ## Sanjay's feedback (likes / dislikes; always respect these)
-- 2026-11-21: chose Plan 4 (interaction) after Plan 3.
+- 2026-11-21: chose Plan 4 (interaction) after Plan 3; after the sound tour, chose to keep the sound.
 - 2026-11-21: said "next" after merging Plan 2, so Plan 3 was built.
 - 2026-11-21: skipped the Plan 1 device test for now and went to Plan 2. Chose the machined core, Homebrew-installed Blender, and Claude scripting the models.
 - 2026-11-16: asked what would make the portfolio much better, chose "make each node about the project", and approved using text, results and screenshots from his private repos on the public site.
