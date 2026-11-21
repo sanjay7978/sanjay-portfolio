@@ -10,6 +10,12 @@ export const fxState = {
   hyper: 0,
   /** Set by the jump: the particle field should take its place at once. */
   snapField: false,
+  /** Distance to what the camera looks at, kept sharp by depth of field. Written by CameraRail. */
+  focus: 6.5,
+  /** How far the aperture is open: 1 on the scroll, wider inside a project. Written by CameraRail. */
+  aperture: 1,
+  /** Share of the focus distance kept sharp either side of it. Written by CameraRail. */
+  band: 0.3,
 };
 
 const smooth = (from: number, to: number, value: number) => {

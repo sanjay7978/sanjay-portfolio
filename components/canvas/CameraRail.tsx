@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from "three";
 import { fxState } from "@/lib/effects";
-import { cssEase, damp, dampFactor, dur, enter } from "@/lib/motion";
+import { cssEase, damp, dampFactor, dur, enter, focus } from "@/lib/motion";
 import { restProgress } from "@/lib/ranges";
 import { pointerState, scrollState, useApp } from "@/lib/store";
 import { portalState } from "@/lib/portal";
@@ -24,8 +24,16 @@ export function CameraRail() {
     const keys = buildRail(portrait);
     return {
       keys,
-      position: new CatmullRomCurve3(keys.map((k) => new Vector3(...k.pos)), false, "centripetal"),
-      look: new CatmullRomCurve3(keys.map((k) => new Vector3(...k.look)), false, "centripetal"),
+      position: new CatmullRomCurve3(
+        keys.map((k) => new Vector3(...k.pos)),
+        false,
+        "centripetal",
+      ),
+      look: new CatmullRomCurve3(
+        keys.map((k) => new Vector3(...k.look)),
+        false,
+        "centripetal",
+      ),
     };
   }, [portrait]);
 
@@ -45,9 +53,7 @@ export function CameraRail() {
     const s = state.current;
     const dt = Math.min(delta, 0.1);
     // Reduced motion: one static pose per section, no flight between them.
-    const progress = reducedMotion
-      ? restProgress(scrollState.progress, PROJECT_COUNT)
-      : scrollState.progress;
+    const progress = reducedMotion ? restProgress(scrollState.progress, PROJECT_COUNT) : scrollState.progress;
     // Reduced motion: the camera never flies. When the pose changes, the new
     // view fades up from black instead.
     if (reducedMotion && s.ready && progress !== s.rest) {
@@ -97,6 +103,14 @@ export function CameraRail() {
     camera.position.lerp(s.targetPosition, k);
     s.look.lerp(s.targetLook, k);
     camera.lookAt(s.look);
+
+    // Depth of field keeps what the camera looks at sharp: inside a project,
+    // the node itself, with the aperture opening as the camera flies in.
+    const lookDistance = camera.position.distanceTo(s.look);
+    const target = t > 0 ? lookDistance + (camera.position.distanceTo(s.node) - lookDistance) * t : lookDistance;
+    fxState.focus += (target - fxState.focus) * (reducedMotion || !s.ready ? 1 : dampFactor(focus.follow, dt));
+    fxState.aperture = 1 + (focus.inside - 1) * t;
+    fxState.band = focus.band + (focus.bandInside - focus.band) * t;
     s.ready = true;
 
     // Hyperspace: the lens widens, so the stars pull away from the centre.

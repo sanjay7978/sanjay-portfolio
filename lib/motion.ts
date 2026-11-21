@@ -128,10 +128,48 @@ export const post = {
   vignette: 0.42,
   /** In display-colour units: about one part in fifty. */
   grain: 0.02,
-  /** Off. Even a trace fringes white particles violet, which is off-palette.
-   *  Colour splitting is kept for the portal, where it lasts a few frames. */
-  chroma: 0,
 } as const;
+
+/**
+ * Depth of field (high and mid tiers). Blur grows with distance from the
+ * focus, outside a band around it that stays sharp. Shares of the frame
+ * height; blur values are shares of `maxBlur`.
+ */
+export const focus = {
+  maxBlur: 0.012,
+  /** Blur per unit of (distance - focus) / distance: in front of the focus, and behind it. */
+  near: 1.6,
+  far: 0.5,
+  /** Kept sharp: this share of the focus distance either side of it; inside a project, the whole monument and its screenshot. */
+  band: 0.3,
+  bandInside: 0.6,
+  /** Inside a project the aperture opens this much wider: the focus pulls onto the monument. */
+  inside: 1.8,
+  /** Like a real lens, the frame softens toward its corners (replaces colour fringing, which tinted white particles violet). */
+  edge: 0.3,
+  /** The focus follows the look point at this rate per second: a slight pull, never a miss. */
+  follow: 5,
+} as const;
+
+/** Lit air (high and mid tiers): haze that the light sources light up. */
+export const haze = {
+  /** Faint cool air everywhere, per world unit of depth: enough to give the dark some form, not to lift it. */
+  ambient: 0.00022,
+  /** Light the haze scatters toward the camera through the middle of a source's glow (linear). */
+  light: 0.09,
+  /** Inside a project the haze around the monument thickens this much. */
+  inside: 1.6,
+  /** How much slow noise varies the density: 0 even, 1 from nothing to double. */
+  noise: 0.8,
+  /** World units per noise period, and drift in units per second. */
+  period: 9,
+  drift: 0.12,
+  /** Haze ends here, where the distance fog has taken everything. */
+  reach: 34,
+} as const;
+
+/** Light shafts from the core and the disk: the bloom's bright pass blurred along lines from the source. */
+export const shafts = { strength: 0.35, decay: 0.95, spread: 0.6 } as const;
 
 /** Sound: fades are time constants in seconds; cutoff values are in Hz. */
 export const sound = {

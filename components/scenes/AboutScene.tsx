@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BufferAttribute, BufferGeometry, CanvasTexture, type Group, type PointsMaterial } from "three";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  type Group,
+  type PointsMaterial,
+} from "three";
 import { useRangeVisible } from "@/components/canvas/hooks";
 import { fieldFade, synapseMix } from "@/components/particles/ParticleField";
 import { makeSynapseNodes } from "@/components/particles/targets";
@@ -69,6 +76,7 @@ export function AboutScene() {
           transparent
           opacity={0}
           depthWrite={false}
+          blending={AdditiveBlending}
         />
       </points>
     </group>

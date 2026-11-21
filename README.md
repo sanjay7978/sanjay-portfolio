@@ -66,14 +66,14 @@ All outputs are committed, so these only need re-running to change a model.
 
 ## Measuring performance
 
-Add `?stats` to any URL to see frames per second, frame time, draw calls, triangles, slow frames and the quality tier in the corner. Add `?off=` with a comma-separated list (`asteroids`, `pebbles`, `env`, `post`, `bloom`, `front`, `particles`, `dust`, `core`, `nodes`, `gas`) to switch parts of the world off and see what each costs.
+Add `?stats` to any URL to see frames per second, frame time, draw calls, triangles, slow frames and the quality tier in the corner. Add `?off=` with a comma-separated list (`asteroids`, `pebbles`, `env`, `post`, `bloom`, `front`, `particles`, `dust`, `core`, `nodes`, `gas`, `dof`, `haze`, `shafts`) to switch parts of the world off and see what each costs.
 
 With a production build running on port 3210 (`npm run build && npx next start -p 3210`) and Google Chrome installed:
 
 ```bash
 npm run perf                                   # cost per scene, Chrome's frame limit off
 npm run perf -- --tier=mid --dpr=1.5           # another quality tier and pixel ratio
-npm run perf -- --variants=base,asteroids,post # the same with parts switched off
+npm run perf -- --variants=base,asteroids,post # the same with parts switched off (dof+haze: several at once)
 npm run perf -- --software --tier=low          # Chrome's software renderer: a worst case
 npm run perf:scan                              # frames over 50 ms in a first-visit scroll
 ```

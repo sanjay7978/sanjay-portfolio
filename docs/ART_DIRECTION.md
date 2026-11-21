@@ -169,3 +169,10 @@ Each project's piece now stands on a monument in the same language as the core: 
 - **Mounts:** a post at the router's root; a four-prong setting for the crystal; two transceivers with ember-ringed ports for the packets; a yoke behind the radar dish; graticule plates at the ends of the heartbeat trace; a saddle post under the prism; a spindle through the mail tracker's rings, like an armillary sphere.
 - **Grounding:** each plinth carries a baked contact shadow from its piece, so the pieces read as standing on something.
 - The animated light (paths, fractures, packets, sweep, trace, streams, envelopes) stays in code, on top.
+
+## Addendum (2026-11-21): air and lens (Plan 3)
+
+- **The air is lit, not grey.** Haze glows around light sources (the core, the project in view, the skills graph, the journey's beam, the hole) and is all but absent in open space, so the base colour stays near black. Its colour is warm white with a little accent, never the accent itself: lit air covers far more than 5% of the frame. Slow noise gives it form; it drifts, except with reduced motion.
+- **The camera has a focus.** What it looks at is sharp; near rocks go soft, the far field a little. Inside a project the focus pulls onto the monument, and the monument and its screenshot stay sharp. Glow (particles, node light, dust, the disk) is never blurred by depth of field: dust in front of the lens spreads into soft discs instead. The corners of the frame soften slightly, like a real lens.
+- **Light shafts only from a source.** The core in the hero and the disk at the hole stream faint shafts; nothing else does.
+- **High and mid tiers only.** The low tier keeps the plain distance fog. Strengths live in `focus`, `haze` and `shafts` in `lib/motion.ts`.
