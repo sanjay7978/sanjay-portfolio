@@ -54,7 +54,7 @@ export const skills: SkillCluster[] = [
   { id: "web", name: "Web", items: ["TypeScript", "React", "Next.js", "FastAPI"] },
   { id: "data", name: "Data", items: ["PostgreSQL", "pandas"] },
   { id: "cloud", name: "Cloud/DevOps", items: ["Docker", "AWS", "OCI"] },
-  { id: "sys", name: "Systems", items: ["C++17", "Linux"] },
+  { id: "sys", name: "Systems", items: ["C++17", "UDP sockets", "Linux"] },
 ];
 
 const namedSkillCount = skills.reduce((n, c) => n + c.items.filter((i) => i !== ADD).length, 0);
@@ -74,7 +74,7 @@ export const journey = [
   { when: "Jun 2026", what: "Started DevPulse, now live on Vercel" },
   { when: "Aug 2026", what: "Oracle OCI Generative AI Professional and the Machine Learning Specialization" },
   { when: "Sep 2026", what: "Started the Credit Risk Engine and the Kernel Log Analyzer" },
-  { when: "Oct 2026", what: "Built Kelvin with a team of three, and Smart Router" },
+  { when: "Oct 2026", what: "Built Kelvin with a team of three, UDP AI Transfer and Smart Router" },
   { when: "May 2028", what: "Graduation (upcoming)" },
 ];
 

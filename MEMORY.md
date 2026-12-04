@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 5 content in review (2026-12-04, branch `plan5-content`): every `[ADD]` is gone. Content comes from Sanjay's resumes (`~/Desktop/rsumes`), his GitHub repos and project READMEs; six projects (UDP AI Transfer held back, NIDS and Power Splitter replaced). Plans 1-4 merged (#16-#20). **Not deployed.**
+- **Phase:** Plan 5 content in review (2026-12-04, branch `plan5-content`): every `[ADD]` is gone. Content comes from Sanjay's resumes (`~/Desktop/rsumes`), his GitHub repos and project READMEs; seven projects (NIDS and Power Splitter replaced by Kernel Log Analyzer and Kelvin). Plans 1-4 merged (#16-#20). **Not deployed.**
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Waiting on Sanjay to review and merge the Plan 5 content PR, and to answer: (1) is UDP AI Transfer his (its site credits 24BCI0184 only; entry ready in docs/CONTENT.md), (2) is the resume choice right (AI/ML one, phone left out), (3) should Smart Router go on GitHub (no repo yet), (4) one-line hardest-problem stories for DevPulse and CDC if he has them. Then Plan 6 (ship): Vercel import, domain, real phones. Still owed: the Plan 1 device table. No Claude attribution in commits or PR descriptions.
+Waiting on Sanjay to review and merge the Plan 5 content PR, and to answer: (1) is the resume choice right (AI/ML one, phone left out), (2) should Smart Router and UDP AI Transfer go on GitHub (no repos yet), (3) one-line hardest-problem stories for DevPulse and CDC if he has them. Then Plan 6 (ship): Vercel import, domain, real phones. Still owed: the Plan 1 device table. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -158,7 +158,7 @@ Waiting on Sanjay to review and merge the Plan 5 content PR, and to answer: (1) 
 
 ## Known issues / TODO
 - [x] All `[ADD]` items filled from resumes and repos (2026-12-04). Empty fields are now `null` and hidden, not shown as placeholders.
-- [ ] Hardest problem is documented for 4 of 6 projects (not DevPulse, CDC); "what I'd do differently" for 4 (not Kelvin, DevPulse, CDC). Those sections are hidden until Sanjay supplies them. Kernel Log Analyzer and CDC have no screenshot (media hidden).
+- [ ] Hardest problem is documented for 5 of 7 projects (not DevPulse, CDC); "what I'd do differently" for 5 (not Kelvin, DevPulse, CDC). Those sections are hidden until Sanjay supplies them. Kernel Log Analyzer and CDC have no screenshot (media hidden).
 - [ ] The skip link points to `/#projects`; axe still flags it on project pages (target not on that page). Works by navigating home.
 - [ ] Next.js prefetch of a visible project page preloads its screenshot and Chrome warns it was unused (a warning, not an error).
 
@@ -246,3 +246,4 @@ Waiting on Sanjay to review and merge the Plan 5 content PR, and to answer: (1) 
 - 2026-11-21: Plan 2 B/C merged as PR #18. Plan 3: glow layer by material over a shared depth texture (`glowLayer.ts`, `ScreenResources.ts`, `screenMaterials.ts`), depth of field (prefilter, gather, tent; `lib/focus.glsl`), exact-integral haze with a 32³ noise texture, shafts masked to their source, soft corners; dust defocuses itself; compact float targets; `perf-audit` variants joined with `+`. Screenshots in docs/shots/plan3/.
 - 2026-11-21: Plan 3 merged as PR #19. Plan 4: sound beds per scene with offline measurement (`lib/audio.ts`, `sfx.ts`, `audioRig.ts`, `scripts/sound-check.mjs`), positional cues, fly-in rise and settle, compressor and hidden-tab fade; core drag on a spring (`coreDrag.ts`), rocks drifting from the pointer and pass-by cues (`rockTouch.ts`, by a helper agent), monument tilt, camera spring, dust streaks (helper agent), cursor states, haptics. Screenshots in docs/shots/plan4/.
 - 2026-12-04: First-visitor audit (57 placeholders, 3 private-repo 404s, no contact). Plan 5 content: identity, bio, 4 certifications, links, resume PDF (phone left out), lean skills, six projects with problem/solution/results/metrics; Kelvin (team of three, his part credited) and Kernel Log Analyzer replace NIDS and Power Splitter (monuments renamed); UDP AI Transfer held back (credits another student); Smart Router from his local folder; empty fields hidden; GitHub pulse hidden under 10 events; mobile sound button name, hero heading text, skip link; skills graph de-knotted.
+- 2026-12-04: Sanjay confirmed UDP AI Transfer is his own project; restored (7 projects), screenshot from its site's Results section (its hero credits another name, so not used).

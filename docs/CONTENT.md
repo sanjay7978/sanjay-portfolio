@@ -31,7 +31,7 @@
 - **Web:** TypeScript, React, Next.js, FastAPI
 - **Data:** PostgreSQL, pandas
 - **Cloud/DevOps:** Docker, AWS, OCI
-- **Systems:** C++17, Linux
+- **Systems:** C++17, UDP sockets, Linux
 
 ## Projects (in site order)
 
@@ -77,7 +77,21 @@
 - **Media:** /projects/smart-router.webp
 - **Node personality:** branching light paths that choose a route
 
-### 4. DevPulse (`devpulse`)
+### 4. UDP AI Transfer (`udp-ai-transfer`)
+- **One-liner:** Reliable file transfer over plain UDP, with a machine-learned retransmission timeout tested against TCP’s formula.
+- **Problem:** TCP chooses its retransmission timeout with a fixed formula (RFC 6298). Can a model that learns from round-trip times choose better ones, and does a better prediction make a better protocol?
+- **Solution:** A reliability layer on UDP sockets: a Selective Repeat sliding window, per-packet timers, cumulative and selective ACKs, CRC-32 per packet and SHA-256 per file. A Random Forest, and later a recalibrated quantile-boosting model, predicts near-future round-trip times behind a safety policy that falls back to the formula. A deterministic proxy adds delay, jitter, loss, duplication, reordering and corruption, so every strategy faces the same network.
+- **Results:** 420 transfers of 1 MiB across 7 network profiles, all SHA-256 verified. Averaged over the six lossy networks, the learned timeout combined with RACK loss detection is the only strategy both faster (+4.3% goodput) and less wasteful (0.88× the unnecessary resends) than TCP’s formula. Wilcoxon tests on paired trials back the comparison, and 136 tests cover the protocol.
+- **Metrics:** 420 (Transfers, every file SHA-256 verified); +4.3% (Goodput against RFC 6298); 0.88× (Unnecessary resends against RFC 6298); 136 (Tests)
+- **Tech:** Python, UDP sockets, scikit-learn, pandas
+- **GitHub:** _(not documented yet: not shown on the site)_
+- **Live:** none
+- **Hardest problem:** The timeout backoff compared levels instead of epochs, so a packet resent during an earlier backoff could push the timeout up again after it had been reset. On a 50 ms path it climbed to 1.9 s and a 3 MB transfer took 22 s. Logging the timeout trace exposed it; switching to epochs brought loss recovery from 460 ms to about 60 ms and the transfer to 4.3 s, and a regression test now guards it.
+- **What I'd do differently:** Evaluate in a closed loop from the start. Offline, the learned timeout was more accurate than the formula (5.7 against 10.0 ms error), yet online it caused more unnecessary resends: one short timeout during a slow period fires dozens of retransmissions at once.
+- **Media:** /projects/udp-ai-transfer.webp
+- **Node personality:** packets flying between twin nodes, some lost and retransmitted
+
+### 5. DevPulse (`devpulse`)
 - **One-liner:** Turns a public GitHub profile into a structured, evidence-based developer report.
 - **Problem:** A GitHub profile is hard to judge quickly: forks, tutorial clones and keywords in READMEs make a profile look stronger than the code behind it.
 - **Solution:** Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.
@@ -91,7 +105,7 @@
 - **Media:** /projects/devpulse.webp
 - **Node personality:** a heartbeat/commit-pulse waveform
 
-### 5. Kernel Log Analyzer (`kernel-log-analyzer`)
+### 6. Kernel Log Analyzer (`kernel-log-analyzer`)
 - **One-liner:** Reads a Linux kernel log and names the probable root cause, the subsystem and the severity, with a small LLM running on the device.
 - **Problem:** Kernel logs (dmesg, journalctl -k) are long and noisy. When memory runs out, a storage controller resets or a driver locks up, finding the cause during an incident takes deep kernel knowledge.
 - **Solution:** A pipeline that loads a log from a file, a paste or live collection, strips noise, fits it into the model’s context and asks Qwen3 8B, running locally through Ollama, for a root cause, subsystem, severity, evidence and fixes as validated JSON. After the answer, every quoted evidence line is looked up in the log, and any command that could change the system is flagged for review. It runs as a Gradio web app or a CLI, and no data leaves the machine.
@@ -104,7 +118,7 @@
 - **Media:** _(not documented yet: not shown on the site)_
 - **Node personality:** scanning radar pulses and intruder blips
 
-### 6. CDC Mail Tracker (`cdc-mail-tracker`)
+### 7. CDC Mail Tracker (`cdc-mail-tracker`)
 - **One-liner:** Helps VIT students never miss placement (CDC) mails and drives.
 - **Problem:** VIT’s Career Development Centre announces jobs, internships and hackathons by mail, and students miss drives that are buried in their inbox or that they don’t realise they are eligible for.
 - **Solution:** The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student’s eligibility (with the exact reason when they don’t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.
@@ -117,38 +131,6 @@
 - **Media:** _(not documented yet: not shown on the site)_
 - **Node personality:** orbiting envelopes caught by a net
 
-## Held back: UDP AI Transfer
-The project's own website (`~/Downloads/udp_ai_transfer/docs/site`) credits another student (24BCI0184) and not Sanjay. It stays off the site until Sanjay confirms it is his. The entry is ready to restore:
-
-```ts
-  {
-    slug: "udp-ai-transfer",
-    name: "UDP AI Transfer",
-    oneLiner: "Reliable file transfer over plain UDP, with a machine-learned retransmission timeout tested against TCP\u2019s formula.",
-    problem:
-      "TCP chooses its retransmission timeout with a fixed formula (RFC 6298). Can a model that learns from round-trip times choose better ones, and does a better prediction make a better protocol?",
-    solution:
-      "A reliability layer on UDP sockets: a Selective Repeat sliding window, per-packet timers, cumulative and selective ACKs, CRC-32 per packet and SHA-256 per file. A Random Forest, and later a recalibrated quantile-boosting model, predicts near-future round-trip times behind a safety policy that falls back to the formula. A deterministic proxy adds delay, jitter, loss, duplication, reordering and corruption, so every strategy faces the same network.",
-    results:
-      "420 transfers of 1 MiB across 7 network profiles, all SHA-256 verified. Averaged over the six lossy networks, the learned timeout combined with RACK loss detection is the only strategy both faster (+4.3% goodput) and less wasteful (0.88\u00d7 the unnecessary resends) than TCP\u2019s formula. Wilcoxon tests on paired trials back the comparison, and 136 tests cover the protocol.",
-    metrics: [
-      { value: "420", label: "Transfers, every file SHA-256 verified" },
-      { value: "+4.3%", label: "Goodput against RFC 6298" },
-      { value: "0.88\u00d7", label: "Unnecessary resends against RFC 6298" },
-      { value: "136", label: "Tests" },
-    ],
-    tech: ["Python", "UDP sockets", "scikit-learn", "pandas"],
-    github: null,
-    live: null,
-    hardestBug:
-      "The timeout backoff compared levels instead of epochs, so a packet resent during an earlier backoff could push the timeout up again after it had been reset. On a 50 ms path it climbed to 1.9 s and a 3 MB transfer took 22 s. Logging the timeout trace exposed it; switching to epochs brought loss recovery from 460 ms to about 60 ms and the transfer to 4.3 s, and a regression test now guards it.",
-    differently:
-      "Evaluate in a closed loop from the start. Offline, the learned timeout was more accurate than the formula (5.7 against 10.0 ms error), yet online it caused more unnecessary resends: one short timeout during a slow period fires dozens of retransmissions at once.",
-    media: "/projects/udp-ai-transfer.webp",
-    node: "packets flying between twin nodes, some lost and retransmitted",
-  },
-```
-
 ## Removed (no source found on this machine or GitHub, 2026-12-04)
 - NIDS: Network Intrusion Detection System, replaced by the Kernel Log Analyzer (same radar monument).
 - Power Splitter (India Edition), replaced by Kelvin (same splitter monument).
@@ -158,7 +140,7 @@ The project's own website (`~/Downloads/udp_ai_transfer/docs/site`) credits anot
 - **Jun 2026:** Started DevPulse, now live on Vercel
 - **Aug 2026:** Oracle OCI Generative AI Professional and the Machine Learning Specialization
 - **Sep 2026:** Started the Credit Risk Engine and the Kernel Log Analyzer
-- **Oct 2026:** Built Kelvin with a team of three, and Smart Router
+- **Oct 2026:** Built Kelvin with a team of three, UDP AI Transfer and Smart Router
 - **May 2028:** Graduation (upcoming)
 
 ## Contact

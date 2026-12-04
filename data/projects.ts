@@ -102,6 +102,32 @@ export const projects: Project[] = [
     node: "branching light paths that choose a route",
   },
   {
+    slug: "udp-ai-transfer",
+    name: "UDP AI Transfer",
+    oneLiner: "Reliable file transfer over plain UDP, with a machine-learned retransmission timeout tested against TCP\u2019s formula.",
+    problem:
+      "TCP chooses its retransmission timeout with a fixed formula (RFC 6298). Can a model that learns from round-trip times choose better ones, and does a better prediction make a better protocol?",
+    solution:
+      "A reliability layer on UDP sockets: a Selective Repeat sliding window, per-packet timers, cumulative and selective ACKs, CRC-32 per packet and SHA-256 per file. A Random Forest, and later a recalibrated quantile-boosting model, predicts near-future round-trip times behind a safety policy that falls back to the formula. A deterministic proxy adds delay, jitter, loss, duplication, reordering and corruption, so every strategy faces the same network.",
+    results:
+      "420 transfers of 1 MiB across 7 network profiles, all SHA-256 verified. Averaged over the six lossy networks, the learned timeout combined with RACK loss detection is the only strategy both faster (+4.3% goodput) and less wasteful (0.88\u00d7 the unnecessary resends) than TCP\u2019s formula. Wilcoxon tests on paired trials back the comparison, and 136 tests cover the protocol.",
+    metrics: [
+      { value: "420", label: "Transfers, every file SHA-256 verified" },
+      { value: "+4.3%", label: "Goodput against RFC 6298" },
+      { value: "0.88\u00d7", label: "Unnecessary resends against RFC 6298" },
+      { value: "136", label: "Tests" },
+    ],
+    tech: ["Python", "UDP sockets", "scikit-learn", "pandas"],
+    github: null,
+    live: null,
+    hardestBug:
+      "The timeout backoff compared levels instead of epochs, so a packet resent during an earlier backoff could push the timeout up again after it had been reset. On a 50 ms path it climbed to 1.9 s and a 3 MB transfer took 22 s. Logging the timeout trace exposed it; switching to epochs brought loss recovery from 460 ms to about 60 ms and the transfer to 4.3 s, and a regression test now guards it.",
+    differently:
+      "Evaluate in a closed loop from the start. Offline, the learned timeout was more accurate than the formula (5.7 against 10.0 ms error), yet online it caused more unnecessary resends: one short timeout during a slow period fires dozens of retransmissions at once.",
+    media: "/projects/udp-ai-transfer.webp",
+    node: "packets flying between twin nodes, some lost and retransmitted",
+  },
+  {
     slug: "devpulse",
     name: "DevPulse",
     oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
