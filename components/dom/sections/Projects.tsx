@@ -25,12 +25,11 @@ function ProjectLink({ label, href }: { label: string; href: string | null }) {
 function ProjectStage({ project, index }: { project: Project; index: number }) {
   const titleId = `project-${project.slug}`;
   const side = index % 2 === 0 ? "left" : "right";
+  // The full story, with the hardest problem, is on the project's own page.
   const detail: [string, string][] = [
     [ui.project.problem, project.problem],
     [ui.project.solution, project.solution],
     [ui.project.results, project.results],
-    [ui.project.hardestBug, project.hardestBug],
-    [ui.project.differently, project.differently],
   ];
   return (
     <Stage

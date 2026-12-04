@@ -63,6 +63,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
     [ui.project.solution, project.solution],
     [ui.project.results, project.results],
   ];
+  // Only what is documented; a missing note is left out, not shown empty.
+  const notes = (
+    [
+      [ui.project.hardestBug, project.hardestBug],
+      [ui.project.differently, project.differently],
+    ] as const
+  ).filter((note): note is readonly [string, string] => note[1] !== null);
 
   return (
     <article className="project-page" aria-labelledby="project-title" data-read>
@@ -117,16 +124,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </div>
 
         <aside className="project-page-side">
-          <figure className="media-slot">
-            {isMissing(project.media) ? (
-              <figcaption className="label">
-                {ui.project.media} <Slot value={project.media} />
-              </figcaption>
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
+          {project.media && (
+            <figure className="media-slot">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={project.media} alt={`${project.name}: ${ui.project.media}`} />
-            )}
-          </figure>
+            </figure>
+          )}
           <section>
             <h2 className="label">{ui.project.tech}</h2>
             <ul className="tech">
@@ -144,20 +147,18 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </aside>
       </div>
 
-      <div className="project-page-notes">
-        <section>
-          <h2 className="label">{ui.project.hardestBug}</h2>
-          <p className="body">
-            <Slot value={project.hardestBug} />
-          </p>
-        </section>
-        <section>
-          <h2 className="label">{ui.project.differently}</h2>
-          <p className="body">
-            <Slot value={project.differently} />
-          </p>
-        </section>
-      </div>
+      {notes.length > 0 && (
+        <div className="project-page-notes">
+          {notes.map(([heading, text]) => (
+            <section key={heading}>
+              <h2 className="label">{heading}</h2>
+              <p className="body">
+                <Slot value={text} />
+              </p>
+            </section>
+          ))}
+        </div>
+      )}
 
       <footer className="project-page-foot">
         <PortalLink href={`/#${project.slug}`} direction="out" className="link">

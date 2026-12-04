@@ -19,9 +19,9 @@ const NODES: Record<string, { Node: ComponentType; spin: number }> = {
   "smart-router": { Node: RouterNode, spin: 0.1 },
   "credit-risk-engine": { Node: CrystalNode, spin: 0.12 },
   "udp-ai-transfer": { Node: PacketNode, spin: 0.08 },
-  nids: { Node: RadarNode, spin: 0.03 },
+  "kernel-log-analyzer": { Node: RadarNode, spin: 0.03 },
   devpulse: { Node: PulseNode, spin: 0 },
-  "power-splitter": { Node: SplitterNode, spin: 0.06 },
+  kelvin: { Node: SplitterNode, spin: 0.06 },
   "cdc-mail-tracker": { Node: EnvelopeNode, spin: 0.1 },
 };
 

@@ -63,13 +63,7 @@ function ContactLink({ label, href }: { label: string; href: string }) {
 
 /** The handwritten signature. Drawn as a mask so any SVG takes the text colour. */
 function Signature() {
-  if (isMissing(identity.signature)) {
-    return (
-      <p className="label">
-        {ui.signatureLabel} <Slot value={identity.signature} />
-      </p>
-    );
-  }
+  if (identity.signature === null) return null;
   const mask = `url("${identity.signature}")`;
   return (
     <span

@@ -1,4 +1,4 @@
-import { identity, stats, ui, certification } from "@/data/content";
+import { certifications, identity, stats, ui } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
 import { isMissing, Slot } from "../Slot";
 import { CountUp, Scramble } from "../TextEffects";
@@ -10,8 +10,9 @@ export function Hero() {
       <h1 id="hero-title" className="hero-title">
         <span className="label hero-kicker">
           {identity.name} <span aria-hidden="true">{"// "}</span>
-          <span className="sr-only">, </span>
+          <span className="sr-only">: </span>
           {identity.role}
+          <span className="sr-only">. </span>
         </span>
         {ui.heroHeadline.map((line) => (
           <span key={line} className="display hero-line">
@@ -47,9 +48,11 @@ export function About() {
         <dl className="facts">
           <div>
             <dt className="label">{ui.certificationLabel}</dt>
-            <dd>
-              <Scramble text={`${certification.name} (${certification.year})`} />
-            </dd>
+            {certifications.map((cert) => (
+              <dd key={cert.name}>
+                <Scramble text={cert.when ? `${cert.name} (${cert.when})` : cert.name} />
+              </dd>
+            ))}
           </div>
           <div>
             <dt className="label">{ui.locationLabel}</dt>

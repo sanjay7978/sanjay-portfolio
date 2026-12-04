@@ -28,7 +28,7 @@ const smooth = (from: number, to: number, value: number) => {
  * a screenshot; the image is fetched the first time it is needed.
  */
 export function ScreenPanel({ index }: { index: number }) {
-  const media = projects[index].media;
+  const media = projects[index].media ?? "";
   const has = media.startsWith("/");
   const group = useRef<Group>(null);
   const screen = useRef<MeshBasicMaterial>(null);

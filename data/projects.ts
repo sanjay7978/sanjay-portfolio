@@ -1,0 +1,165 @@
+// The seven projects. Part of data/content.ts (split to stay under 300 lines);
+// generated from docs/CONTENT.md like the rest. Facts come from each
+// project's README, reports and docs. Null means not documented yet: not shown.
+
+export interface Project {
+  slug: string;
+  name: string;
+  oneLiner: string;
+  problem: string;
+  solution: string;
+  results: string;
+  /** Headline numbers, each with what it measures. Only measured values. */
+  metrics?: { value: string; label: string }[];
+  tech: string[];
+  /** Null: no public link; not shown. */
+  github: string | null;
+  live: string | null;
+  /** Null: nothing documented yet; the section is not shown. */
+  hardestBug: string | null;
+  differently: string | null;
+  media: string | null;
+  /** Art direction for the 3D node (not shown as copy). */
+  node: string;
+}
+
+export const projects: Project[] = [
+  {
+    slug: "credit-risk-engine",
+    name: "Credit Risk Engine",
+    oneLiner:
+      "Scores a loan application, calibrates the probability of default, explains what drove it, applies a versioned policy, and keeps every decision on an audit record.",
+    problem:
+      "Credit models often fail in two ways. They are opaque: a gradient-boosted model gives a score with no auditable reason. They are also miscalibrated: a raw score of 0.66 does not mean a 66% chance of default.",
+    solution:
+      "The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant. Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision. Fairness and drift are monitored with subgroup metrics, disparate-impact analysis and the Population Stability Index.",
+    results:
+      "On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow and is not promoted yet.",
+    metrics: [
+      { value: "\u221267%", label: "Brier score after calibration" },
+      { value: "0.0037", label: "Expected calibration error" },
+      { value: "0.681 \u2192 0.731", label: "ROC-AUC, champion to challenger" },
+      { value: "431", label: "Tests passing" },
+    ],
+    tech: ["Python", "XGBoost", "SHAP", "FastAPI", "PostgreSQL", "React", "Docker"],
+    github: "https://github.com/sanjay7978/credit-risk-engine",
+    live: "https://credit-risk-web-23vi.onrender.com",
+    hardestBug:
+      "Weighting the rare defaults so XGBoost would learn them made it rank applicants well but broke its probabilities: the raw Brier score was 0.219. Re-fitting the scores with Platt scaling on the validation split's log-odds, never the test split, brought it to 0.072, and the mean predicted default rate now matches the observed one.",
+    differently:
+      "Train on real bureau data. Home Credit is a public proxy dataset with no currency, and the 10% and 20% approve and review thresholds are illustrative settings, not an approved credit policy.",
+    media: "/projects/credit-risk-engine.webp",
+    node: "a crystalline structure whose fractures show risk",
+  },
+  {
+    slug: "kelvin",
+    name: "Kelvin",
+    oneLiner:
+      "A hand-written C++17 compiler that turns IoT automation rules, written in its own language or in plain English, into checked code for C, Arduino, Python and JavaScript.",
+    problem:
+      "Programming a smart device means writing C by hand, even for a rule as simple as \u201cif it\u2019s hotter than 30 and the door is open, turn on the fan\u201d. And when an LLM writes the rule from English, nothing checks that the code means what was asked.",
+    solution:
+      "A team of three; my part is the lexer, the parser, the syntax tree, the grammar analysis and the web Studio. All seven compiler phases are written from scratch, with no Lex, Yacc or compiler libraries: a 17-state DFA lexer, an LL(1) recursive-descent parser, semantic analysis, three-address code, an optimizer driven by liveness and available-expressions analysis, and code generation for four targets. Rule analysis finds logic bugs, not just syntax errors: impossible or always-true conditions, dead branches, and two rules fighting over the same device. English goes to a local model (Ollama), Groq or Gemini, and the compiler checks the draft for compilation and meaning, with one guided repair and an offline fallback.",
+    results:
+      "On 30 English rules, each judged by whether its compiled program behaves like a hand-written reference, the checked pipeline is right 96.7% of the time against 90.0% for the unchecked LLM, and 100% of its outputs compile. The grammar has 61 productions and 0 LL(1) conflicts, the optimizer shrinks the example program from 21 to 10 instructions, and 145 tests pass.",
+    metrics: [
+      { value: "0", label: "LL(1) conflicts in 61 grammar productions" },
+      { value: "17", label: "States in the hand-written lexer DFA" },
+      { value: "90.0 \u2192 96.7%", label: "English rules that behave correctly, unchecked LLM to the checked pipeline" },
+      { value: "145", label: "Tests passing" },
+    ],
+    tech: ["C++17", "Python", "JavaScript", "Ollama", "Gemini", "Groq"],
+    github: "https://github.com/sanjay7978/ai-iot-dsl-compiler",
+    live: null,
+    hardestBug: null,
+    differently: null,
+    media: "/projects/kelvin.webp",
+    node: "one sentence splitting into four streams of code",
+  },
+  {
+    slug: "smart-router",
+    name: "Smart Router",
+    oneLiner: "A learned router that sends each question to the cheapest LLM tier likely to answer it correctly.",
+    problem:
+      "Sending every question to the largest model wastes money on easy questions; sending everything to the smallest fails the hard ones. A router has to predict, per question, which model is good enough.",
+    solution:
+      "Three Qwen3 models (0.6B, 4B and 8B, run with Ollama) answered 1,200 benchmark questions from GSM8K, ARC, TriviaQA and BoolQ, so any router can be scored without new model calls. Questions are embedded with MiniLM. The routers are calibrated classifiers per tier, LinUCB and Thompson-sampling bandits, and a cascade that escalates when confidence is low; each picks the tier that maximises the chance of a correct answer minus a cost penalty. Thumbs-up and thumbs-down feedback updates the router live.",
+    results:
+      "On a 360-question test split, the oracle shows what is possible: 79.2% accuracy at 38% of the large model\u2019s cost. The routers are calibrated (expected calibration error 0.034 to 0.047 per tier) and decide in 11.2 ms, but none beats simply always using the large model yet: the best reaches 61.1% against its 62.8%.",
+    metrics: [
+      { value: "79.2%", label: "Oracle accuracy at 38% of the large model\u2019s cost" },
+      { value: "\u22640.047", label: "Calibration error per tier" },
+      { value: "11.2 ms", label: "Routing decision per question" },
+    ],
+    tech: ["Python", "Ollama", "scikit-learn", "FastAPI", "React"],
+    github: null,
+    live: null,
+    hardestBug:
+      "Transfer to unseen question types. Trained on three skills and tested on the fourth, the router matched the large model on ARC and BoolQ but fell short on GSM8K math (56.7% against 61.0%).",
+    differently:
+      "Price real models instead of the 1, 4 and 10 cost units, and mix model families: three sizes of Qwen3 may share the same blind spots.",
+    media: "/projects/smart-router.webp",
+    node: "branching light paths that choose a route",
+  },
+  {
+    slug: "devpulse",
+    name: "DevPulse",
+    oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
+    problem:
+      "A GitHub profile is hard to judge quickly: forks, tutorial clones and keywords in READMEs make a profile look stronger than the code behind it.",
+    solution:
+      "Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.",
+    results: "Live on Vercel. 437 unit tests and 91 end-to-end tests run in CI on every push.",
+    metrics: [
+      { value: "0\u2013100", label: "Rule-based score, evidence for every point" },
+      { value: "437", label: "Unit tests" },
+      { value: "91", label: "End-to-end tests" },
+    ],
+    tech: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Gemini", "Vitest", "Playwright"],
+    github: "https://github.com/sanjay7978/DEV-PULSE",
+    live: "https://dev-pulse-alpha-nine.vercel.app",
+    hardestBug: null,
+    differently: null,
+    media: "/projects/devpulse.webp",
+    node: "a heartbeat/commit-pulse waveform",
+  },
+  {
+    slug: "kernel-log-analyzer",
+    name: "Kernel Log Analyzer",
+    oneLiner:
+      "Reads a Linux kernel log and names the probable root cause, the subsystem and the severity, with a small LLM running on the device.",
+    problem:
+      "Kernel logs (dmesg, journalctl -k) are long and noisy. When memory runs out, a storage controller resets or a driver locks up, finding the cause during an incident takes deep kernel knowledge.",
+    solution:
+      "A pipeline that loads a log from a file, a paste or live collection, strips noise, fits it into the model\u2019s context and asks Qwen3 8B, running locally through Ollama, for a root cause, subsystem, severity, evidence and fixes as validated JSON. After the answer, every quoted evidence line is looked up in the log, and any command that could change the system is flagged for review. It runs as a Gradio web app or a CLI, and no data leaves the machine.",
+    results:
+      "Runs fully offline on qwen3:8b (about 7.8 GB of memory with a 16K context). 86 tests cover loading, preprocessing, prompts, parsing, the web app and live collection.",
+    tech: ["Python", "Ollama", "Linux", "Gradio"],
+    github: "https://github.com/sanjay7978/kernel-log-root-cause-analyzer",
+    live: null,
+    hardestBug:
+      "Ollama reads only about half of the context window as prompt and silently drops the middle of a longer one, which removed the instructions at the top. The analyzer now fits the log into the budget before sending: the instructions and schema are never cut, lines around warnings and errors are kept, the earliest and latest events are favoured, and every gap is marked.",
+    differently:
+      "Build a labelled set of incidents, so the root cause is scored automatically. Today the evaluation checks evidence and subsystem, and a person judges the root cause.",
+    media: null,
+    node: "scanning radar pulses and intruder blips",
+  },
+  {
+    slug: "cdc-mail-tracker",
+    name: "CDC Mail Tracker",
+    oneLiner: "Helps VIT students never miss placement (CDC) mails and drives.",
+    problem:
+      "VIT\u2019s Career Development Centre announces jobs, internships and hackathons by mail, and students miss drives that are buried in their inbox or that they don\u2019t realise they are eligible for.",
+    solution:
+      "The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student\u2019s eligibility (with the exact reason when they don\u2019t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.",
+    results:
+      "The interface, the working core and deadline alerts by Telegram, browser push and an in-app bell are built. It needs API keys to go live.",
+    tech: ["Next.js", "FastAPI", "PostgreSQL", "Gemini", "Groq", "Gmail API", "Telegram bot"],
+    github: "https://github.com/sanjay7978/CDC-Placement-mail-Tracker",
+    live: null,
+    hardestBug: null,
+    differently: null,
+    media: null,
+    node: "orbiting envelopes caught by a net",
+  },
+];

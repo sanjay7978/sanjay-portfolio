@@ -359,9 +359,9 @@ SPECS = [
     ("smart-router", router, dict(plinth="slab", cx=-0.3, cz=0.0, length=3.0, depth=1.1, top=-1.1, thickness=0.18, posts=[(-1.58, 0.0)])),
     ("credit-risk-engine", crystal, dict(plinth="drum", cx=0.0, cz=0.0, radius=0.82, top=-1.5, thickness=0.2)),
     ("udp-ai-transfer", transfer, dict(plinth="slab", cx=0.0, cz=0.0, length=3.6, depth=1.0, top=-0.85, thickness=0.18, posts=[(-1.36, 0.0), (1.36, 0.0)])),
-    ("nids", radar, dict(plinth="drum", cx=0.0, cz=-0.12, radius=0.8, top=-1.45, thickness=0.2)),
+    ("kernel-log-analyzer", radar, dict(plinth="drum", cx=0.0, cz=-0.12, radius=0.8, top=-1.45, thickness=0.2)),
     ("devpulse", pulse, dict(plinth="slab", cx=0.0, cz=0.0, length=3.75, depth=1.25, top=-0.62, thickness=0.18)),
-    ("power-splitter", splitter, dict(plinth="slab", cx=-0.1, cz=0.0, length=3.6, depth=1.0, top=-1.05, thickness=0.18)),
+    ("kelvin", splitter, dict(plinth="slab", cx=-0.1, cz=0.0, length=3.6, depth=1.0, top=-1.05, thickness=0.18)),
     ("cdc-mail-tracker", armillary, dict(plinth="drum", cx=0.0, cz=0.0, radius=0.7, top=-1.5, thickness=0.2)),
 ]
 

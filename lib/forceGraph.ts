@@ -1,6 +1,6 @@
 import type { GraphLink, GraphNode } from "./skills";
 
-const REPEL = 0.9;
+const REPEL = 1.3;
 const SPRING = 3;
 const CENTRE = 0.35;
 const DRAG_PER_SECOND = 3.5;
