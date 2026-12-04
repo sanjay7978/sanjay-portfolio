@@ -1,4 +1,4 @@
-import { certifications, identity, stats, ui } from "@/data/content";
+import { achievements, certifications, identity, stats, ui } from "@/data/content";
 import { rangeOf } from "@/lib/ranges";
 import { isMissing, Slot } from "../Slot";
 import { CountUp, Scramble } from "../TextEffects";
@@ -51,6 +51,14 @@ export function About() {
             {certifications.map((cert) => (
               <dd key={cert.name}>
                 <Scramble text={cert.when ? `${cert.name} (${cert.when})` : cert.name} />
+              </dd>
+            ))}
+          </div>
+          <div>
+            <dt className="label">{ui.achievementsLabel}</dt>
+            {achievements.map((item) => (
+              <dd key={item}>
+                <Scramble text={item} />
               </dd>
             ))}
           </div>

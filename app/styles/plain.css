@@ -92,3 +92,38 @@
   width: min(100%, 1320px);
   transform: translateX(-50%);
 }
+
+/* Smaller public work, after the projects. */
+[data-mode="plain"] .more-work {
+  display: grid;
+  gap: 24px;
+  padding: 56px var(--gutter) 72px;
+  border-top: 1px solid var(--c-line);
+}
+[data-mode="plain"] .more-work-list {
+  display: grid;
+  gap: 20px;
+  max-width: 60ch;
+}
+[data-mode="plain"] .more-work-list li {
+  display: grid;
+  gap: 6px;
+}
+@media (min-width: 900px) {
+  [data-mode="plain"] .more-work {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  [data-mode="plain"] .more-work > .more-work-title {
+    grid-column: 1 / 4;
+    grid-row: 1 / span 2;
+  }
+  [data-mode="plain"] .more-work > :not(.more-work-title) {
+    grid-column: 4 / -1;
+  }
+}
+
+[data-mode="plain"] .more-work > .link,
+[data-mode="plain"] .more-work-list .link {
+  justify-self: start;
+}

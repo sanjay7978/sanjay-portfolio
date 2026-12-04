@@ -71,7 +71,8 @@ export const projects: Project[] = [
     tech: ["C++17", "Python", "JavaScript", "Ollama", "Gemini", "Groq"],
     github: "https://github.com/sanjay7978/ai-iot-dsl-compiler",
     live: null,
-    hardestBug: null,
+    hardestBug:
+      "Keeping the grammar LL(1). A condition like (temperature > 30) and arithmetic like (a + b) both start with a bracket, so separate grammars for them would need more than one token of lookahead. Conditions and arithmetic share one expression grammar, the way C does, and semantic analysis decides what is a number, a state or a truth value. The computed LL(1) table proves it: no cell holds two productions.",
     differently: null,
     media: "/projects/kelvin.webp",
     node: "one sentence splitting into four streams of code",
@@ -144,8 +145,9 @@ export const projects: Project[] = [
     tech: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Gemini", "Vitest", "Playwright"],
     github: "https://github.com/sanjay7978/DEV-PULSE",
     live: "https://dev-pulse-alpha-nine.vercel.app",
-    hardestBug: null,
-    differently: null,
+    hardestBug:
+      "Reading a whole profile from GitHub took about 120 REST calls and 300 raw file fetches per analysis. Rewriting the reads on GitHub\u2019s GraphQL API brought it down to 5 requests, and analyses are cached in Postgres.",
+    differently: "Re-analyse stale reports in the background, so a saved report keeps up with the profile instead of staying as it was.",
     media: "/projects/devpulse.webp",
     node: "a heartbeat/commit-pulse waveform",
   },
@@ -179,12 +181,12 @@ export const projects: Project[] = [
     solution:
       "The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student\u2019s eligibility (with the exact reason when they don\u2019t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.",
     results:
-      "The interface, the working core and deadline alerts by Telegram, browser push and an in-app bell are built. It needs API keys to go live.",
+      "The interface, the working core and deadline alerts (Telegram and an in-app bell) are built, and everything runs without AI keys through a rule-based fallback. It needs API keys to go live.",
     tech: ["Next.js", "FastAPI", "PostgreSQL", "Gemini", "Groq", "Gmail API", "Telegram bot"],
     github: "https://github.com/sanjay7978/CDC-Placement-mail-Tracker",
     live: null,
     hardestBug: null,
-    differently: null,
+    differently: "Test the Telegram bot against the real API before launch: so far it is tested with mocks only.",
     media: null,
     node: "orbiting envelopes caught by a net",
   },

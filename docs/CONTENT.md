@@ -20,6 +20,9 @@
 - OCI AI Foundations Associate, Oracle
 - AWS Certified Cloud Practitioner, Amazon Web Services
 
+## Achievements
+- 200+ LeetCode problems, focused on data structures and algorithms
+
 ## Links
 - GitHub: https://github.com/sanjay7978
 - LinkedIn: https://www.linkedin.com/in/r-sanjay-561805374/
@@ -58,7 +61,7 @@
 - **Tech:** C++17, Python, JavaScript, Ollama, Gemini, Groq
 - **GitHub:** https://github.com/sanjay7978/ai-iot-dsl-compiler
 - **Live:** none
-- **Hardest problem:** _(not documented yet: not shown on the site)_
+- **Hardest problem:** Keeping the grammar LL(1). A condition like (temperature > 30) and arithmetic like (a + b) both start with a bracket, so separate grammars for them would need more than one token of lookahead. Conditions and arithmetic share one expression grammar, the way C does, and semantic analysis decides what is a number, a state or a truth value. The computed LL(1) table proves it: no cell holds two productions.
 - **What I'd do differently:** _(not documented yet: not shown on the site)_
 - **Media:** /projects/kelvin.webp
 - **Node personality:** one sentence splitting into four streams of code
@@ -100,8 +103,8 @@
 - **Tech:** Next.js, React, TypeScript, PostgreSQL, Prisma, Gemini, Vitest, Playwright
 - **GitHub:** https://github.com/sanjay7978/DEV-PULSE
 - **Live:** https://dev-pulse-alpha-nine.vercel.app
-- **Hardest problem:** _(not documented yet: not shown on the site)_
-- **What I'd do differently:** _(not documented yet: not shown on the site)_
+- **Hardest problem:** Reading a whole profile from GitHub took about 120 REST calls and 300 raw file fetches per analysis. Rewriting the reads on GitHub’s GraphQL API brought it down to 5 requests, and analyses are cached in Postgres.
+- **What I'd do differently:** Re-analyse stale reports in the background, so a saved report keeps up with the profile instead of staying as it was.
 - **Media:** /projects/devpulse.webp
 - **Node personality:** a heartbeat/commit-pulse waveform
 
@@ -122,14 +125,18 @@
 - **One-liner:** Helps VIT students never miss placement (CDC) mails and drives.
 - **Problem:** VIT’s Career Development Centre announces jobs, internships and hackathons by mail, and students miss drives that are buried in their inbox or that they don’t realise they are eligible for.
 - **Solution:** The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student’s eligibility (with the exact reason when they don’t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.
-- **Results:** The interface, the working core and deadline alerts by Telegram, browser push and an in-app bell are built. It needs API keys to go live.
+- **Results:** The interface, the working core and deadline alerts (Telegram and an in-app bell) are built, and everything runs without AI keys through a rule-based fallback. It needs API keys to go live.
 - **Tech:** Next.js, FastAPI, PostgreSQL, Gemini, Groq, Gmail API, Telegram bot
 - **GitHub:** https://github.com/sanjay7978/CDC-Placement-mail-Tracker
 - **Live:** none
 - **Hardest problem:** _(not documented yet: not shown on the site)_
-- **What I'd do differently:** _(not documented yet: not shown on the site)_
+- **What I'd do differently:** Test the Telegram bot against the real API before launch: so far it is tested with mocks only.
 - **Media:** _(not documented yet: not shown on the site)_
 - **Node personality:** orbiting envelopes caught by a net
+
+## More on GitHub (recruiter mode, after the projects)
+- **F.R.I.D.A.Y.** (https://github.com/sanjay7978/voice-assistant): An offline voice assistant: Faster-Whisper listens, Qwen3 8B on Ollama answers, Piper speaks, all on the device.
+- **FitMart** (https://fitmart-omega.vercel.app): A full-stack MERN fitness store with an admin dashboard, Razorpay payments and a workout tracker, live on Vercel.
 
 ## Removed (no source found on this machine or GitHub, 2026-12-04)
 - NIDS: Network Intrusion Detection System, replaced by the Kernel Log Analyzer (same radar monument).

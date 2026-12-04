@@ -34,6 +34,23 @@ export const certifications: Certification[] = [
   { name: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", when: null },
 ];
 
+/** From the resumes. Only specific, checkable claims. */
+export const achievements = ["200+ LeetCode problems, focused on data structures and algorithms"];
+
+/** Smaller public work, listed in recruiter mode under the projects. */
+export const moreWork = [
+  {
+    name: "F.R.I.D.A.Y.",
+    what: "An offline voice assistant: Faster-Whisper listens, Qwen3 8B on Ollama answers, Piper speaks, all on the device.",
+    href: "https://github.com/sanjay7978/voice-assistant",
+  },
+  {
+    name: "FitMart",
+    what: "A full-stack MERN fitness store with an admin dashboard, Razorpay payments and a workout tracker, live on Vercel.",
+    href: "https://fitmart-omega.vercel.app",
+  },
+];
+
 export const links = {
   github: "https://github.com/sanjay7978",
   linkedin: "https://www.linkedin.com/in/r-sanjay-561805374/",
@@ -169,6 +186,8 @@ export const ui = {
   },
   og: { alt: "R Sanjay: a white ring with an ember core on black, the mark of the portfolio." },
   certificationLabel: "Certifications",
+  achievementsLabel: "Achievements",
+  moreWork: { title: "More on GitHub", all: "All public repositories" },
   locationLabel: "Location",
 };
 

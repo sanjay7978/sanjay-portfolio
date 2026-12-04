@@ -1,4 +1,4 @@
-import { projects, ui, type Project } from "@/data/content";
+import { links, moreWork, projects, ui, type Project } from "@/data/content";
 import { projectRange } from "@/lib/ranges";
 import { PortalLink } from "../PortalLink";
 import { isMissing, Slot } from "../Slot";
@@ -87,6 +87,24 @@ export function Projects() {
       {projects.map((project, index) => (
         <ProjectStage key={project.slug} project={project} index={index} />
       ))}
+      <div className="more-work plain-only">
+        <h3 id="more-work-title" className="label more-work-title">
+          {ui.moreWork.title}
+        </h3>
+        <ul className="more-work-list">
+          {moreWork.map((item) => (
+            <li key={item.name}>
+              <a className="link" href={item.href} target="_blank" rel="noreferrer">
+                {item.name}
+              </a>
+              <p className="body">{item.what}</p>
+            </li>
+          ))}
+        </ul>
+        <a className="link" href={links.github} target="_blank" rel="noreferrer">
+          {ui.moreWork.all}
+        </a>
+      </div>
     </section>
   );
 }
