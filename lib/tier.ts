@@ -17,6 +17,11 @@ export async function detectTier(): Promise<Tier> {
   try {
     const result = await getGPUTier({ benchmarksURL: "/benchmarks" });
     if (result.isMobile) return "low";
+    // The GPU's name is hidden or unknown (Brave's fingerprinting protection
+    // reports it as "Brave"), so its score is a guess, not a measurement.
+    // Start at full quality on a desktop; the slow-frame guard (FrameProbe)
+    // steps down within seconds on a machine that cannot keep up.
+    if (result.type === "FALLBACK") return "high";
     if (result.tier >= 3) return "high";
     if (result.tier === 2) return "mid";
     return "low";
