@@ -1,161 +1,156 @@
 # CONTENT.md: Single source of truth for site content
 
-> Sanjay: fill every `[ADD]`. Real numbers, links and stories are what make the site feel human-made.
-> Claude Code: generate `data/content.ts` from this file. Never invent facts or metrics; keep `[ADD]` visible as placeholders.
+> Claude Code: `data/content.ts` and `data/projects.ts` mirror this file. Never invent facts or metrics.
+> Sources (2026-12-04, approved by Sanjay): his resumes in `~/Desktop/rsumes` (the AI/ML one, R_Sanjay_Resume_Ujjivan_DataScience, for the PDF),
+> his GitHub repositories and each project's README, reports and docs. A field marked "not shown" has no source yet and is hidden, not left empty.
 
 ## Identity
 - **Name:** R Sanjay
-- **Role line:** Aspiring AI Engineer / Data Scientist
+- **Role line:** AI/ML engineering student
 - **Education:** B.Tech Computer Science & Engineering, VIT Vellore, graduating May 2028
 - **Location:** Vellore / Chennai, India (IST)
-- **One-liner (my voice):** [ADD, e.g. "I build systems that decide things, then make them cheaper, faster, and honest about it."]
-- **Short bio (2–3 sentences, first person):** [ADD]
-- **Currently learning:** [ADD]
-- **Something personal / a strong opinion:** [ADD, e.g. a hot take on AI, a hobby, where I'm from]
+- **One-liner:** I'm learning AI/ML to become an AI engineer, and I learn it by building systems that measure themselves.
+- **Bio:** I'm a B.Tech Computer Science student at VIT Vellore (CGPA 8.58), graduating in May 2028. I build machine-learning systems end to end and test them honestly: a credit-risk model calibrated to real default rates, a compiler that checks what an LLM writes, and local-LLM tools that run fully offline.
+- **Currently learning:** AI/ML, on the way to becoming an AI engineer (Sanjay's words: "I am learning AI/ML and want to become an AI engineer")
+- **Signature SVG:** _(not documented yet: not shown on the site)_
 
-## Certification
-- Oracle Cloud Infrastructure 2025 Certified Generative AI Professional (2025). Verification link: [ADD]
+## Certifications
+- OCI 2025 Certified Generative AI Professional, Oracle (Aug 2026)
+- Machine Learning Specialization, DeepLearning.AI & Stanford Online (Aug 2026)
+- OCI AI Foundations Associate, Oracle
+- AWS Certified Cloud Practitioner, Amazon Web Services
+
+## Achievements
+- 200+ LeetCode problems, focused on data structures and algorithms
 
 ## Links
 - GitHub: https://github.com/sanjay7978
-- LinkedIn: [ADD]
-- Email: [ADD]
-- Resume PDF: [ADD, put the file at /public/resume.pdf]
+- LinkedIn: https://www.linkedin.com/in/r-sanjay-561805374/
+- Email: repakasanju2006@gmail.com
+- Resume: /resume.pdf (the AI/ML resume as PDF, phone number left out)
 
-## Stats (for the counter)
-- Projects: 7
-- Certifications: 1
-- Tech stack size: [ADD count, or Claude can count from the skills list]
+## Skills (only what a project or a certification shows)
+- **AI/ML:** Python, scikit-learn, XGBoost, SHAP, Ollama, Gemini
+- **Web:** TypeScript, React, Next.js, FastAPI
+- **Data:** PostgreSQL, pandas
+- **Cloud/DevOps:** Docker, AWS, OCI
+- **Systems:** C++17, UDP sockets, Linux
 
-## Skills (for the force graph; group into clusters)
-- **AI/ML:** Python, Machine Learning, Scikit-learn, PyTorch, LLMs, [ADD]
-- **Web:** React, Next.js, Node.js, [ADD]
-- **Data:** Postgres, [ADD]
-- **Cloud/DevOps:** Docker, AWS, OCI, [ADD]
-- **Networking:** UDP/sockets, packet analysis, [ADD]
-- Connections (which skills link together): [optional, Claude can infer from the projects]
+## Projects (in site order)
 
-## Projects
-For each project: summary, problem → solution → results, tech, links, a metric, the hardest bug, what I'd do differently, and media. Fill what you can; leave `[ADD]` where you can't.
-
-### 1. Smart Router
-- **One-liner:** A learned router that sends each question to the cheapest LLM tier capable of answering it.
-- **Problem:** [ADD]
-- **Solution:** Built entirely with free tools. [ADD details]
-- **Results / metric:** [ADD, e.g. % cost saved vs always using the largest model, routing accuracy]
-- **Tech:** [ADD]
-- **Links:** GitHub [ADD] · Live [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD screenshot/video path]
-- **Node personality:** branching light paths that choose a route
-
-### 2. Credit Risk Engine
-- **One-liner:** Credit risk prediction with a website, API and Postgres, deployed live.
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD, e.g. AUC / F1, API latency]
-- **Tech:** [ADD] · Postgres
-- **Links:** GitHub [ADD] · Live [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
+### 1. Credit Risk Engine (`credit-risk-engine`)
+- **One-liner:** Scores a loan application, calibrates the probability of default, explains what drove it, applies a versioned policy, and keeps every decision on an audit record.
+- **Problem:** Credit models often fail in two ways. They are opaque: a gradient-boosted model gives a score with no auditable reason. They are also miscalibrated: a raw score of 0.66 does not mean a 66% chance of default.
+- **Solution:** The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant. Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision. Fairness and drift are monitored with subgroup metrics, disparate-impact analysis and the Population Stability Index.
+- **Results:** On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow and is not promoted yet.
+- **Metrics:** −67% (Brier score after calibration); 0.0037 (Expected calibration error); 0.681 → 0.731 (ROC-AUC, champion to challenger); 431 (Tests passing)
+- **Tech:** Python, XGBoost, SHAP, FastAPI, PostgreSQL, React, Docker
+- **GitHub:** https://github.com/sanjay7978/credit-risk-engine
+- **Live:** https://credit-risk-web-23vi.onrender.com
+- **Hardest problem:** Weighting the rare defaults so XGBoost would learn them made it rank applicants well but broke its probabilities: the raw Brier score was 0.219. Re-fitting the scores with Platt scaling on the validation split's log-odds, never the test split, brought it to 0.072, and the mean predicted default rate now matches the observed one.
+- **What I'd do differently:** Train on real bureau data. Home Credit is a public proxy dataset with no currency, and the 10% and 20% approve and review thresholds are illustrative settings, not an approved credit policy.
+- **Media:** /projects/credit-risk-engine.webp
 - **Node personality:** a crystalline structure whose fractures show risk
 
-### 3. udp_ai_transfer
-- **One-liner:** Reliable file transfer over UDP with an ML-predicted retransmission timeout.
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD, e.g. throughput or retransmission reduction vs a fixed timeout]
-- **Tech:** [ADD]
-- **Links:** GitHub [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
+### 2. Kelvin (`kelvin`)
+- **One-liner:** A hand-written C++17 compiler that turns IoT automation rules, written in its own language or in plain English, into checked code for C, Arduino, Python and JavaScript.
+- **Problem:** Programming a smart device means writing C by hand, even for a rule as simple as “if it’s hotter than 30 and the door is open, turn on the fan”. And when an LLM writes the rule from English, nothing checks that the code means what was asked.
+- **Solution:** A team of three; my part is the lexer, the parser, the syntax tree, the grammar analysis and the web Studio. All seven compiler phases are written from scratch, with no Lex, Yacc or compiler libraries: a 17-state DFA lexer, an LL(1) recursive-descent parser, semantic analysis, three-address code, an optimizer driven by liveness and available-expressions analysis, and code generation for four targets. Rule analysis finds logic bugs, not just syntax errors: impossible or always-true conditions, dead branches, and two rules fighting over the same device. English goes to a local model (Ollama), Groq or Gemini, and the compiler checks the draft for compilation and meaning, with one guided repair and an offline fallback.
+- **Results:** On 30 English rules, each judged by whether its compiled program behaves like a hand-written reference, the checked pipeline is right 96.7% of the time against 90.0% for the unchecked LLM, and 100% of its outputs compile. The grammar has 61 productions and 0 LL(1) conflicts, the optimizer shrinks the example program from 21 to 10 instructions, and 145 tests pass.
+- **Metrics:** 0 (LL(1) conflicts in 61 grammar productions); 17 (States in the hand-written lexer DFA); 90.0 → 96.7% (English rules that behave correctly, unchecked LLM to the checked pipeline); 145 (Tests passing)
+- **Tech:** C++17, Python, JavaScript, Ollama, Gemini, Groq
+- **GitHub:** https://github.com/sanjay7978/ai-iot-dsl-compiler
+- **Live:** none
+- **Hardest problem:** Keeping the grammar LL(1). A condition like (temperature > 30) and arithmetic like (a + b) both start with a bracket, so separate grammars for them would need more than one token of lookahead. Conditions and arithmetic share one expression grammar, the way C does, and semantic analysis decides what is a number, a state or a truth value. The computed LL(1) table proves it: no cell holds two productions.
+- **What I'd do differently:** _(not documented yet: not shown on the site)_
+- **Media:** /projects/kelvin.webp
+- **Node personality:** one sentence splitting into four streams of code
+
+### 3. Smart Router (`smart-router`)
+- **One-liner:** A learned router that sends each question to the cheapest LLM tier likely to answer it correctly.
+- **Problem:** Sending every question to the largest model wastes money on easy questions; sending everything to the smallest fails the hard ones. A router has to predict, per question, which model is good enough.
+- **Solution:** Three Qwen3 models (0.6B, 4B and 8B, run with Ollama) answered 1,200 benchmark questions from GSM8K, ARC, TriviaQA and BoolQ, so any router can be scored without new model calls. Questions are embedded with MiniLM. The routers are calibrated classifiers per tier, LinUCB and Thompson-sampling bandits, and a cascade that escalates when confidence is low; each picks the tier that maximises the chance of a correct answer minus a cost penalty. Thumbs-up and thumbs-down feedback updates the router live.
+- **Results:** On a 360-question test split, the oracle shows what is possible: 79.2% accuracy at 38% of the large model’s cost. The routers are calibrated (expected calibration error 0.034 to 0.047 per tier) and decide in 11.2 ms, but none beats simply always using the large model yet: the best reaches 61.1% against its 62.8%.
+- **Metrics:** 79.2% (Oracle accuracy at 38% of the large model’s cost); ≤0.047 (Calibration error per tier); 11.2 ms (Routing decision per question)
+- **Tech:** Python, Ollama, scikit-learn, FastAPI, React
+- **GitHub:** _(not documented yet: not shown on the site)_
+- **Live:** none
+- **Hardest problem:** Transfer to unseen question types. Trained on three skills and tested on the fourth, the router matched the large model on ARC and BoolQ but fell short on GSM8K math (56.7% against 61.0%).
+- **What I'd do differently:** Price real models instead of the 1, 4 and 10 cost units, and mix model families: three sizes of Qwen3 may share the same blind spots.
+- **Media:** /projects/smart-router.webp
+- **Node personality:** branching light paths that choose a route
+
+### 4. UDP AI Transfer (`udp-ai-transfer`)
+- **One-liner:** Reliable file transfer over plain UDP, with a machine-learned retransmission timeout tested against TCP’s formula.
+- **Problem:** TCP chooses its retransmission timeout with a fixed formula (RFC 6298). Can a model that learns from round-trip times choose better ones, and does a better prediction make a better protocol?
+- **Solution:** A reliability layer on UDP sockets: a Selective Repeat sliding window, per-packet timers, cumulative and selective ACKs, CRC-32 per packet and SHA-256 per file. A Random Forest, and later a recalibrated quantile-boosting model, predicts near-future round-trip times behind a safety policy that falls back to the formula. A deterministic proxy adds delay, jitter, loss, duplication, reordering and corruption, so every strategy faces the same network.
+- **Results:** 420 transfers of 1 MiB across 7 network profiles, all SHA-256 verified. Averaged over the six lossy networks, the learned timeout combined with RACK loss detection is the only strategy both faster (+4.3% goodput) and less wasteful (0.88× the unnecessary resends) than TCP’s formula. Wilcoxon tests on paired trials back the comparison, and 136 tests cover the protocol.
+- **Metrics:** 420 (Transfers, every file SHA-256 verified); +4.3% (Goodput against RFC 6298); 0.88× (Unnecessary resends against RFC 6298); 136 (Tests)
+- **Tech:** Python, UDP sockets, scikit-learn, pandas
+- **GitHub:** _(not documented yet: not shown on the site)_
+- **Live:** none
+- **Hardest problem:** The timeout backoff compared levels instead of epochs, so a packet resent during an earlier backoff could push the timeout up again after it had been reset. On a 50 ms path it climbed to 1.9 s and a 3 MB transfer took 22 s. Logging the timeout trace exposed it; switching to epochs brought loss recovery from 460 ms to about 60 ms and the transfer to 4.3 s, and a regression test now guards it.
+- **What I'd do differently:** Evaluate in a closed loop from the start. Offline, the learned timeout was more accurate than the formula (5.7 against 10.0 ms error), yet online it caused more unnecessary resends: one short timeout during a slow period fires dozens of retransmissions at once.
+- **Media:** /projects/udp-ai-transfer.webp
 - **Node personality:** packets flying between twin nodes, some lost and retransmitted
 
-### 4. NIDS: Network Intrusion Detection System
-- **One-liner:** [ADD]
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD, e.g. detection accuracy, false-positive rate]
-- **Tech:** [ADD]
-- **Links:** GitHub [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
-- **Node personality:** scanning radar pulses and intruder blips
-
-### 5. DevPulse
-- **One-liner:** Developer analytics. [ADD more]
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD]
-- **Tech:** [ADD]
-- **Links:** GitHub https://github.com/sanjay7978/DEV-PULSE · Live [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
+### 5. DevPulse (`devpulse`)
+- **One-liner:** Turns a public GitHub profile into a structured, evidence-based developer report.
+- **Problem:** A GitHub profile is hard to judge quickly: forks, tutorial clones and keywords in READMEs make a profile look stronger than the code behind it.
+- **Solution:** Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.
+- **Results:** Live on Vercel. 437 unit tests and 91 end-to-end tests run in CI on every push.
+- **Metrics:** 0–100 (Rule-based score, evidence for every point); 437 (Unit tests); 91 (End-to-end tests)
+- **Tech:** Next.js, React, TypeScript, PostgreSQL, Prisma, Gemini, Vitest, Playwright
+- **GitHub:** https://github.com/sanjay7978/DEV-PULSE
+- **Live:** https://dev-pulse-alpha-nine.vercel.app
+- **Hardest problem:** Reading a whole profile from GitHub took about 120 REST calls and 300 raw file fetches per analysis. Rewriting the reads on GitHub’s GraphQL API brought it down to 5 requests, and analyses are cached in Postgres.
+- **What I'd do differently:** Re-analyse stale reports in the background, so a saved report keeps up with the profile instead of staying as it was.
+- **Media:** /projects/devpulse.webp
 - **Node personality:** a heartbeat/commit-pulse waveform
 
-### 6. Power Splitter (India Edition)
-- **One-liner:** NILM that splits home electricity use by appliance.
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD]
-- **Tech:** [ADD]
-- **Links:** GitHub [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
-- **Node personality:** one energy stream splitting into appliance streams
+### 6. Kernel Log Analyzer (`kernel-log-analyzer`)
+- **One-liner:** Reads a Linux kernel log and names the probable root cause, the subsystem and the severity, with a small LLM running on the device.
+- **Problem:** Kernel logs (dmesg, journalctl -k) are long and noisy. When memory runs out, a storage controller resets or a driver locks up, finding the cause during an incident takes deep kernel knowledge.
+- **Solution:** A pipeline that loads a log from a file, a paste or live collection, strips noise, fits it into the model’s context and asks Qwen3 8B, running locally through Ollama, for a root cause, subsystem, severity, evidence and fixes as validated JSON. After the answer, every quoted evidence line is looked up in the log, and any command that could change the system is flagged for review. It runs as a Gradio web app or a CLI, and no data leaves the machine.
+- **Results:** Runs fully offline on qwen3:8b (about 7.8 GB of memory with a 16K context). 86 tests cover loading, preprocessing, prompts, parsing, the web app and live collection.
+- **Tech:** Python, Ollama, Linux, Gradio
+- **GitHub:** https://github.com/sanjay7978/kernel-log-root-cause-analyzer
+- **Live:** none
+- **Hardest problem:** Ollama reads only about half of the context window as prompt and silently drops the middle of a longer one, which removed the instructions at the top. The analyzer now fits the log into the budget before sending: the instructions and schema are never cut, lines around warnings and errors are kept, the earliest and latest events are favoured, and every gap is marked.
+- **What I'd do differently:** Build a labelled set of incidents, so the root cause is scored automatically. Today the evaluation checks evidence and subsystem, and a person judges the root cause.
+- **Media:** _(not documented yet: not shown on the site)_
+- **Node personality:** scanning radar pulses and intruder blips
 
-### 7. CDC Mail Tracker
+### 7. CDC Mail Tracker (`cdc-mail-tracker`)
 - **One-liner:** Helps VIT students never miss placement (CDC) mails and drives.
-- **Problem:** [ADD]
-- **Solution:** [ADD]
-- **Results / metric:** [ADD, e.g. users, mails processed]
-- **Tech:** [ADD]
-- **Links:** GitHub [ADD] · Live [ADD]
-- **Hardest bug:** [ADD]
-- **What I'd do differently:** [ADD]
-- **Media:** [ADD]
+- **Problem:** VIT’s Career Development Centre announces jobs, internships and hackathons by mail, and students miss drives that are buried in their inbox or that they don’t realise they are eligible for.
+- **Solution:** The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student’s eligibility (with the exact reason when they don’t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.
+- **Results:** The interface, the working core and deadline alerts (Telegram and an in-app bell) are built, and everything runs without AI keys through a rule-based fallback. It needs API keys to go live.
+- **Tech:** Next.js, FastAPI, PostgreSQL, Gemini, Groq, Gmail API, Telegram bot
+- **GitHub:** https://github.com/sanjay7978/CDC-Placement-mail-Tracker
+- **Live:** none
+- **Hardest problem:** _(not documented yet: not shown on the site)_
+- **What I'd do differently:** Test the Telegram bot against the real API before launch: so far it is tested with mocks only.
+- **Media:** _(not documented yet: not shown on the site)_
 - **Node personality:** orbiting envelopes caught by a net
 
-## Journey / timeline (in order)
-- [ADD year]: Joined B.Tech CSE at VIT Vellore
-- 2025: Oracle OCI 2025 Certified Generative AI Professional
-- [ADD dates]: each project shipped
-- May 2028: Graduation (upcoming)
-- [ADD other milestones: internships, hackathons, talks]
+## More on GitHub (recruiter mode, after the projects)
+- **F.R.I.D.A.Y.** (https://github.com/sanjay7978/voice-assistant): An offline voice assistant: Faster-Whisper listens, Qwen3 8B on Ollama answers, Piper speaks, all on the device.
+- **FitMart** (https://fitmart-omega.vercel.app): A full-stack MERN fitness store with an admin dashboard, Razorpay payments and a workout tracker, live on Vercel.
 
-## Contact section copy
-- Headline: LET'S BUILD SOMETHING
-- Sub-line (my voice): [ADD, e.g. "Open to AI/ML internships for 2027–28. I reply fast."]
+## Removed (no source found on this machine or GitHub, 2026-12-04)
+- NIDS: Network Intrusion Detection System, replaced by the Kernel Log Analyzer (same radar monument).
+- Power Splitter (India Edition), replaced by Kelvin (same splitter monument).
 
----
+## Journey
+- **Jul 2024:** Joined B.Tech CSE at VIT Vellore
+- **Jun 2026:** Started DevPulse, now live on Vercel
+- **Aug 2026:** Oracle OCI Generative AI Professional and the Machine Learning Specialization
+- **Sep 2026:** Started the Credit Risk Engine and the Kernel Log Analyzer
+- **Oct 2026:** Built Kelvin with a team of three, UDP AI Transfer and Smart Router
+- **May 2028:** Graduation (upcoming)
 
-## Filled from the project READMEs (2026-11-16, approved by Sanjay)
+## Contact
+- Headline: Let's build something
+- Sub line: Open to AI/ML engineering internships. The fastest way to reach me is email.
 
-The text and numbers below were taken from each repository's own README, not written fresh. `data/content.ts` carries them. Still missing for all three: the hardest bug and what you would do differently.
-
-### Credit Risk Engine (`sanjay7978/credit-risk-engine`)
-- **Problem, solution, results:** from "Why this project" and "Results".
-- **Numbers:** Brier 0.219 to 0.072 (minus 67%), expected calibration error 0.0037, mean predicted default 8.02% against 8.07% observed, ROC-AUC 0.681 to 0.731 for the shadow challenger, 431 tests, all on 46,127 held-out applications.
-- **Tech:** Python 3.12, XGBoost, FastAPI, PostgreSQL 16, React 19.
-- **Live:** https://credit-risk-web-23vi.onrender.com
-- **Screenshot:** `docs/images/overview-dark.png`, saved as `public/projects/credit-risk-engine.webp`.
-
-### DevPulse (`sanjay7978/DEV-PULSE`)
-- **Solution:** from "What it does". **Problem:** not stated in the README, still `[ADD]`.
-- **Numbers:** 437 unit tests, 91 end-to-end tests.
-- **Tech:** from the "Tech stack" table.
-- **Live:** https://dev-pulse-alpha-nine.vercel.app
-- **Screenshot:** `docs/screenshots/report-dark.png`, saved as `public/projects/devpulse.webp`.
-
-### CDC Mail Tracker (`sanjay7978/CDC-Placement-mail-Tracker`)
-- **Solution:** the README's opening description. **Results:** the status table (phases 0 to 2 done; needs keys to go live).
-- **Tech:** Next.js, FastAPI, Supabase, Gmail API, Gemini with Groq fallback, Telegram bot, Web Push.
-- **Screenshot, live link, problem:** not in the repository, still `[ADD]`.
-
-**All three repositories are private.** Their GitHub links on the site will show "not found" to visitors until the repositories are made public or the links are removed.

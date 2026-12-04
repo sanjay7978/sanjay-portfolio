@@ -30,10 +30,19 @@ export const graphLinks: GraphLink[] = [
   ...graphNodes.flatMap((n, i): GraphLink[] => (n.hub ? [] : [[hubs[n.cluster], i, 0.95]])),
   // clusters in a ring, so the graph holds one shape
   ...hubs.map((hub, k): GraphLink => [hub, hubs[(k + 1) % hubs.length], 2.3]),
-  // skills that appear together in a project's tech list
-  ...projects.flatMap((project): GraphLink[] => {
-    const used = project.tech.map(indexOfLabel).filter((i) => i >= 0);
-    return used.flatMap((a, k) => used.slice(k + 1).map((b): GraphLink => [a, b, 1.4]));
+  // skills that appear together in a project's tech list, each pair once
+  // (pairs shared by several projects would otherwise pull twice as hard and
+  // knot the graph), and looser than the cluster links so labels stay apart
+  ...[
+    ...new Set(
+      projects.flatMap((project) => {
+        const used = project.tech.map(indexOfLabel).filter((i) => i >= 0);
+        return used.flatMap((a, k) => used.slice(k + 1).map((b) => `${Math.min(a, b)}-${Math.max(a, b)}`));
+      }),
+    ),
+  ].map((pair): GraphLink => {
+    const [a, b] = pair.split("-").map(Number);
+    return [a, b, 2.1];
   }),
 ];
 

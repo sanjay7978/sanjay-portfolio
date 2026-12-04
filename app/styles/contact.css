@@ -117,7 +117,13 @@
 }
 
 @media (max-width: 899px) {
+  /* Hidden from sight on small screens, still the button's name. */
   .sound-toggle span:not(.sound-bars) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

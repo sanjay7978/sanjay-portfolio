@@ -4,6 +4,8 @@ import { getPulse } from "@/lib/github";
 const BAR = 3;
 const GAP = 2;
 const HEIGHT = 18;
+/** Below this, a quiet month (most work is in private repos) would read as inactivity: show nothing. */
+const MIN_EVENTS = 10;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
@@ -15,7 +17,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 /** Thirty days of public GitHub activity as a small trace. Real data or nothing. */
 export async function GitHubPulse() {
   const pulse = await getPulse();
-  if (!pulse) return null;
+  if (!pulse || pulse.total < MIN_EVENTS) return null;
   const peak = Math.max(1, ...pulse.days);
   const width = pulse.days.length * (BAR + GAP) - GAP;
   return (

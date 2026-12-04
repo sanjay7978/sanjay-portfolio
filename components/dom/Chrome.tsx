@@ -101,9 +101,10 @@ function Readouts() {
 export function Chrome() {
   return (
     <>
-      <a className="skip-link label" href="#projects">
+      {/* "/#projects" so it also works from a project page or the 404 page. */}
+      <Link className="skip-link label" href="/#projects">
         {ui.skipToProjects}
-      </a>
+      </Link>
       <header className="chrome">
         <Link className="wordmark label" href="/#top">
           {identity.name}

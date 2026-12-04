@@ -6,12 +6,12 @@
 ---
 
 ## Current status
-- **Phase:** Plan 4 done (2026-11-21) once this PR (`plan4-interaction`) is merged: sound designed per scene (kept by Sanjay after the offline tour), the core turns by hand, rocks drift from the pointer, monuments notice the visitor, scroll with weight, dust streaks, cursor states, a vibration tick on phones. Plans 1-3 are merged (#16-#19); Plan 1's device test is still pending. **Not deployed**; four projects still `[ADD]`.
+- **Phase:** Plan 5 content in review (2026-12-04, branch `plan5-content`): every `[ADD]` is gone. Content comes from Sanjay's resumes (`~/Desktop/rsumes`), his GitHub repos and project READMEs; seven projects (NIDS and Power Splitter replaced by Kernel Log Analyzer and Kelvin). Plans 1-4 merged (#16-#20). **Not deployed.**
 - **Live URL:** [not deployed yet]
 - **Repo:** https://github.com/sanjay7978/sanjay-portfolio (private). M1 is PR #1 from `m1-foundation` into `main`; Sanjay merges PRs himself.
 
 ## Next session starts with
-Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his projects, bio, contact, bug stories) or Plan 6 (ship). Still owed by Sanjay: the Plan 1 device table (`/?stats` on his laptop and phone), the four missing projects, bio/contact/resume, bug stories, the Vercel import. Measure with `npm run perf` / `npm run perf:scan` on port 3210; sound with `node scripts/sound-check.mjs`. No Claude attribution in commits or PR descriptions.
+Waiting on Sanjay to review and merge the Plan 5 content PR (#21), and to answer: (1) Smart Router and UDP AI Transfer have no GitHub repos (push them?), (2) credit-risk-engine and CDC repos are private (links 404 until public), (3) a hardest-problem story for CDC and a "what I'd do differently" for Kelvin, (4) dates for the OCI AI Foundations and AWS certifications, (5) Kernel and CDC screenshots need their apps installed (ask before npm/pip installs), (6) add the F.R.I.D.A.Y. demo video link? Then Plan 6 (ship): Vercel import, domain, real phones. Still owed: the Plan 1 device table. No Claude attribution in commits or PR descriptions.
 
 ## Milestone checklist
 - [x] M0: PLAN.md + ART_DIRECTION.md approved (palette chosen)
@@ -157,12 +157,12 @@ Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his 
 | Volumetric fog (Plan 3) | Ray-marched fog with 3D noise | Exact light integral along each ray, density from a 32³ noise texture sampled once per light | No shadows inside the haze (air behind the core is lit too); light shafts stand in for them at the core and the hole |
 
 ## Known issues / TODO
-- [ ] Sanjay to fill `[ADD]` items in docs/CONTENT.md (LinkedIn, email, resume, metrics, live links)
-- [ ] Every project lacks problem / solution / results / tech / hardest bug / "what I'd do differently"; NIDS has no one-liner. Bio and one-liner missing. M3 and M4 will show placeholders until filled.
+- [x] All `[ADD]` items filled from resumes and repos (2026-12-04). Empty fields are now `null` and hidden, not shown as placeholders.
+- [ ] Hardest problem is documented for 5 of 7 projects (not DevPulse, CDC); "what I'd do differently" for 5 (not Kelvin, DevPulse, CDC). Those sections are hidden until Sanjay supplies them. Kernel Log Analyzer and CDC have no screenshot (media hidden).
+- [ ] The skip link points to `/#projects`; axe still flags it on project pages (target not on that page). Works by navigating home.
+- [ ] Next.js prefetch of a visible project page preloads its screenshot and Chrome warns it was unused (a warning, not an error).
 
 - [ ] Console warning `THREE.Clock deprecated` comes from R3F 9 internals, not our code.
-- [ ] Bio and one-liner are `[ADD]`, so the decode effect only shows on the certification and location lines, and the quiet beat shows a placeholder chip.
-- [ ] "Clicking a skill highlights its projects" only finds Postgres -> Credit Risk Engine today, because every other project's tech list is `[ADD]`. Other skills say so plainly.
 - [ ] Dragging rotates nothing: you pull nodes, you cannot spin the whole graph.
 - [ ] The journey beam is thin (1px line plus beads); it could use more presence once bloom exists (M7).
 - [ ] Fixed in M5: since M2 the cursor ring showed its link state over everything, not only links.
@@ -170,9 +170,7 @@ Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his 
 - [ ] WebGL context-loss fallback (switch to plain mode) is written but untested: could not trigger a real loss.
 - [ ] Measurements come from a renderer debug hook (`?debug`) read through Playwright, not the three.js devtools extension. `?tier=low|mid|high` forces a tier.
 - [ ] Sound: Sanjay chose to keep it after the offline tour of the beds (`.cache/sound-tour.wav`, 2026-11-21). The one-shot cues (rock passes, monument notes, the fly-in and its chord) are not in that tour and have not been heard in the running site.
-- [ ] Copy-email and the mailto headline are untested with a real address: email is `[ADD]`, so both render as placeholders.
 - [ ] The lensed disk does not arc over the top of the hole (the film look); it reads as a flat band crossing a black disc with a ring.
-- [ ] Project pages are almost entirely `[ADD]`; the media slot is an empty frame.
 - [ ] "Next project" on a project page is a plain link (no portal between projects; the camera just moves to the next node behind the page).
 - [ ] Browser forward into a project snaps open with no transition.
 - [ ] The cursor's screen-space distortion trail could now reuse PortalPass; still not built.
@@ -231,6 +229,7 @@ Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his 
 - [ ] Particles orbiting the core do not follow it when it is turned by hand.
 
 ## Sanjay's feedback (likes / dislikes; always respect these)
+- 2026-12-04: "don't leave any blank spaces"; take content from his resumes and GitHub; "don't add all or any unnecessary skills"; he is learning AI/ML and wants to become an AI engineer; joined VIT July 2024. Keep the site's skills to what a project or certification shows.
 - 2026-11-21: chose Plan 4 (interaction) after Plan 3; after the sound tour, chose to keep the sound.
 - 2026-11-21: said "next" after merging Plan 2, so Plan 3 was built.
 - 2026-11-21: skipped the Plan 1 device test for now and went to Plan 2. Chose the machined core, Homebrew-installed Blender, and Claude scripting the models.
@@ -246,3 +245,7 @@ Nothing is scheduled. Sanjay kept the sound; next is Plan 5 (content; needs his 
 - 2026-11-21: Plan 2 part A merged as PR #17. Part B/C: `scripts/blender/common.py` (shared helpers; the core's export is byte-identical through it), `scripts/blender/monuments.py` (plinths, engraved numbers, inlays, seven mounts, stand-ins for the bake), `components/models/useModel.ts`, `components/nodes/Monument.tsx` (lazy, compile-gated, inlay driven by NodeShell); removed the packet hosts and the pulse bed. Screenshots in docs/shots/plan2b/.
 - 2026-11-21: Plan 2 B/C merged as PR #18. Plan 3: glow layer by material over a shared depth texture (`glowLayer.ts`, `ScreenResources.ts`, `screenMaterials.ts`), depth of field (prefilter, gather, tent; `lib/focus.glsl`), exact-integral haze with a 32³ noise texture, shafts masked to their source, soft corners; dust defocuses itself; compact float targets; `perf-audit` variants joined with `+`. Screenshots in docs/shots/plan3/.
 - 2026-11-21: Plan 3 merged as PR #19. Plan 4: sound beds per scene with offline measurement (`lib/audio.ts`, `sfx.ts`, `audioRig.ts`, `scripts/sound-check.mjs`), positional cues, fly-in rise and settle, compressor and hidden-tab fade; core drag on a spring (`coreDrag.ts`), rocks drifting from the pointer and pass-by cues (`rockTouch.ts`, by a helper agent), monument tilt, camera spring, dust streaks (helper agent), cursor states, haptics. Screenshots in docs/shots/plan4/.
+- 2026-12-04: First-visitor audit (57 placeholders, 3 private-repo 404s, no contact). Plan 5 content: identity, bio, 4 certifications, links, resume PDF (phone left out), lean skills, six projects with problem/solution/results/metrics; Kelvin (team of three, his part credited) and Kernel Log Analyzer replace NIDS and Power Splitter (monuments renamed); UDP AI Transfer held back (credits another student); Smart Router from his local folder; empty fields hidden; GitHub pulse hidden under 10 events; mobile sound button name, hero heading text, skip link; skills graph de-knotted.
+- 2026-12-04: Sanjay confirmed UDP AI Transfer is his own project; restored (7 projects), screenshot from its site's Results section (its hero credits another name, so not used).
+- 2026-12-04: "Anything missing" pass from resumes and GitHub: Achievements (200+ LeetCode) in About; "More on GitHub" (F.R.I.D.A.Y., FitMart, all repos) in recruiter mode after the projects; hardest problems for Kelvin (LL(1) grammar) and DevPulse (GraphQL, 5 requests); "differently" for DevPulse and CDC; CDC results corrected to its roadmap.
+- 2026-12-04: Sanjay saw sparse dust in his Brave: Brave hides the GPU name ("Brave"), detect-gpu fell back to tier 1, so the site ran on low (16k particles, no post) at 60 fps with 0 slow frames. Fix: an unidentified GPU on a desktop starts on high and the slow-frame guard steps down if needed (checked: masked M3 stays high; masked software GPU drops to low within seconds).

@@ -1,37 +1,61 @@
 // GENERATED FROM docs/CONTENT.md. That file is the single source of truth.
-// Three projects (Credit Risk Engine, DevPulse, CDC Mail Tracker) take their
-// text and numbers from their own repository READMEs, with Sanjay's approval.
-// Nothing here is invented. "[ADD]" marks a value Sanjay has not supplied yet;
-// it is rendered as a visible placeholder (see components/dom/Slot.tsx).
+// Every fact comes from Sanjay's resumes (Desktop/rsumes), his GitHub
+// repositories and the READMEs and reports of his projects, with his approval.
+// Nothing here is invented. A field that is null has no source yet and is not
+// shown; "[ADD]" still renders as a visible placeholder (components/dom/Slot.tsx).
 
 export const ADD = "[ADD]";
 
 export const identity = {
   name: "R Sanjay",
-  role: "Aspiring AI Engineer / Data Scientist",
+  role: "AI/ML engineering student",
   education: "B.Tech Computer Science & Engineering, VIT Vellore, graduating May 2028",
   location: "Vellore / Chennai, India (IST)",
-  oneLiner: ADD,
-  bio: ADD,
-  currentlyLearning: ADD,
-  personal: ADD,
+  oneLiner: "I'm learning AI/ML to become an AI engineer, and I learn it by building systems that measure themselves.",
+  bio: "I'm a B.Tech Computer Science student at VIT Vellore (CGPA 8.58), graduating in May 2028. I build machine-learning systems end to end and test them honestly: a credit-risk model calibrated to real default rates, a compiler that checks what an LLM writes, and local-LLM tools that run fully offline.",
+  currentlyLearning: "AI/ML, on the way to becoming an AI engineer",
   /** Used for structured data; taken from the education line above. */
   school: "VIT Vellore",
-  /** Path to a handwritten signature SVG in /public, e.g. "/signature.svg". */
-  signature: "[ADD signature SVG]",
+  /** Path to a handwritten signature SVG in /public, e.g. "/signature.svg". Null: none yet, not shown. */
+  signature: null as string | null,
 };
 
-export const certification = {
-  name: "Oracle Cloud Infrastructure 2025 Certified Generative AI Professional",
-  year: "2025",
-  verifyUrl: ADD,
-};
+export interface Certification {
+  name: string;
+  issuer: string;
+  /** When it was earned, if known. */
+  when: string | null;
+}
+
+export const certifications: Certification[] = [
+  { name: "OCI 2025 Certified Generative AI Professional", issuer: "Oracle", when: "Aug 2026" },
+  { name: "Machine Learning Specialization", issuer: "DeepLearning.AI & Stanford Online", when: "Aug 2026" },
+  { name: "OCI AI Foundations Associate", issuer: "Oracle", when: null },
+  { name: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", when: null },
+];
+
+/** From the resumes. Only specific, checkable claims. */
+export const achievements = ["200+ LeetCode problems, focused on data structures and algorithms"];
+
+/** Smaller public work, listed in recruiter mode under the projects. */
+export const moreWork = [
+  {
+    name: "F.R.I.D.A.Y.",
+    what: "An offline voice assistant: Faster-Whisper listens, Qwen3 8B on Ollama answers, Piper speaks, all on the device.",
+    href: "https://github.com/sanjay7978/voice-assistant",
+  },
+  {
+    name: "FitMart",
+    what: "A full-stack MERN fitness store with an admin dashboard, Razorpay payments and a workout tracker, live on Vercel.",
+    href: "https://fitmart-omega.vercel.app",
+  },
+];
 
 export const links = {
   github: "https://github.com/sanjay7978",
-  linkedin: ADD,
-  email: ADD,
-  resume: ADD,
+  linkedin: "https://www.linkedin.com/in/r-sanjay-561805374/",
+  email: "repakasanju2006@gmail.com",
+  resume: "/resume.pdf",
 };
 
 export interface SkillCluster {
@@ -40,190 +64,40 @@ export interface SkillCluster {
   items: string[];
 }
 
+// Only skills shown by a project or a certification. Names match the
+// projects' tech lists exactly, so the graph can link them.
 export const skills: SkillCluster[] = [
-  { id: "ai", name: "AI/ML", items: ["Python", "Machine Learning", "Scikit-learn", "PyTorch", "LLMs", ADD] },
-  { id: "web", name: "Web", items: ["React", "Next.js", "Node.js", ADD] },
-  { id: "data", name: "Data", items: ["Postgres", ADD] },
-  { id: "cloud", name: "Cloud/DevOps", items: ["Docker", "AWS", "OCI", ADD] },
-  { id: "net", name: "Networking", items: ["UDP/sockets", "packet analysis", ADD] },
+  { id: "ai", name: "AI/ML", items: ["Python", "scikit-learn", "XGBoost", "SHAP", "Ollama", "Gemini"] },
+  { id: "web", name: "Web", items: ["TypeScript", "React", "Next.js", "FastAPI"] },
+  { id: "data", name: "Data", items: ["PostgreSQL", "pandas"] },
+  { id: "cloud", name: "Cloud/DevOps", items: ["Docker", "AWS", "OCI"] },
+  { id: "sys", name: "Systems", items: ["C++17", "UDP sockets", "Linux"] },
 ];
 
 const namedSkillCount = skills.reduce((n, c) => n + c.items.filter((i) => i !== ADD).length, 0);
 
-export interface Project {
-  slug: string;
-  name: string;
-  oneLiner: string;
-  problem: string;
-  solution: string;
-  results: string;
-  /** Headline numbers, each with what it measures. Only measured values. */
-  metrics?: { value: string; label: string }[];
-  tech: string[];
-  github: string;
-  live: string | null;
-  hardestBug: string;
-  differently: string;
-  media: string;
-  /** Art direction for the 3D node (not shown as copy). */
-  node: string;
-}
+import { projects } from "./projects";
 
-export const projects: Project[] = [
-  {
-    slug: "smart-router",
-    name: "Smart Router",
-    oneLiner: "A learned router that sends each question to the cheapest LLM tier capable of answering it.",
-    problem: ADD,
-    solution: `Built entirely with free tools. ${ADD}`,
-    results: ADD,
-    tech: [ADD],
-    github: ADD,
-    live: ADD,
-    hardestBug: ADD,
-    differently: ADD,
-    media: ADD,
-    node: "branching light paths that choose a route",
-  },
-  {
-    slug: "credit-risk-engine",
-    name: "Credit Risk Engine",
-    oneLiner:
-      "Scores a loan application, calibrates the probability of default, explains what drove it, applies a versioned policy, and keeps every decision on an audit record.",
-    problem:
-      "Credit models often fail in two ways. They are opaque: a gradient-boosted model gives a score with no auditable reason. They are also miscalibrated: a raw score of 0.66 does not mean a 66% chance of default.",
-    solution:
-      "The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant. Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision.",
-    results:
-      "On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow and is not promoted yet.",
-    metrics: [
-      { value: "\u221267%", label: "Brier score after calibration" },
-      { value: "0.0037", label: "Expected calibration error" },
-      { value: "0.681 \u2192 0.731", label: "ROC-AUC, champion to challenger" },
-      { value: "431", label: "Tests passing" },
-    ],
-    tech: ["Python 3.12", "XGBoost", "FastAPI", "PostgreSQL 16", "React 19"],
-    github: "https://github.com/sanjay7978/credit-risk-engine",
-    live: "https://credit-risk-web-23vi.onrender.com",
-    hardestBug: ADD,
-    differently: ADD,
-    media: "/projects/credit-risk-engine.webp",
-    node: "a crystalline structure whose fractures show risk",
-  },
-  {
-    slug: "udp-ai-transfer",
-    name: "udp_ai_transfer",
-    oneLiner: "Reliable file transfer over UDP with an ML-predicted retransmission timeout.",
-    problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD],
-    github: ADD,
-    live: null,
-    hardestBug: ADD,
-    differently: ADD,
-    media: ADD,
-    node: "packets flying between twin nodes, some lost and retransmitted",
-  },
-  {
-    slug: "nids",
-    name: "NIDS: Network Intrusion Detection System",
-    oneLiner: ADD,
-    problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD],
-    github: ADD,
-    live: null,
-    hardestBug: ADD,
-    differently: ADD,
-    media: ADD,
-    node: "scanning radar pulses and intruder blips",
-  },
-  {
-    slug: "devpulse",
-    name: "DevPulse",
-    oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
-    problem: ADD,
-    solution:
-      "Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.",
-    results: "437 unit tests and 91 end-to-end tests run in CI on every push.",
-    metrics: [
-      { value: "0\u2013100", label: "Rule-based score, evidence for every point" },
-      { value: "437", label: "Unit tests" },
-      { value: "91", label: "End-to-end tests" },
-    ],
-    tech: [
-      "Next.js 15",
-      "React 19",
-      "TypeScript 5",
-      "Tailwind CSS 4",
-      "PostgreSQL (Neon)",
-      "Prisma 6",
-      "GitHub GraphQL API",
-      "Google Gemini",
-      "Vitest",
-      "Playwright",
-    ],
-    github: "https://github.com/sanjay7978/DEV-PULSE",
-    live: "https://dev-pulse-alpha-nine.vercel.app",
-    hardestBug: ADD,
-    differently: ADD,
-    media: "/projects/devpulse.webp",
-    node: "a heartbeat/commit-pulse waveform",
-  },
-  {
-    slug: "power-splitter",
-    name: "Power Splitter (India Edition)",
-    oneLiner: "NILM that splits home electricity use by appliance.",
-    problem: ADD,
-    solution: ADD,
-    results: ADD,
-    tech: [ADD],
-    github: ADD,
-    live: null,
-    hardestBug: ADD,
-    differently: ADD,
-    media: ADD,
-    node: "one energy stream splitting into appliance streams",
-  },
-  {
-    slug: "cdc-mail-tracker",
-    name: "CDC Mail Tracker",
-    oneLiner: "Helps VIT students never miss placement (CDC) mails and drives.",
-    problem: ADD,
-    solution:
-      "The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student's eligibility (with the exact reason when they don't qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.",
-    results:
-      "The interface, the working core and deadline alerts are built. It needs API keys to go live.",
-    tech: ["Next.js", "FastAPI", "Supabase (Postgres)", "Gmail API", "Gemini, Groq fallback", "Telegram bot", "Web Push"],
-    github: "https://github.com/sanjay7978/CDC-Placement-mail-Tracker",
-    live: ADD,
-    hardestBug: ADD,
-    differently: ADD,
-    media: ADD,
-    node: "orbiting envelopes caught by a net",
-  },
-];
+export { projects, type Project } from "./projects";
 
 export const stats = [
   { label: "Projects", value: projects.length },
-  { label: "Certifications", value: 1 },
-  // CONTENT.md: "[ADD count, or Claude can count from the skills list]". Counted.
+  { label: "Certifications", value: certifications.length },
   { label: "Tech stack", value: namedSkillCount },
 ];
 
 export const journey = [
-  { when: ADD, what: "Joined B.Tech CSE at VIT Vellore" },
-  { when: "2025", what: "Oracle OCI 2025 Certified Generative AI Professional" },
-  { when: ADD, what: "Each project shipped" },
+  { when: "Jul 2024", what: "Joined B.Tech CSE at VIT Vellore" },
+  { when: "Jun 2026", what: "Started DevPulse, now live on Vercel" },
+  { when: "Aug 2026", what: "Oracle OCI Generative AI Professional and the Machine Learning Specialization" },
+  { when: "Sep 2026", what: "Started the Credit Risk Engine and the Kernel Log Analyzer" },
+  { when: "Oct 2026", what: "Built Kelvin with a team of three, UDP AI Transfer and Smart Router" },
   { when: "May 2028", what: "Graduation (upcoming)" },
-  { when: ADD, what: `Other milestones: ${ADD}` },
 ];
 
 export const contact = {
   headline: ["Let's build", "something"],
-  subLine: ADD,
+  subLine: "Open to AI/ML engineering internships. The fastest way to reach me is email.",
 };
 
 /** Interface copy. Kept here so components hold no strings of their own. */
@@ -259,7 +133,7 @@ export const ui = {
     solution: "Solution",
     results: "Results",
     tech: "Tech",
-    hardestBug: "Hardest bug I hit",
+    hardestBug: "Hardest problem",
     differently: "What I'd do differently",
     github: "GitHub",
     live: "Live",
@@ -311,7 +185,9 @@ export const ui = {
     metaTitle: "404 · Lost in space",
   },
   og: { alt: "R Sanjay: a white ring with an ember core on black, the mark of the portfolio." },
-  certificationLabel: "Certification",
+  certificationLabel: "Certifications",
+  achievementsLabel: "Achievements",
+  moreWork: { title: "More on GitHub", all: "All public repositories" },
   locationLabel: "Location",
 };
 
