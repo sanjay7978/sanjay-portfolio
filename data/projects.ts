@@ -42,7 +42,7 @@ export const projects: Project[] = [
       { value: "431", label: "Tests passing" },
     ],
     tech: ["Python", "XGBoost", "SHAP", "FastAPI", "PostgreSQL", "React", "Docker"],
-    github: "https://github.com/sanjay7978/credit-risk-engine",
+    github: null, // private repo: link hidden until it is public
     live: "https://credit-risk-web-23vi.onrender.com",
     hardestBug:
       "Weighting the rare defaults so XGBoost would learn them made it rank applicants well but broke its probabilities: the raw Brier score was 0.219. Re-fitting the scores with Platt scaling on the validation split's log-odds, never the test split, brought it to 0.072, and the mean predicted default rate now matches the observed one.",
@@ -183,7 +183,7 @@ export const projects: Project[] = [
     results:
       "The interface, the working core and deadline alerts (Telegram and an in-app bell) are built, and everything runs without AI keys through a rule-based fallback. It needs API keys to go live.",
     tech: ["Next.js", "FastAPI", "PostgreSQL", "Gemini", "Groq", "Gmail API", "Telegram bot"],
-    github: "https://github.com/sanjay7978/CDC-Placement-mail-Tracker",
+    github: null, // private repo: link hidden until it is public
     live: null,
     hardestBug: null,
     differently: "Test the Telegram bot against the real API before launch: so far it is tested with mocks only.",
