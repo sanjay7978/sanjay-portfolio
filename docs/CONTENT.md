@@ -45,7 +45,7 @@
 - **Results:** On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow and is not promoted yet.
 - **Metrics:** −67% (Brier score after calibration); 0.0037 (Expected calibration error); 0.681 → 0.731 (ROC-AUC, champion to challenger); 431 (Tests passing)
 - **Tech:** Python, XGBoost, SHAP, FastAPI, PostgreSQL, React, Docker
-- **GitHub:** https://github.com/sanjay7978/credit-risk-engine
+- **GitHub:** _(not documented yet: not shown on the site)_
 - **Live:** https://credit-risk-web-23vi.onrender.com
 - **Hardest problem:** Weighting the rare defaults so XGBoost would learn them made it rank applicants well but broke its probabilities: the raw Brier score was 0.219. Re-fitting the scores with Platt scaling on the validation split's log-odds, never the test split, brought it to 0.072, and the mean predicted default rate now matches the observed one.
 - **What I'd do differently:** Train on real bureau data. Home Credit is a public proxy dataset with no currency, and the 10% and 20% approve and review thresholds are illustrative settings, not an approved credit policy.
@@ -127,7 +127,7 @@
 - **Solution:** The site reads CDC placement mails from a central inbox, extracts the details with AI, checks each student’s eligibility (with the exact reason when they don’t qualify), and shows a personal dashboard with deadlines, reminders and application tracking. Students never give the site access to their own Gmail.
 - **Results:** The interface, the working core and deadline alerts (Telegram and an in-app bell) are built, and everything runs without AI keys through a rule-based fallback. It needs API keys to go live.
 - **Tech:** Next.js, FastAPI, PostgreSQL, Gemini, Groq, Gmail API, Telegram bot
-- **GitHub:** https://github.com/sanjay7978/CDC-Placement-mail-Tracker
+- **GitHub:** _(not documented yet: not shown on the site)_
 - **Live:** none
 - **Hardest problem:** _(not documented yet: not shown on the site)_
 - **What I'd do differently:** Test the Telegram bot against the real API before launch: so far it is tested with mocks only.
