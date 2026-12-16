@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type PointerEvent } from "react";
 import gsap from "gsap";
+import { declutter } from "@/lib/labelDeclutter";
 import { graphNodes, graphState } from "@/lib/skills";
 import { useApp } from "@/lib/store";
 
@@ -23,13 +24,23 @@ export function SkillLabels() {
   useEffect(() => {
     if (!shown) return;
     const tags = Array.from(layer.current?.children ?? []) as HTMLElement[];
+    // Text box relative to the node: the tag's padding puts the text 16px right of it.
+    const widths = tags.map((tag) => (tag.firstElementChild as HTMLElement).offsetWidth);
+    const room = new Float32Array(tags.length).fill(1);
     const place = () => {
       const screen = graphState.screen;
+      const boxes = tags.map((_, i) => ({ x: screen[i * 4] + 16, y: screen[i * 4 + 1] - 8, w: widths[i], h: 16 }));
+      const priority = tags.map((_, i) =>
+        screen[i * 4 + 2] < 0.05
+          ? -1
+          : screen[i * 4 + 3] + (i === graphState.hover || i === graphState.drag.index ? 10 : 0) - (graphNodes[i].hub ? 0.5 : 0),
+      );
+      declutter(boxes, priority, room);
       tags.forEach((tag, i) => {
         const visible = screen[i * 4 + 2];
-        tag.style.opacity = String(visible * (0.25 + 0.75 * screen[i * 4 + 3]));
+        tag.style.opacity = String(visible * room[i] * (0.25 + 0.75 * screen[i * 4 + 3]));
         tag.style.transform = `translate3d(${screen[i * 4].toFixed(1)}px, ${screen[i * 4 + 1].toFixed(1)}px, 0)`;
-        tag.style.pointerEvents = visible > 0.5 ? "auto" : "none";
+        tag.style.pointerEvents = visible > 0.5 && room[i] > 0.5 ? "auto" : "none";
       });
     };
     gsap.ticker.add(place);

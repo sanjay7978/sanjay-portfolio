@@ -8,6 +8,7 @@
 @import "./styles/plain.css";
 @import "./styles/project.css";
 @import "./styles/lost.css";
+@import "./styles/legibility.css";
 
 /* Colours and motion come from lib/tokens.ts and lib/motion.ts via <html style>. */
 @theme inline {
