@@ -25,7 +25,7 @@ const smooth = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** CDC Mail Tracker: orbiting envelopes caught by a net. */
+/** CI Doctor: failing builds caught by a net and sent back repaired. */
 export function EnvelopeNode() {
   const mesh = useRef<InstancedMesh>(null);
   const uniforms = useMemo(() => ({}), []);

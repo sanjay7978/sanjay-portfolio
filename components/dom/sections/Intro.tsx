@@ -27,7 +27,10 @@ export function Hero() {
           </span>
         ))}
       </h1>
-      <p className="label hero-meta">{identity.education}</p>
+      <p className="label hero-meta">
+        {identity.education}
+        <span className="hero-status">{identity.lookingFor}</span>
+      </p>
       <p className="label scroll-hint uni-only" aria-hidden="true">
         {ui.scrollHint}
       </p>

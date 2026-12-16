@@ -157,3 +157,20 @@
     grid-column: 1 / 7;
   }
 }
+
+/* What Sanjay is looking for: the one status line on the first screen. */
+.hero-status {
+  display: block;
+  margin-top: 8px;
+  color: var(--c-text);
+}
+.hero-status::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--c-accent);
+}
