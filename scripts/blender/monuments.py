@@ -362,7 +362,7 @@ SPECS = [
     ("kernel-log-analyzer", radar, dict(plinth="drum", cx=0.0, cz=-0.12, radius=0.8, top=-1.45, thickness=0.2)),
     ("devpulse", pulse, dict(plinth="slab", cx=0.0, cz=0.0, length=3.75, depth=1.25, top=-0.62, thickness=0.18)),
     ("kelvin", splitter, dict(plinth="slab", cx=-0.1, cz=0.0, length=3.6, depth=1.0, top=-1.05, thickness=0.18)),
-    ("cdc-mail-tracker", armillary, dict(plinth="drum", cx=0.0, cz=0.0, radius=0.7, top=-1.5, thickness=0.2)),
+    ("ci-doctor", armillary, dict(plinth="drum", cx=0.0, cz=0.0, radius=0.7, top=-1.5, thickness=0.2)),
 ]
 
 

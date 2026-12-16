@@ -29,6 +29,9 @@ export function Stage({ as: Tag = "section", id, range, className, labelledBy, h
       aria-hidden={hidden || undefined}
       className="stage-spacer"
       style={style}
+      // lib/scroll.ts toggles data-active; on a reload mid-page it can run
+      // before this section hydrates, which is expected.
+      suppressHydrationWarning
     >
       <div className={`stage ${className ?? ""}`}>{children}</div>
     </Tag>

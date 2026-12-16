@@ -22,7 +22,7 @@ const NODES: Record<string, { Node: ComponentType; spin: number }> = {
   "kernel-log-analyzer": { Node: RadarNode, spin: 0.03 },
   devpulse: { Node: PulseNode, spin: 0 },
   kelvin: { Node: SplitterNode, spin: 0.06 },
-  "cdc-mail-tracker": { Node: EnvelopeNode, spin: 0.1 },
+  "ci-doctor": { Node: EnvelopeNode, spin: 0.1 },
 };
 
 /** Scene 3. Seven nodes along the rail, one per project. */

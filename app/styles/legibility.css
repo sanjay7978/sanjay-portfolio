@@ -1,0 +1,77 @@
+/* Legibility over the scene. Rocks, streaks and lit haze drift behind the
+   copy, so every text column gets the same treatment the about stage has:
+   the scene darkens toward the text (no edge, so not a panel), and small
+   type carries a dark halo. The halo is shadow, not glow: it is base-coloured. */
+
+[data-mode="universe"] :is(.project, .skills, .journey, .contact)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Text on the left: darken from the left edge. */
+[data-mode="universe"] :is(.project-left, .skills, .contact)::before {
+  inset: 0 35% 0 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--c-base) 90%, transparent) 0%,
+    color-mix(in srgb, var(--c-base) 72%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+/* Text on the right: darken from the right edge. */
+[data-mode="universe"] :is(.project-right, .journey)::before {
+  inset: 0 0 0 35%;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--c-base) 90%, transparent) 0%,
+    color-mix(in srgb, var(--c-base) 72%, transparent) 45%,
+    transparent 100%
+  );
+}
+
+/* Small type keeps its edge when something bright passes behind it. */
+[data-mode="universe"] :is(.label, .body, .link, .milestone-what, .skill-tag, .copy-email, .readouts) {
+  text-shadow:
+    0 0 2px color-mix(in srgb, var(--c-base) 90%, transparent),
+    0 0 12px color-mix(in srgb, var(--c-base) 80%, transparent);
+}
+
+/* The links circling the hole sit on the brightest part of the frame. */
+[data-mode="universe"] .contact-links[data-orbit] li {
+  text-shadow:
+    0 0 1px var(--c-base),
+    0 0 3px var(--c-base),
+    0 0 10px var(--c-base),
+    0 0 18px color-mix(in srgb, var(--c-base) 85%, transparent);
+}
+
+/* Milestones the beam has not reached yet still read as text. */
+[data-mode="universe"] .milestones li {
+  opacity: 0.5;
+}
+[data-mode="universe"] .milestones li[data-lit] {
+  opacity: 1;
+}
+
+.skill-tag-hub {
+  font-size: 11px;
+}
+
+@media (max-width: 899px) {
+  /* Phones stack the text at the bottom, so the darkening rises from there. */
+  [data-mode="universe"] :is(.project-left, .project-right, .skills, .journey, .contact)::before {
+    inset: 30% 0 0 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--c-base) 94%, transparent) 0%,
+      color-mix(in srgb, var(--c-base) 82%, transparent) 55%,
+      transparent 100%
+    );
+  }
+  .skill-tag {
+    font-size: 11px;
+  }
+}
