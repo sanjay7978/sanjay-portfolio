@@ -29,12 +29,12 @@ export const spring = { stiffness: 220, damping: 18 } as const;
 
 /** Exponential damping rates (per second) for frame-rate independent smoothing. */
 export const damp = {
-  camera: 4.5,
+  camera: 10,
   pointer: 3,
 } as const;
 
-/** Inertial scroll. */
-export const scroll = { lerp: 0.09 } as const;
+/** Inertial scroll. 0.15 catches up with the wheel in about a quarter second (0.09 felt like delay, 2026-12-19). */
+export const scroll = { lerp: 0.15 } as const;
 
 /** Loader timing in seconds. The cap keeps the loader under ~3s on slow links. */
 export const loader = {
@@ -235,11 +235,13 @@ export const touch = {
 } as const;
 
 /**
- * Scroll with weight: the camera follows the rail on a spring that runs a
- * little past each stop and settles (damping ratio about 0.6). Further than
- * `snap` world units from its target (a jump), it eases instead.
+ * Scroll with weight: the camera follows the rail on a spring (damping ratio
+ * about 0.85: it settles in about a third of a second with only a trace of
+ * overshoot; the old 24 / 5.9 spring trailed the scroll by about a second,
+ * which Sanjay felt as lag, 2026-12-19). Further than `snap` world units from
+ * its target (a jump), it eases instead.
  */
-export const weight = { stiffness: 24, damping: 5.9, snap: 8 } as const;
+export const weight = { stiffness: 80, damping: 15.2, snap: 8 } as const;
 
 /** Dust streaks with the camera's speed: the distance each speck travels on screen in `time` seconds, at most `max` CSS pixels. */
 export const streak = { time: 0.045, max: 60 } as const;
