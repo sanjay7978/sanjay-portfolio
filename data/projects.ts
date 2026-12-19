@@ -32,9 +32,9 @@ export const projects: Project[] = [
     problem:
       "Credit models often fail in two ways. They are opaque: a gradient-boosted model gives a score with no auditable reason. They are also miscalibrated: a raw score of 0.66 does not mean a 66% chance of default.",
     solution:
-      "The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant. Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision. Fairness and drift are monitored with subgroup metrics, disparate-impact analysis and the Population Stability Index.",
+      "The engine treats the steps of a credit decision as separate, testable parts. An XGBoost classifier ranks the applicant and beats a logistic-regression baseline (ROC-AUC 0.681 against 0.657). Platt scaling, fitted on validation data only, turns the score into a calibrated probability of default. TreeSHAP and reason codes explain it. A versioned decision policy returns approve, manual review or reject, and a PostgreSQL ledger records which model and policy made each decision. Fairness and drift are monitored with subgroup metrics, disparate-impact analysis and the Population Stability Index.",
     results:
-      "On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with credit history lifts ROC-AUC from 0.681 to 0.731; it runs in shadow behind 5 automated promotion checks and is not promoted yet. The service runs live on Render as a Dockerized FastAPI app, and its drift monitor flags a simulated income and credit shock (PSI 0.59 against a 0.0002 baseline).",
+      "On an untouched test split of 46,127 applications, the Brier score fell from 0.219 to 0.072 after calibration, expected calibration error is 0.0037, and the mean predicted default rate (8.02%) matches the observed rate (8.07%). A challenger model with 15 credit-history features under monotonic constraints lifts ROC-AUC from 0.681 to 0.731; it runs in shadow behind 5 automated promotion checks and is not promoted yet. The service runs live on Render as a Dockerized FastAPI app, and its drift monitor flags a simulated income and credit shock (PSI 0.59 against a 0.0002 baseline).",
     metrics: [
       { value: "\u221267%", label: "Brier score after calibration" },
       { value: "0.0037", label: "Expected calibration error" },
@@ -50,6 +50,31 @@ export const projects: Project[] = [
       "Train on real bureau data. Home Credit is a public proxy dataset with no currency, and the 10% and 20% approve and review thresholds are illustrative settings, not an approved credit policy.",
     media: "/projects/credit-risk-engine.webp",
     node: "a crystalline structure whose fractures show risk",
+  },
+  {
+    slug: "devpulse",
+    name: "DevPulse AI",
+    oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
+    problem:
+      "A GitHub profile is hard to judge quickly: forks, tutorial clones and keywords in READMEs make a profile look stronger than the code behind it.",
+    solution:
+      "Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it. A responsive React and Tailwind CSS dashboard shows the repository overview, the score breakdown and the insights.",
+    results:
+      "Live on Vercel. Across an 8-profile evaluation (median 14.1 s per report) it made 0 ungrounded technology claims: LLM output is validated against a schema and any claim not backed by detected code is dropped. An LLM eval harness raised resume skill-extraction precision from 84% to 98% and cut prompt-injected skills from 4 to 0. 600+ Vitest and 200+ Playwright tests run in CI.",
+    metrics: [
+      { value: "0", label: "Ungrounded technology claims in an 8-profile eval" },
+      { value: "84 \u2192 98%", label: "Skill-extraction precision" },
+      { value: "4 \u2192 0", label: "Prompt-injected skills" },
+      { value: "800+", label: "Unit and end-to-end tests" },
+    ],
+    tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma", "Gemini", "Vitest", "Playwright"],
+    github: "https://github.com/sanjay7978/DEV-PULSE",
+    live: "https://dev-pulse-alpha-nine.vercel.app",
+    hardestBug:
+      "Reading a whole profile from GitHub took about 120 REST calls and 300 raw file fetches per analysis. Rewriting the reads on GitHub\u2019s GraphQL API brought it down to 5 requests, and analyses are cached in Postgres.",
+    differently: "Re-analyse stale reports in the background, so a saved report keeps up with the profile instead of staying as it was.",
+    media: "/projects/devpulse.webp",
+    node: "a heartbeat/commit-pulse waveform",
   },
   {
     slug: "ci-doctor",
@@ -78,6 +103,31 @@ export const projects: Project[] = [
     node: "failing builds caught by a net and sent back repaired",
   },
   {
+    slug: "smart-router",
+    name: "Smart Router",
+    oneLiner: "A learned router that sends each question to the cheapest LLM tier likely to answer it correctly.",
+    problem:
+      "Sending every question to the largest model wastes money on easy questions; sending everything to the smallest fails the hard ones. A router has to predict, per question, which model is good enough.",
+    solution:
+      "Three Qwen3 models (0.6B, 4B and 8B, run with Ollama) answered 1,200 benchmark questions from GSM8K, ARC, TriviaQA and BoolQ, so any router can be scored without new model calls. Questions are embedded with MiniLM. The routers are calibrated classifiers per tier, LinUCB and Thompson-sampling bandits, and a cascade that escalates when confidence is low; each picks the tier that maximises the chance of a correct answer minus a cost penalty. Thumbs-up and thumbs-down feedback updates the router live.",
+    results:
+      "On a 360-question test split, the oracle shows what is possible: 79.2% accuracy at 38% of the large model\u2019s cost. The routers are calibrated (expected calibration error 0.034 to 0.047 per tier) and decide in 11.2 ms, but none beats simply always using the large model yet: the best reaches 61.1% against its 62.8%. Against the policy that logged the data, a learned bandit router does win (0.376 against 0.346 value), checked with IPS, SNIPS and doubly robust estimators.",
+    metrics: [
+      { value: "79.2%", label: "Oracle accuracy at 38% of the large model\u2019s cost" },
+      { value: "\u22640.047", label: "Calibration error per tier" },
+      { value: "11.2 ms", label: "Routing decision per question" },
+    ],
+    tech: ["Python", "Ollama", "scikit-learn", "FastAPI", "React"],
+    github: null,
+    live: null,
+    hardestBug:
+      "Transfer to unseen question types. Trained on three skills and tested on the fourth, the router matched the large model on ARC and BoolQ but fell short on GSM8K math (56.7% against 61.0%).",
+    differently:
+      "Price real models instead of the 1, 4 and 10 cost units, and mix model families: three sizes of Qwen3 may share the same blind spots.",
+    media: "/projects/smart-router.webp",
+    node: "branching light paths that choose a route",
+  },
+  {
     slug: "kelvin",
     name: "Kelvin",
     oneLiner:
@@ -104,29 +154,25 @@ export const projects: Project[] = [
     node: "one sentence splitting into four streams of code",
   },
   {
-    slug: "smart-router",
-    name: "Smart Router",
-    oneLiner: "A learned router that sends each question to the cheapest LLM tier likely to answer it correctly.",
+    slug: "kernel-log-analyzer",
+    name: "Kernel Log Analyzer",
+    oneLiner:
+      "Reads a Linux kernel log and names the probable root cause, the subsystem and the severity, with a small LLM running on the device.",
     problem:
-      "Sending every question to the largest model wastes money on easy questions; sending everything to the smallest fails the hard ones. A router has to predict, per question, which model is good enough.",
+      "Kernel logs (dmesg, journalctl -k) are long and noisy. When memory runs out, a storage controller resets or a driver locks up, finding the cause during an incident takes deep kernel knowledge.",
     solution:
-      "Three Qwen3 models (0.6B, 4B and 8B, run with Ollama) answered 1,200 benchmark questions from GSM8K, ARC, TriviaQA and BoolQ, so any router can be scored without new model calls. Questions are embedded with MiniLM. The routers are calibrated classifiers per tier, LinUCB and Thompson-sampling bandits, and a cascade that escalates when confidence is low; each picks the tier that maximises the chance of a correct answer minus a cost penalty. Thumbs-up and thumbs-down feedback updates the router live.",
+      "A pipeline that loads a log from a file, a paste or live collection, strips noise, fits it into the model\u2019s context and asks Qwen3 8B, running locally through Ollama, for a root cause, subsystem, severity, evidence and fixes as validated JSON. After the answer, every quoted evidence line is looked up in the log, and any command that could change the system is flagged for review. It runs as a Gradio web app or a CLI, and no data leaves the machine.",
     results:
-      "On a 360-question test split, the oracle shows what is possible: 79.2% accuracy at 38% of the large model\u2019s cost. The routers are calibrated (expected calibration error 0.034 to 0.047 per tier) and decide in 11.2 ms, but none beats simply always using the large model yet: the best reaches 61.1% against its 62.8%. Against the policy that logged the data, a learned bandit router does win (0.376 against 0.346 value), checked with IPS, SNIPS and doubly robust estimators.",
-    metrics: [
-      { value: "79.2%", label: "Oracle accuracy at 38% of the large model\u2019s cost" },
-      { value: "\u22640.047", label: "Calibration error per tier" },
-      { value: "11.2 ms", label: "Routing decision per question" },
-    ],
-    tech: ["Python", "Ollama", "scikit-learn", "FastAPI", "React"],
-    github: null,
+      "Runs fully offline on qwen3:8b (about 7.8 GB of memory with a 16K context). 86 tests cover loading, preprocessing, prompts, parsing, the web app and live collection.",
+    tech: ["Python", "Ollama", "Linux", "Gradio"],
+    github: "https://github.com/sanjay7978/kernel-log-root-cause-analyzer",
     live: null,
     hardestBug:
-      "Transfer to unseen question types. Trained on three skills and tested on the fourth, the router matched the large model on ARC and BoolQ but fell short on GSM8K math (56.7% against 61.0%).",
+      "Ollama reads only about half of the context window as prompt and silently drops the middle of a longer one, which removed the instructions at the top. The analyzer now fits the log into the budget before sending: the instructions and schema are never cut, lines around warnings and errors are kept, the earliest and latest events are favoured, and every gap is marked.",
     differently:
-      "Price real models instead of the 1, 4 and 10 cost units, and mix model families: three sizes of Qwen3 may share the same blind spots.",
-    media: "/projects/smart-router.webp",
-    node: "branching light paths that choose a route",
+      "Build a labelled set of incidents, so the root cause is scored automatically. Today the evaluation checks evidence and subsystem, and a person judges the root cause.",
+    media: null,
+    node: "scanning radar pulses and intruder blips",
   },
   {
     slug: "udp-ai-transfer",
@@ -153,51 +199,5 @@ export const projects: Project[] = [
       "Evaluate in a closed loop from the start. Offline, the learned timeout was more accurate than the formula (5.7 against 10.0 ms error), yet online it caused more unnecessary resends: one short timeout during a slow period fires dozens of retransmissions at once.",
     media: "/projects/udp-ai-transfer.webp",
     node: "packets flying between twin nodes, some lost and retransmitted",
-  },
-  {
-    slug: "devpulse",
-    name: "DevPulse",
-    oneLiner: "Turns a public GitHub profile into a structured, evidence-based developer report.",
-    problem:
-      "A GitHub profile is hard to judge quickly: forks, tutorial clones and keywords in READMEs make a profile look stronger than the code behind it.",
-    solution:
-      "Enter a GitHub username and DevPulse produces a recruiter-ready report. Its 0 to 100 score is deterministic and rule-based, with evidence for every point and no LLM involved in the number. Technologies are detected from code (dependencies, config files, CI workflows), not from README mentions. Forks, tutorial clones and bulk uploads are discounted, with the reason shown. In the AI insights, every strength cites the repositories that support it.",
-    results:
-      "Live on Vercel. Across an 8-profile evaluation (median 14.1 s per report) it made 0 ungrounded technology claims: LLM output is validated against a schema and any claim not backed by detected code is dropped. An LLM eval harness raised resume skill-extraction precision from 84% to 98% and cut prompt-injected skills from 4 to 0. 600+ Vitest and 200+ Playwright tests run in CI.",
-    metrics: [
-      { value: "0", label: "Ungrounded technology claims in an 8-profile eval" },
-      { value: "84 \u2192 98%", label: "Skill-extraction precision" },
-      { value: "4 \u2192 0", label: "Prompt-injected skills" },
-      { value: "800+", label: "Unit and end-to-end tests" },
-    ],
-    tech: ["Next.js", "React", "TypeScript", "PostgreSQL", "Prisma", "Gemini", "Vitest", "Playwright"],
-    github: "https://github.com/sanjay7978/DEV-PULSE",
-    live: "https://dev-pulse-alpha-nine.vercel.app",
-    hardestBug:
-      "Reading a whole profile from GitHub took about 120 REST calls and 300 raw file fetches per analysis. Rewriting the reads on GitHub\u2019s GraphQL API brought it down to 5 requests, and analyses are cached in Postgres.",
-    differently: "Re-analyse stale reports in the background, so a saved report keeps up with the profile instead of staying as it was.",
-    media: "/projects/devpulse.webp",
-    node: "a heartbeat/commit-pulse waveform",
-  },
-  {
-    slug: "kernel-log-analyzer",
-    name: "Kernel Log Analyzer",
-    oneLiner:
-      "Reads a Linux kernel log and names the probable root cause, the subsystem and the severity, with a small LLM running on the device.",
-    problem:
-      "Kernel logs (dmesg, journalctl -k) are long and noisy. When memory runs out, a storage controller resets or a driver locks up, finding the cause during an incident takes deep kernel knowledge.",
-    solution:
-      "A pipeline that loads a log from a file, a paste or live collection, strips noise, fits it into the model\u2019s context and asks Qwen3 8B, running locally through Ollama, for a root cause, subsystem, severity, evidence and fixes as validated JSON. After the answer, every quoted evidence line is looked up in the log, and any command that could change the system is flagged for review. It runs as a Gradio web app or a CLI, and no data leaves the machine.",
-    results:
-      "Runs fully offline on qwen3:8b (about 7.8 GB of memory with a 16K context). 86 tests cover loading, preprocessing, prompts, parsing, the web app and live collection.",
-    tech: ["Python", "Ollama", "Linux", "Gradio"],
-    github: "https://github.com/sanjay7978/kernel-log-root-cause-analyzer",
-    live: null,
-    hardestBug:
-      "Ollama reads only about half of the context window as prompt and silently drops the middle of a longer one, which removed the instructions at the top. The analyzer now fits the log into the budget before sending: the instructions and schema are never cut, lines around warnings and errors are kept, the earliest and latest events are favoured, and every gap is marked.",
-    differently:
-      "Build a labelled set of incidents, so the root cause is scored automatically. Today the evaluation checks evidence and subsystem, and a person judges the root cause.",
-    media: null,
-    node: "scanning radar pulses and intruder blips",
   },
 ];
