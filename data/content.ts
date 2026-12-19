@@ -8,13 +8,13 @@ export const ADD = "[ADD]";
 
 export const identity = {
   name: "R Sanjay",
-  role: "AI/ML and software engineering student",
+  role: "AI/ML, Generative AI & full-stack engineering student",
   education: "B.Tech Computer Science & Engineering, VIT Vellore, graduating May 2028",
   location: "Vellore / Chennai, India (IST)",
-  oneLiner: "I'm learning AI/ML to become an AI engineer, and I learn it by building systems that measure themselves.",
-  bio: "I'm a pre-final-year B.Tech Computer Science student at VIT Vellore (CGPA 8.59), graduating in May 2028. I build AI and software systems end to end and test them honestly: an AI agent that fixes failing CI builds and proves each fix, a credit-risk model calibrated to real default rates, and a compiler that checks what an LLM writes.",
+  oneLiner: "I build complete AI products: the model, the API and the front end, each tested and measured.",
+  bio: "I'm a pre-final-year B.Tech Computer Science student at VIT Vellore (CGPA 8.59) and an OCI Certified Generative AI Professional. I like building complete products: training the model, writing the API and shipping the front end. So far that means a calibrated credit-risk engine behind a FastAPI service and a React UI, a live Next.js app that turns GitHub profiles into grounded AI insights, and an AI agent that fixes failing CI builds and proves each fix.",
   /** What Sanjay is looking for (his words, 2026-12-16). */
-  lookingFor: "Looking for a Summer 2027 internship in AI/ML or software engineering",
+  lookingFor: "Looking for a Summer 2027 internship in AI/ML, Generative AI or full-stack development",
   currentlyLearning: "AI/ML, on the way to becoming an AI engineer",
   /** Used for structured data; taken from the education line above. */
   school: "VIT Vellore",
@@ -69,11 +69,11 @@ export interface SkillCluster {
 // Only skills shown by a project or a certification. Names match the
 // projects' tech lists exactly, so the graph can link them.
 export const skills: SkillCluster[] = [
-  { id: "ai", name: "AI/ML", items: ["Python", "scikit-learn", "XGBoost", "SHAP", "Ollama", "Gemini", "Groq"] },
-  { id: "web", name: "Web", items: ["TypeScript", "React", "Next.js", "FastAPI"] },
-  { id: "data", name: "Data", items: ["PostgreSQL", "pandas"] },
-  { id: "cloud", name: "Cloud/DevOps", items: ["Docker", "GitHub Actions", "AWS", "OCI"] },
-  { id: "sys", name: "Systems", items: ["C++17", "UDP sockets", "Linux"] },
+  { id: "genai", name: "GenAI & LLMs", items: ["Gemini", "Groq", "Ollama"] },
+  { id: "ml", name: "Machine learning", items: ["Python", "scikit-learn", "XGBoost", "SHAP", "pandas"] },
+  { id: "stack", name: "Full-stack", items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "FastAPI", "PostgreSQL"] },
+  { id: "cloud", name: "DevOps & cloud", items: ["Docker", "GitHub Actions", "AWS", "OCI"] },
+  { id: "sys", name: "Systems", items: ["C++17", "Linux", "UDP sockets"] },
 ];
 
 const namedSkillCount = skills.reduce((n, c) => n + c.items.filter((i) => i !== ADD).length, 0);
@@ -95,13 +95,13 @@ export const journey = [
   { when: "Sep 2026", what: "Started the Credit Risk Engine and the Kernel Log Analyzer" },
   { when: "Oct 2026", what: "Built Kelvin with a team of three, UDP AI Transfer and Smart Router" },
   { when: "Nov 2026", what: "Built CI Doctor, an AI agent that fixes failing CI builds" },
-  { when: "Summer 2027", what: "Next: an internship in AI/ML or software engineering" },
+  { when: "Summer 2027", what: "Next: an internship in AI/ML, Generative AI or full-stack development" },
   { when: "May 2028", what: "Graduation (upcoming)" },
 ];
 
 export const contact = {
   headline: ["Let's build", "something"],
-  subLine: "Looking for a Summer 2027 internship in AI/ML or software engineering. The fastest way to reach me is email.",
+  subLine: "Looking for a Summer 2027 internship in AI/ML, Generative AI or full-stack development. The fastest way to reach me is email.",
 };
 
 /** Interface copy. Kept here so components hold no strings of their own. */
